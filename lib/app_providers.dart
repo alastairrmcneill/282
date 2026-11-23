@@ -27,6 +27,7 @@ List<SingleChildWidget> buildRepositories(
   FirebaseStorage firebaseStorage,
   FirebaseRemoteConfig remoteConfig,
   PackageInfo packageInfo,
+  AppEnvironment environment,
 ) =>
     [
       Provider(create: (_) => AuthRepository(firebaseAuth, googleSignIn)),
@@ -49,6 +50,7 @@ List<SingleChildWidget> buildRepositories(
       Provider(create: (_) => UserAchievementsRepository(client)),
       Provider(create: (_) => GlobalCompletionCountRepository(client)),
       Provider(create: (_) => OnboardingRepository(client)),
+      Provider(create: (_) => HomeWidgetRepository(environment)),
       Provider(create: (_) => SettingsRepository(sharedPreferences)),
       Provider(create: (_) => AppFlagsRepository(sharedPreferences)),
       Provider(create: (_) => LocalStorageRepository(sharedPreferences)),
@@ -134,6 +136,21 @@ List<SingleChildWidget> buildGlobalStates(AppEnvironment environment) => [
           munroState.syncCompletedIds(completions.completedMunroIds);
           return munroState;
         },
+      ),
+      ChangeNotifierProxyProvider2<UserState, MunroCompletionState, HomeWidgetState>(
+        create: (ctx) => HomeWidgetState(
+          ctx.read<HomeWidgetRepository>(),
+          ctx.read<Logger>(),
+        ),
+        update: (ctx, userState, completions, homeWidgetState) {
+          homeWidgetState ??= HomeWidgetState(
+            ctx.read<HomeWidgetRepository>(),
+            ctx.read<Logger>(),
+          );
+          homeWidgetState.sync(userState: userState, munroCompletionState: completions);
+          return homeWidgetState;
+        },
+        lazy: false,
       ),
       ChangeNotifierProvider<GlobalCompletionState>(
         create: (ctx) => GlobalCompletionState(

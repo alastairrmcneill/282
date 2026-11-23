@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors MyDarkColors in lib/support/theme.dart -->
+    <color name="munro_widget_background">#1F2937</color>
+    <color name="munro_widget_text">#FFFFFF</color>
+    <color name="munro_widget_text_muted">#9CA3AF</color>
+    <color name="munro_widget_accent">#11A071</color>
+    <color name="munro_widget_track">#364153</color>
+</resources>

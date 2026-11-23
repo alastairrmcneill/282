@@ -121,6 +121,7 @@ main() async {
           FirebaseStorage.instance,
           FirebaseRemoteConfig.instance,
           packageInfo,
+          config.env,
         ),
         ...buildGlobalStates(config.env),
       ],

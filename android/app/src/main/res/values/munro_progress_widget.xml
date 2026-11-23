@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors MyLightColors in lib/support/theme.dart -->
+    <color name="munro_widget_background">#FFFFFF</color>
+    <color name="munro_widget_text">#111827</color>
+    <color name="munro_widget_text_muted">#6B7280</color>
+    <color name="munro_widget_accent">#10B981</color>
+    <color name="munro_widget_track">#E5E7EB</color>
+
+    <string name="munro_widget_name">Munro progress</string>
+    <string name="munro_widget_description">How many of the 282 munros you\'ve bagged</string>
+    <string name="munro_widget_label">Munros bagged</string>
+    <string name="munro_widget_total">/%1$d</string>
+    <string name="munro_widget_no_data_count">–</string>
+    <string name="munro_widget_no_data">Open 282 to sync your progress</string>
+    <string name="munro_widget_complete">All 282 bagged! 🎉</string>
+    <plurals name="munro_widget_remaining">
+        <item quantity="one">%d to go</item>
+        <item quantity="other">%d to go</item>
+    </plurals>
+</resources>

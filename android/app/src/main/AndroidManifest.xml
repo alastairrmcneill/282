@@ -59,6 +59,18 @@
                 <data android:scheme="https" android:host="282-alternate.app.link" />
             </intent-filter>
         </activity>
+        <receiver
+            android:name=".MunroProgressWidgetProvider"
+            android:exported="true"
+            android:label="@string/munro_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/munro_progress_widget_info" />
+        </receiver>
+
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
