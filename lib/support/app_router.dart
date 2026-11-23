@@ -330,6 +330,25 @@ class AppRouter {
           settings: settings,
         );
 
+      case YearInReviewScreen.route:
+        final args = settings.arguments as YearInReviewScreenArgs;
+        return MaterialPageRoute(
+          fullscreenDialog: true,
+          builder: (_) => ChangeNotifierProvider<YearInReviewState>(
+            create: (ctx) => YearInReviewState(
+              ctx.read<YearInReviewRepository>(),
+              ctx.read<UserAchievementsRepository>(),
+              ctx.read<UserState>(),
+              ctx.read<MunroCompletionState>(),
+              ctx.read<MunroState>(),
+              ctx.read<Analytics>(),
+              ctx.read<Logger>(),
+            )..load(year: args.year),
+            child: YearInReviewScreen(year: args.year),
+          ),
+          settings: settings,
+        );
+
       case MunrosCompletedScreen.route:
         final args = settings.arguments as MunrosCompletedScreenArgs;
         return MaterialPageRoute(

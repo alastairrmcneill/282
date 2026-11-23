@@ -90,6 +90,9 @@ class AnalyticsEvent {
   static const photoUploadFailed = 'photo_upload_failed';
   static const searchNoResults = 'search_no_results';
   static const mapLoadFailed = 'map_load_failed';
+  static const yearInReviewOpened = 'year_in_review_opened';
+  static const yearInReviewSlideViewed = 'year_in_review_slide_viewed';
+  static const yearInReviewShared = 'year_in_review_shared';
 }
 
 class AnalyticsProp {
@@ -157,6 +160,9 @@ class AnalyticsProp {
   static const dialogName = "dialog_name";
   static const feed = "feed";
   static const surface = "surface";
+  static const year = "year";
+  static const slideName = "slide_name";
+  static const slideIndex = "slide_index";
 }
 
 class AnalyticsDialog {

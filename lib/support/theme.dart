@@ -584,6 +584,12 @@ abstract class AppColors {
   Color get border;
   Color get divider;
   Color get starColor;
+  Color get storyBackgroundStart;
+  Color get storyBackgroundEnd;
+  Color get storyText;
+  Color get storyTextMuted;
+  Color get storyHighlight;
+  Color get storySurface;
   // LinearGradient get overlayGradient;
 }
 
@@ -610,6 +616,18 @@ class MyLightColors implements AppColors {
   Color get divider => const Color(0xFFE5E7EB); // gray-200
   @override
   Color get starColor => const Color(0xFFF59E0B); // amber-400
+  @override
+  Color get storyBackgroundStart => const Color(0xFF065F46); // emerald-800
+  @override
+  Color get storyBackgroundEnd => const Color(0xFF0F172A); // slate-900
+  @override
+  Color get storyText => const Color(0xFFFFFFFF);
+  @override
+  Color get storyTextMuted => const Color(0xB3FFFFFF); // white at 70% opacity
+  @override
+  Color get storyHighlight => const Color(0xFF6EE7B7); // emerald-300
+  @override
+  Color get storySurface => const Color(0x1FFFFFFF); // white at 12% opacity
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,
@@ -641,6 +659,18 @@ class MyDarkColors implements AppColors {
   Color get divider => const Color(0xFF364153); // gray-800
   @override
   Color get starColor => const Color(0xFFF59E0B); // amber-400
+  @override
+  Color get storyBackgroundStart => const Color(0xFF064E3B); // emerald-900
+  @override
+  Color get storyBackgroundEnd => const Color(0xFF030712); // gray-950
+  @override
+  Color get storyText => const Color(0xFFFFFFFF);
+  @override
+  Color get storyTextMuted => const Color(0xB3FFFFFF); // white at 70% opacity
+  @override
+  Color get storyHighlight => const Color(0xFF6EE7B7); // emerald-300
+  @override
+  Color get storySurface => const Color(0x1FFFFFFF); // white at 12% opacity
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,
