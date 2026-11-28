@@ -602,6 +602,9 @@ abstract class AppColors {
   Color get stravaOrange;
   Color get warning;
   Color get warningBackground;
+  Color get authButtonBackground;
+  Color get authButtonBorder;
+  Color get authButtonText;
   // LinearGradient get overlayGradient;
 }
 
@@ -636,6 +639,12 @@ class MyLightColors implements AppColors {
   Color get warning => const Color(0xFFF87171); // red-400
   @override
   Color get warningBackground => const Color(0xFFFFEBEB); // red-100
+  @override
+  Color get authButtonBackground => const Color(0xFFFFFFFF);
+  @override
+  Color get authButtonBorder => const Color(0xFF747775);
+  @override
+  Color get authButtonText => const Color(0xFF1F1F1F);
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,
@@ -675,6 +684,12 @@ class MyDarkColors implements AppColors {
   Color get warning => const Color(0xFFF87171); // red-400
   @override
   Color get warningBackground => const Color.fromARGB(56, 232, 129, 33); // red-100
+  @override
+  Color get authButtonBackground => const Color(0xFF131314);
+  @override
+  Color get authButtonBorder => const Color(0xFF8E918F);
+  @override
+  Color get authButtonText => const Color(0xFFE3E3E3);
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,

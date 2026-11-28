@@ -1,10 +1,11 @@
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -140,10 +141,10 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  SvgPicture.asset(
-                                    'assets/icons/strava_solid.svg',
-                                    width: 12,
-                                    height: 14,
+                                  Icon(
+                                    PhosphorIconsFill.lightning,
+                                    size: 12,
+                                    color: context.colors.stravaOrange,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
@@ -168,10 +169,16 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                             style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
                           ),
                           const SizedBox(height: 16),
-                          CtaButton(
-                            height: 52,
-                            backgroundColor: context.colors.stravaOrange,
+                          ConnectWithStravaButton(
                             onPressed: () async {
+                              final authRepo = context.read<AuthRepository>();
+                              print(
+                                  "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId: ${authRepo.currentUserId}");
+
+                              await authRepo.signInAnonymously();
+                              print(
+                                  "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId after signInAnonymously: ${authRepo.currentUserId}");
+
                               await OnboardingSignInBottomSheet.show(context);
                               // final connectionStatus = await context
                               //     .read<OnboardingState>()
@@ -185,22 +192,6 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                               //   }
                               // } else {}
                             },
-                            child: Row(
-                              mainAxisSize: MainAxisSize.max,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                SvgPicture.asset(
-                                  'assets/icons/strava_solid_white.svg',
-                                  width: 20,
-                                  height: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Connect with Strava',
-                                  style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white),
-                                ),
-                              ],
-                            ),
                           ),
                         ],
                       ),
@@ -229,7 +220,14 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                           height: 52,
                           backgroundColor: context.colors.background,
                           borderColor: context.colors.middleGrey.withOpacity(0.5),
-                          onPressed: () {},
+                          onPressed: () {
+                            // Navigate to the bulk munro selection screen, don't create an annonymous account yet
+                            // When they finish selecting their munros, we can then create an account for them to save their data
+
+                            if (mounted) {
+                              Navigator.pushNamed(context, OnboardingBulkLogScreen.route);
+                            }
+                          },
                           child: Text(
                             'Choose manually',
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(color: context.colors.textSubtitle),
@@ -244,6 +242,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                   alignment: Alignment.center,
                   child: TextButton(
                     onPressed: () async {
+                      // User doesn't have any munros to log yet, lets just put them through to the main app
                       await context.read<OnboardingState>().markOnboardingCompleted(branch: 'no');
                     },
                     child: Text(

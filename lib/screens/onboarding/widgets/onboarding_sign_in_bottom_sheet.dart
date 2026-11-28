@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
 
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -26,7 +28,7 @@ class OnboardingSignInBottomSheet extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            "Munros logged!",
+            "Save your munros",
             style: Theme.of(context).textTheme.headlineMedium,
           ),
         ),
@@ -34,7 +36,7 @@ class OnboardingSignInBottomSheet extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            "Finish signing up by creating a profile and getting the most out of 282, ",
+            "Create an account to save your munro summits and get the most out of 282!",
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ),
@@ -44,13 +46,16 @@ class OnboardingSignInBottomSheet extends StatelessWidget {
         GoogleSignInButton(),
         const SizedBox(height: 12),
         CtaButton(
-          height: 48,
-          backgroundColor: context.colors.background,
-          borderColor: context.colors.middleGrey,
-          onPressed: () {},
-          child: Text(
-            'Use my email',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.colors.textSubtitle),
+          backgroundColor: context.colors.authButtonBackground,
+          foregroundColor: context.colors.authButtonText,
+          borderColor: context.colors.authButtonBorder,
+          onPressed: () {
+            // Go to sign in screen
+            Navigator.pushNamed(context, SignUpScreen.route);
+          },
+          child: AuthButtonLabel(
+            icon: Icon(PhosphorIconsRegular.envelope, size: 22, color: context.colors.authButtonText),
+            label: 'Continue with email',
           ),
         ),
         const SizedBox(height: 16),

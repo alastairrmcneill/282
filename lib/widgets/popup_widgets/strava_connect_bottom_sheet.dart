@@ -121,17 +121,7 @@ class StravaConnectBottomSheet extends StatelessWidget {
           ),
         ),
         SizedBox(height: 24),
-        CtaButton(
-          height: 56,
-          backgroundColor: context.colors.stravaOrange,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SvgPicture.asset('assets/icons/strava_solid_white.svg', height: 24),
-              SizedBox(width: 12),
-              Text('Connect with Strava'),
-            ],
-          ),
+        ConnectWithStravaButton(
           onPressed: () async {
             final connectionStatus = await context.read<StravaState>().connectWithStrava(userId: userId);
 

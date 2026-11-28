@@ -33,6 +33,7 @@ export 'option_list_tile.dart';
 export 'sheet_drag_handle.dart';
 
 export 'app_text_form_field.dart';
+export 'connect_with_strava_button.dart';
 export 'cta_button.dart';
 export 'glass_card.dart';
 export 'primary_button.dart';

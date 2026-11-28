@@ -9,6 +9,7 @@ class CtaButton extends StatelessWidget {
   final double? width;
   final double? height;
   final Color? backgroundColor;
+  final Color? foregroundColor;
   final Color? borderColor;
   final String? analyticsEvent;
   final Map<String, dynamic>? analyticsProperties;
@@ -22,6 +23,7 @@ class CtaButton extends StatelessWidget {
     this.width = double.infinity,
     this.height = 48,
     this.backgroundColor,
+    this.foregroundColor,
     this.borderColor,
     this.disabled = false,
   });
@@ -38,6 +40,7 @@ class CtaButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(100),
           ),
           backgroundColor: backgroundColor,
+          foregroundColor: foregroundColor,
           side: borderColor != null ? BorderSide(color: borderColor!, width: 0.3) : null,
         ),
         onPressed: disabled == true

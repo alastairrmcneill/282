@@ -4,9 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/push/push.dart';
 import 'package:two_eight_two/repos/repos.dart';
-import 'package:two_eight_two/screens/in_app_onboarding/screens/in_app_onboarding_notifications.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/screens/onboarding/state/onboarding_state.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
