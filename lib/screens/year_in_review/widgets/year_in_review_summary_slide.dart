@@ -7,6 +7,7 @@ import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/year_in_review/helpers/year_in_review_share_helper.dart';
+import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_primary_button.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_summary_card.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -62,13 +63,13 @@ class _YearInReviewSummarySlideState extends State<YearInReviewSummarySlide> {
             child: Center(
               child: SingleChildScrollView(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'That\'s a wrap on ${widget.review.year}',
+                      textAlign: TextAlign.center,
                       style: textTheme.headlineMedium?.copyWith(color: context.colors.storyText),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     RepaintBoundary(
                       key: _cardKey,
                       child: YearInReviewSummaryCard(review: widget.review, displayName: widget.displayName),
@@ -79,16 +80,10 @@ class _YearInReviewSummarySlideState extends State<YearInReviewSummarySlide> {
             ),
           ),
           const SizedBox(height: 16),
-          PrimaryButton(
+          YearInReviewPrimaryButton(
             onPressed: _sharing ? null : _share,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(PhosphorIconsBold.shareNetwork, size: 18),
-                const SizedBox(width: 8),
-                Text(_sharing ? 'Preparing...' : 'Share my year'),
-              ],
-            ),
+            icon: PhosphorIconsBold.shareNetwork,
+            label: _sharing ? 'Preparing...' : 'Share my year',
           ),
         ],
       ),

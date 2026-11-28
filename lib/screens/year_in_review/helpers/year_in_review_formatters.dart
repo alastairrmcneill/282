@@ -25,6 +25,7 @@ class YearInReviewFormatters {
   static String monthName(int month) => DateFormat('MMMM').format(DateTime(2000, month));
   static String monthInitial(int month) => DateFormat('MMMMM').format(DateTime(2000, month));
   static String shortDate(DateTime date) => DateFormat('d MMM').format(date);
+  static String shortMonthName(int month) => DateFormat('MMM').format(DateTime(2000, month));
 
   static String plural(int count, String singular, [String? pluralForm]) {
     return count == 1 ? singular : (pluralForm ?? '${singular}s');

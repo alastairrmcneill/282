@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
-import 'package:two_eight_two/widgets/widgets.dart';
+import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_primary_button.dart';
 
 class YearInReviewErrorView extends StatelessWidget {
   final String message;
@@ -25,7 +25,7 @@ class YearInReviewErrorView extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: context.colors.storyText),
           ),
           const SizedBox(height: 24),
-          PrimaryButton(onPressed: onRetry, child: const Text('Try again')),
+          YearInReviewPrimaryButton(onPressed: onRetry, label: 'Try again'),
         ],
       ),
     );

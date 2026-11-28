@@ -6,12 +6,14 @@ class YearInReviewMonthBarChart extends StatelessWidget {
   final List<int> monthlyCounts;
   final int? highlightedMonth;
   final double height;
+  final bool showCounts;
 
   const YearInReviewMonthBarChart({
     super.key,
     required this.monthlyCounts,
     this.highlightedMonth,
     this.height = 160,
+    this.showCounts = true,
   });
 
   @override
@@ -27,21 +29,28 @@ class YearInReviewMonthBarChart extends StatelessWidget {
           final count = monthlyCounts[index];
           final fraction = maxCount == 0 ? 0.0 : count / maxCount;
           final isHighlighted = highlightedMonth == index + 1;
+          final barColor = isHighlighted
+              ? context.colors.storyHighlight
+              : count > 0
+                  ? context.colors.storyHighlightMuted
+                  : context.colors.storySurface;
 
           return Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 3),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  if (count > 0)
+                  if (showCounts && count > 0) ...[
                     Text(
                       '$count',
-                      style: textTheme.labelSmall?.copyWith(
-                        color: isHighlighted ? context.colors.storyText : context.colors.storyTextMuted,
+                      style: textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: isHighlighted ? context.colors.storyHighlight : context.colors.storyTextMuted,
                       ),
                     ),
-                  const SizedBox(height: 4),
+                    const SizedBox(height: 6),
+                  ],
                   Flexible(
                     child: TweenAnimationBuilder<double>(
                       tween: Tween(begin: 0, end: fraction),
@@ -52,17 +61,19 @@ class YearInReviewMonthBarChart extends StatelessWidget {
                         alignment: Alignment.bottomCenter,
                         child: Container(
                           decoration: BoxDecoration(
-                            color: isHighlighted ? context.colors.storyHighlight : context.colors.storySurface,
-                            borderRadius: BorderRadius.circular(4),
+                            color: barColor,
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(6), bottom: Radius.circular(3)),
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 8),
                   Text(
                     YearInReviewFormatters.monthInitial(index + 1),
-                    style: textTheme.labelSmall?.copyWith(color: context.colors.storyTextMuted),
+                    style: textTheme.labelMedium?.copyWith(
+                      color: isHighlighted ? context.colors.storyText : context.colors.storyTextMuted,
+                    ),
                   ),
                 ],
               ),
