@@ -128,6 +128,22 @@ void main() {
       verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
     });
 
+    testWidgets('gives up on slow community stats and still loads', (tester) async {
+      when(mockYearInReviewRepository.getCommunityStats(year: 2025)).thenAnswer(
+        (_) => Future.delayed(const Duration(seconds: 30), () => _community),
+      );
+
+      final loading = state.load(year: 2025);
+      await tester.pump(YearInReviewState.communityTimeout + const Duration(milliseconds: 1));
+      await loading;
+
+      expect(state.status, YearInReviewStatus.loaded);
+      expect(state.community, isNull);
+      expect(state.slides, isNot(contains(YearInReviewSlide.community)));
+      verify(mockLogger.info(any)).called(1);
+      await tester.pump(const Duration(seconds: 30));
+    });
+
     test('shows only the empty slide when nothing was climbed', () async {
       when(mockYearInReviewRepository.getCommunityStats(year: 2024)).thenAnswer((_) async => null);
 

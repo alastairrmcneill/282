@@ -86,10 +86,28 @@ It returns a `YearInReview` model containing:
 - **Shadowed (test/review) accounts are excluded** from every count that involves other users.
 - `search_path = ''`, `STABLE`, and an explicit `RETURNS TABLE` (no view dependency), matching `feed_keyset_rpcs`.
 - `EXECUTE` is granted to `authenticated` only and revoked from `anon`/`PUBLIC`. That follows the explicit-grants approach in `20261025111350_explicit_data_api_grants.sql`.
-- It adds an index on `munro_completions(date_time_completed)` (`CREATE INDEX IF NOT EXISTS`), because the community aggregate scans by year rather than by user.
 - Year boundaries use **Europe/London** midnight.
 
-**What I did on 282 Dev (read-only):** I inspected the schema, RLS policies, functions, indexes, and data volumes. I then ran the function's body as a plain `SELECT` for 2025, with `auth.jwt()` replaced by a sample user id. It returned 954 climbers, 12,580 summits, and munro 87 as the most climbed. That confirmed the SQL works against the real schema. **I created, altered, and applied nothing.**
+### Performance
+
+The first version worked out the community stats (climber count, total summits, most-climbed munro, percentile) on **every call**, by aggregating every completion of the year across all users. On 282 Dev, for the heaviest user, that took **1,051 ms**, about 640 ms of it in that aggregate. That cost was identical for every caller and grew with total app activity. That's the wrong shape for December, when lots of people open the review at once.
+
+The migration now:
+
+- **Precomputes the community side** into two small materialized views, `mv_year_in_review_user_summits` (year, user, summits) and `mv_year_in_review_munro_summits` (year, munro, summits). They cover only the current and previous year: about 1,600 and 560 rows on Dev.
+  - They refresh **hourly at :45 via `pg_cron`** (`refresh_mv_year_in_review`), using `REFRESH ... CONCURRENTLY`, the same pattern as the existing `vu_munros` / `mv_munros_commonly_climbed_with` jobs.
+  - A refresh costs 50–360 ms on Dev, once an hour instead of on every call.
+  - The function reads them with indexed lookups. The views aren't exposed to the Data API; only the function reads them.
+- **Keeps the caller's own counts live**: summits, posts, photos, reviews, likes and comments received, and new followers. These are all indexed lookups on the caller's own rows.
+- **Excludes test accounts with `NOT IN (shadowed ids)`** instead of joining `users` row by row. For a user with 1,900 followers, the followers count dropped from 160 ms / 4,455 buffers to 57 ms / 112 buffers.
+- **Drops the `munro_completions(date_time_completed)` index** the first version added. Nothing needs it once the community scan only runs in the hourly refresh, so writes to `munro_completions` don't pay for it.
+- **Trade-off:** community stats can be up to an hour old, which is fine for a yearly recap. The caller's own summit count is live, so the percentile compares a live number against an hour-old distribution.
+
+**On the app side,** `YearInReviewState` gives the RPC **4 seconds** (`communityTimeout`). If it's slower, or fails, the review opens without the social and community slides instead of waiting.
+
+**Not measured:** the end-to-end time with the views in place, since I didn't create anything on Dev. Once the migration is applied to Dev, run `EXPLAIN ANALYZE SELECT * FROM get_year_in_review(2026);` as a heavy user to confirm. Dev's absolute timings are also noisy: cached index lookups took 50–125 ms there that would normally take well under 1 ms.
+
+**What I did on 282 Dev (read-only):** I inspected the schema, RLS policies, functions, indexes, cron jobs, and data volumes. I ran the function's body, and the views' defining queries, as plain `SELECT` / `EXPLAIN ANALYZE` for 2025, with `auth.jwt()` replaced by a sample user id. That confirmed the SQL works against the real schema. **I created, altered, and applied nothing.**
 
 To deploy: apply the migration to Dev, test it in the app, then apply it to Prod.
 
@@ -135,7 +153,7 @@ If sharing fails, the error is logged and the user sees a snackbar.
 
 ## Tests
 
-All 1,347 tests pass, including the new ones.
+All 1,348 tests pass, including the new ones.
 
 - `year_in_review_calculator_test.dart`: counts, new vs repeat munros, busiest month, biggest day, highest munro, first/latest summit, area ranking, areas completed this year vs earlier, milestones, time on hill counted once per post, challenge target lookup, and completions for unknown munros being ignored.
 - `year_in_review_availability_test.dart`: the default Dec/Jan window, custom wrapping and same-year windows, the kill switch, fallback for malformed values, and the dev override.
