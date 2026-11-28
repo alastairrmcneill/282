@@ -13,8 +13,10 @@ class RootGate extends StatelessWidget {
     final onboarding = context.watch<OnboardingState>();
     final auth = context.watch<AuthState>();
 
-    final skipOnboarding = onboarding.hasCompletedOnboarding || auth.currentUserId != null;
+    print("🎯 ~ RootGate ~ auth: ${auth.currentUserId}");
 
+    final skipOnboarding = onboarding.hasCompletedOnboarding || auth.currentUserId != null;
+    return const OnboardingScreen();
     return skipOnboarding
         ? AgeGateScreen(child: HomeScreen(key: homeScreenKey, startingIndex: 0))
         : const OnboardingScreen();

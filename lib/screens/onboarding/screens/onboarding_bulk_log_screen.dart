@@ -5,10 +5,12 @@ import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/bulk_munro_updates/widgets/widgets.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
+import 'package:two_eight_two/screens/nav/home_screen.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/screens/onboarding_notifications_screen.dart';
 import 'package:two_eight_two/screens/onboarding/screens/onboarding_sign_in_prompt_screen.dart';
 import 'package:two_eight_two/screens/onboarding/widgets/onboarding_buttons.dart';
+import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 
 enum _ViewMode { list, map }
 
@@ -167,7 +169,7 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
     );
   }
 
-  void _onContinue(BuildContext context, int count) {
+  void _onContinue(BuildContext context, int count) async {
     context.read<Analytics>().track(
       AnalyticsEvent.bulkLogContinueTapped,
       props: {
@@ -176,14 +178,13 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
             widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
       },
     );
+
+    // If the user is already logged in then we have come from in app sign up, otherwise its onboarding
     if (widget.alreadyAuthenticated) {
-      Navigator.pushNamed(
-        context,
-        OnboardingNotificationsScreen.route,
-        arguments: const OnboardingNotificationsScreenArgs(fromInAppOnboarding: true, branch: 'yes'),
-      );
+      // Navigate to home screen
+      Navigator.pushNamed(context, HomeScreen.route);
     } else {
-      Navigator.pushNamed(context, OnboardingSignInPromptScreen.route);
+      await OnboardingSignInBottomSheet.show(context);
     }
   }
 

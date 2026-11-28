@@ -17,6 +17,7 @@ class AppleSignInButton extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     if (Platform.isIOS) {
       return SignInWithAppleButton(
+        text: 'Continue with Apple',
         style: style ?? (isDark ? SignInWithAppleButtonStyle.white : SignInWithAppleButtonStyle.black),
         onPressed: () async {
           final authResult = await context.read<AuthState>().signInWithApple(
