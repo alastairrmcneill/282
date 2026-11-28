@@ -20,12 +20,12 @@ class YearInReviewHighlightRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: context.colors.storySurface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
@@ -36,7 +36,7 @@ class YearInReviewHighlightRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: textTheme.bodySmall?.copyWith(color: context.colors.storyTextMuted)),
-                  Text(title, style: textTheme.titleMedium?.copyWith(color: context.colors.storyText)),
+                  Text(title, style: textTheme.titleLarge?.copyWith(color: context.colors.storyText, fontWeight: FontWeight.w700, height: 1.3)),
                   if (subtitle != null)
                     Text(subtitle!, style: textTheme.bodySmall?.copyWith(color: context.colors.storyTextMuted)),
                 ],

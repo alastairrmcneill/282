@@ -4,7 +4,7 @@ import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_slid
 
 class YearInReviewSlideLayout extends StatelessWidget {
   final String eyebrow;
-  final String title;
+  final String? title;
   final Widget? hero;
   final String? caption;
   final Widget? child;
@@ -12,7 +12,7 @@ class YearInReviewSlideLayout extends StatelessWidget {
   const YearInReviewSlideLayout({
     super.key,
     required this.eyebrow,
-    required this.title,
+    this.title,
     this.hero,
     this.caption,
     this.child,
@@ -26,16 +26,22 @@ class YearInReviewSlideLayout extends StatelessWidget {
       children: [
         Text(
           eyebrow.toUpperCase(),
-          style: textTheme.labelMedium?.copyWith(color: context.colors.storyHighlight, letterSpacing: 1.2),
+          style: textTheme.labelMedium?.copyWith(
+            color: context.colors.storyHighlight,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.4,
+          ),
         ),
-        const SizedBox(height: 8),
-        Text(title, style: textTheme.headlineMedium?.copyWith(color: context.colors.storyText)),
+        if (title != null) ...[
+          const SizedBox(height: 8),
+          Text(title!, style: textTheme.headlineMedium?.copyWith(color: context.colors.storyText)),
+        ],
         if (hero != null) ...[
-          const SizedBox(height: 24),
+          SizedBox(height: title == null ? 8 : 12),
           hero!,
         ],
         if (caption != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           Text(caption!, style: textTheme.bodyLarge?.copyWith(color: context.colors.storyTextMuted)),
         ],
         if (child != null) ...[

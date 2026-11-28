@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_surface_card.dart';
 
 class YearInReviewStatTile extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
   final String value;
+  final String? valueSuffix;
   final String label;
 
   const YearInReviewStatTile({
     super.key,
-    required this.icon,
+    this.icon,
     required this.value,
+    this.valueSuffix,
     required this.label,
   });
 
@@ -17,19 +20,33 @@ class YearInReviewStatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: context.colors.storySurface,
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return YearInReviewSurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: context.colors.storyHighlight),
-          const SizedBox(height: 10),
-          Text(value, style: textTheme.headlineSmall?.copyWith(color: context.colors.storyText)),
-          Text(label, style: textTheme.bodySmall?.copyWith(color: context.colors.storyTextMuted)),
+          if (icon != null) ...[
+            Icon(icon, size: 22, color: context.colors.storyHighlight),
+            const SizedBox(height: 10),
+          ],
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text.rich(
+              TextSpan(
+                text: value,
+                children: [
+                  if (valueSuffix != null)
+                    TextSpan(
+                      text: valueSuffix,
+                      style: textTheme.titleMedium?.copyWith(color: context.colors.storyTextMuted),
+                    ),
+                ],
+              ),
+              style: textTheme.headlineMedium?.copyWith(color: context.colors.storyText, height: 1.1),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(label, style: textTheme.bodyMedium?.copyWith(color: context.colors.storyTextMuted)),
         ],
       ),
     );
