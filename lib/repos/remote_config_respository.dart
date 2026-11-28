@@ -20,6 +20,9 @@ class RemoteConfigRespository {
       RCFields.hardUpdateBuildNumber: defaultConfig.hardUpdateBuildNumber,
       RCFields.whatsNew: defaultConfig.whatsNew,
       RCFields.groupFilterNewIcon: defaultConfig.groupFilterNewIcon,
+      RCFields.yearInReviewEnabled: defaultConfig.yearInReviewEnabled,
+      RCFields.yearInReviewStart: defaultConfig.yearInReviewStart,
+      RCFields.yearInReviewEnd: defaultConfig.yearInReviewEnd,
     });
 
     await remoteConfig.fetchAndActivate();

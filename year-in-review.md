@@ -7,9 +7,37 @@ A story-style recap (tap or swipe through full-screen slides) of a user's year o
 ## Where users find it
 
 - A gradient **"Your 2026 Year in Review"** card sits at the top of the user's **own** profile (`ProfileYearInReviewCard`). Other people's profiles never show it.
-- It is visible from **1 December to 31 January**: the December window shows the year that is ending, and January shows the year just gone. The dates live in `YearInReviewAvailability`.
-- **Dev builds always show it** for the current year, so you can test it now (`FlavorState.environment == AppEnvironment.dev`).
+- It is visible while the **Remote Config window** is open. The default is **1 December to 31 January**: the December window shows the year that is ending, and January shows the year just gone.
+- **Dev builds always show the card** for the year being reviewed, so you can test it at any time (`FlavorState.environment == AppEnvironment.dev`). This also applies when the window is turned off in Remote Config.
 - Tapping the card pushes `YearInReviewScreen.route` with `YearInReviewScreenArgs(year:)`. `app_router.dart` creates a route-scoped `YearInReviewState`, the same pattern as `ProfileState`.
+- A **one-time "Your 2026 Year in Review is ready" dialog** also appears at startup (see below).
+
+### Remote Config window
+
+Three Remote Config keys control the window. Their defaults are set in `RemoteConfigRespository.init()`, so nothing changes until you set values in the Firebase console:
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `year_in_review_enabled` | bool | `true` | Kill switch. When it's `false`, the card and the dialog are hidden in prod (dev builds still show the card). |
+| `year_in_review_start` | string `MM-DD` | `12-01` | First day of the window |
+| `year_in_review_end` | string `MM-DD` | `01-31` | Last day of the window, inclusive |
+
+`YearInReviewAvailability.reviewYear(now, config:)` decides which year to review:
+- If start ≤ end (e.g. `12-10` → `12-31`), the window falls within one calendar year and reviews that year.
+- If start > end (e.g. `11-15` → `02-14`), the window **wraps past New Year** and reviews the year it started in. So 10 Feb 2027 still shows 2026.
+- A malformed value (e.g. `December` or `13-40`) falls back to the default for that end of the window, so a typo in the console can't break the feature.
+
+### Startup dialog
+
+`StartupOverlayPolicies.maybeEnqueueYearInReview()` runs after bootstrap, next to the other startup overlays. It queues a `YearInReviewReadyIntent` only if **all** of these are true:
+1. the user is signed in
+2. today is inside the Remote Config window. The dev override is **not** applied here, so to test the dialog, change the window in the dev Firebase project.
+3. the user logged at least one summit in the year being reviewed, so it never advertises an empty review
+4. the dialog hasn't already been shown for this **user and year** (an `AppFlagsRepository` flag, `shownYearInReviewPrompt-<uid>-<year>`)
+
+`OverlayIntentCoordinator` shows `YearInReviewReadyDialog` ("See my year" / "Maybe later"). It records that the dialog was shown whichever button is tapped, so it appears once per year, and "See my year" opens the review. Analytics use the existing `dialog_shown` / `dialog_response` events with `dialog_name: year_in_review` and `year`.
+
+**A push notification isn't included.** The app has no client-side scheduled notifications; all pushes come from Supabase edge functions reacting to database events. A one-off December push is easiest to send as a Firebase Cloud Messaging campaign from the console. Sending it from code would need a scheduled edge function, plus deep-link handling to open the review screen.
 
 ## Where the data comes from
 
@@ -107,10 +135,11 @@ If sharing fails, the error is logged and the user sees a snackbar.
 
 ## Tests
 
-All 1,335 tests pass, including the new ones.
+All 1,347 tests pass, including the new ones.
 
 - `year_in_review_calculator_test.dart`: counts, new vs repeat munros, busiest month, biggest day, highest munro, first/latest summit, area ranking, areas completed this year vs earlier, milestones, time on hill counted once per post, challenge target lookup, and completions for unknown munros being ignored.
-- `year_in_review_availability_test.dart`: the Dec/Jan window and the dev override.
+- `year_in_review_availability_test.dart`: the default Dec/Jan window, custom wrapping and same-year windows, the kill switch, fallback for malformed values, and the dev override.
+- `startup_overlay_policies_test.dart`: the startup dialog shows in December and January; not outside the window, when disabled, when signed out, without a summit that year, or when already shown.
 - `year_in_review_state_test.dart`: load, the RPC failing, an empty year, not being logged in, and each slide being tracked once.
 - `year_in_review_slides_test.dart`: renders **every slide on a 320×568 screen in light and dark mode** and fails on any overflow. It caught two real layout bugs, both fixed.
 
@@ -120,5 +149,5 @@ All 1,335 tests pass, including the new ones.
 
 - **The UI has not been checked on a device or simulator.** Please run a dev build and step through it.
 - Apply the migration to Dev, then Prod.
-- Optional: a one-time startup overlay in December ("Your 2026 Year in Review is ready"), using the existing `OverlayIntentState`/`StartupOverlayPolicies`. It could also be a push notification.
-- Optional: put the December–January window behind Remote Config instead of the constant in `YearInReviewAvailability`.
+- Optional: add the three `year_in_review_*` keys in the Firebase console (dev and prod) if you want to change the window without a release.
+- Optional: a December push notification (see "Startup dialog" above).

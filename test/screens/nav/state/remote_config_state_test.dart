@@ -51,12 +51,18 @@ void main() {
         required int hardUpdateBuildNumber,
         required String whatsNew,
         required bool groupFilterNewIcon,
+        bool yearInReviewEnabled = true,
+        String yearInReviewStart = '12-01',
+        String yearInReviewEnd = '01-31',
       }) {
         when(mockRemoteConfigRespository.getInt(RCFields.feedbackSurveyNumber)).thenReturn(feedbackSurveyNumber);
         when(mockRemoteConfigRespository.getString(RCFields.latestAppVersion)).thenReturn(latestAppVersion);
         when(mockRemoteConfigRespository.getInt(RCFields.hardUpdateBuildNumber)).thenReturn(hardUpdateBuildNumber);
         when(mockRemoteConfigRespository.getString(RCFields.whatsNew)).thenReturn(whatsNew);
         when(mockRemoteConfigRespository.getBool(RCFields.groupFilterNewIcon)).thenReturn(groupFilterNewIcon);
+        when(mockRemoteConfigRespository.getBool(RCFields.yearInReviewEnabled)).thenReturn(yearInReviewEnabled);
+        when(mockRemoteConfigRespository.getString(RCFields.yearInReviewStart)).thenReturn(yearInReviewStart);
+        when(mockRemoteConfigRespository.getString(RCFields.yearInReviewEnd)).thenReturn(yearInReviewEnd);
       }
 
       test('should set loading then loaded and read snapshot on success', () async {
@@ -86,6 +92,9 @@ void main() {
         expect(remoteConfigState.config.hardUpdateBuildNumber, 42);
         expect(remoteConfigState.config.whatsNew, 'New stuff');
         expect(remoteConfigState.config.groupFilterNewIcon, true);
+        expect(remoteConfigState.config.yearInReviewEnabled, true);
+        expect(remoteConfigState.config.yearInReviewStart, '12-01');
+        expect(remoteConfigState.config.yearInReviewEnd, '01-31');
 
         verifyInOrder([
           mockRemoteConfigRespository.init(),

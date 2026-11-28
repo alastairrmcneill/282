@@ -343,5 +343,100 @@ void main() {
         ).called(1);
       });
     });
+
+    group('maybeEnqueueYearInReview', () {
+      final december = DateTime(2026, 12, 3);
+      MunroCompletion completion(DateTime date) =>
+          MunroCompletion(userId: 'user', munroId: 1, dateTimeCompleted: date);
+
+      setUp(() {
+        when(mockAppFlagsRepository.hasShownYearInReviewPrompt(any)).thenReturn(false);
+      });
+
+      test('enqueues once the window is open for a user with summits that year', () {
+        policies.maybeEnqueueYearInReview(
+          userId: 'user',
+          completions: [completion(DateTime(2026, 6, 1))],
+          now: december,
+        );
+
+        final intent = verify(mockOverlayIntentState.enqueue(captureAny)).captured.single as YearInReviewReadyIntent;
+        expect(intent.year, 2026);
+        expect(intent.userId, 'user');
+        verify(mockAppFlagsRepository.hasShownYearInReviewPrompt('user-2026')).called(1);
+      });
+
+      test('reviews the previous year in January', () {
+        policies.maybeEnqueueYearInReview(
+          userId: 'user',
+          completions: [completion(DateTime(2026, 6, 1))],
+          now: DateTime(2027, 1, 10),
+        );
+
+        final intent = verify(mockOverlayIntentState.enqueue(captureAny)).captured.single as YearInReviewReadyIntent;
+        expect(intent.year, 2026);
+      });
+
+      test('does not enqueue outside the window', () {
+        policies.maybeEnqueueYearInReview(
+          userId: 'user',
+          completions: [completion(DateTime(2026, 6, 1))],
+          now: DateTime(2026, 11, 28),
+        );
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('does not enqueue when disabled in Remote Config', () {
+        when(mockRemoteConfigState.config).thenReturn(const RemoteConfig(
+          feedbackSurveyNumber: 1,
+          latestAppVersion: '1.0.0',
+          hardUpdateBuildNumber: 0,
+          whatsNew: 'New features',
+          groupFilterNewIcon: true,
+          yearInReviewEnabled: false,
+        ));
+
+        policies.maybeEnqueueYearInReview(
+          userId: 'user',
+          completions: [completion(DateTime(2026, 6, 1))],
+          now: december,
+        );
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('does not enqueue when signed out', () {
+        policies.maybeEnqueueYearInReview(
+          userId: null,
+          completions: [completion(DateTime(2026, 6, 1))],
+          now: december,
+        );
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('does not enqueue without a summit in the reviewed year', () {
+        policies.maybeEnqueueYearInReview(
+          userId: 'user',
+          completions: [completion(DateTime(2025, 6, 1))],
+          now: december,
+        );
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('does not enqueue again once shown for that user and year', () {
+        when(mockAppFlagsRepository.hasShownYearInReviewPrompt('user-2026')).thenReturn(true);
+
+        policies.maybeEnqueueYearInReview(
+          userId: 'user',
+          completions: [completion(DateTime(2026, 6, 1))],
+          now: december,
+        );
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+    });
   });
 }

@@ -175,6 +175,7 @@ class AnalyticsDialog {
   static const createPostNoPhotos = 'create_post_no_photos';
   static const reviewPrompt = 'review_prompt';
   static const reviewSentimentPrompt = 'review_sentiment_prompt';
+  static const yearInReview = 'year_in_review';
 }
 
 class AnalyticsSurface {

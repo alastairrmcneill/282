@@ -13,7 +13,8 @@ class ProfileYearInReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDev = context.read<FlavorState>().environment == AppEnvironment.dev;
-    final year = YearInReviewAvailability.reviewYear(DateTime.now(), alwaysAvailable: isDev);
+    final config = context.watch<RemoteConfigState>().config;
+    final year = YearInReviewAvailability.reviewYear(DateTime.now(), config: config, alwaysAvailable: isDev);
     if (year == null) return const SizedBox.shrink();
 
     final textTheme = Theme.of(context).textTheme;

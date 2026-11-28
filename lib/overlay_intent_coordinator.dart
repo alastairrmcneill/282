@@ -200,6 +200,45 @@ class OverlayIntentCoordinator extends StatelessWidget {
         }
         return;
 
+      case YearInReviewReadyIntent():
+        navCtx.read<Analytics>().track(
+          AnalyticsEvent.dialogShown,
+          props: {
+            AnalyticsProp.dialogName: AnalyticsDialog.yearInReview,
+            AnalyticsProp.year: intent.year,
+          },
+        );
+
+        final go = await showDialog<bool>(
+          context: navCtx,
+          builder: (BuildContext context) {
+            return YearInReviewReadyDialog(year: intent.year);
+          },
+        );
+        if (!navCtx.mounted) return;
+
+        final appFlagsRepository = navCtx.read<AppFlagsRepository>();
+        final analytics = navCtx.read<Analytics>();
+        final navigator = Navigator.of(navCtx);
+        await appFlagsRepository.setShownYearInReviewPrompt('${intent.userId}-${intent.year}');
+
+        analytics.track(
+          AnalyticsEvent.dialogResponse,
+          props: {
+            AnalyticsProp.dialogName: AnalyticsDialog.yearInReview,
+            AnalyticsProp.year: intent.year,
+            AnalyticsProp.response: go == true ? AnalyticsResponse.go : AnalyticsResponse.dismiss,
+          },
+        );
+
+        if (go == true) {
+          navigator.pushNamed(
+            YearInReviewScreen.route,
+            arguments: YearInReviewScreenArgs(year: intent.year),
+          );
+        }
+        return;
+
       case ReviewPromptIntent():
         await maybeShowReviewPrompt(navCtx);
         return;

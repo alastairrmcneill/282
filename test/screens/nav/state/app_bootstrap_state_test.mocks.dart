@@ -443,6 +443,26 @@ class MockAppFlagsRepository extends _i1.Mock
       ) as _i5.Future<void>);
 
   @override
+  bool hasShownYearInReviewPrompt(String? key) => (super.noSuchMethod(
+        Invocation.method(
+          #hasShownYearInReviewPrompt,
+          [key],
+        ),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  _i5.Future<void> setShownYearInReviewPrompt(String? key) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #setShownYearInReviewPrompt,
+          [key],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
   _i5.Future<void> setOpenCount(int? v) => (super.noSuchMethod(
         Invocation.method(
           #setOpenCount,
@@ -2041,6 +2061,25 @@ class MockStartupOverlayPolicies extends _i1.Mock
         Invocation.method(
           #maybeEnqueueAppSurvey,
           [],
+        ),
+        returnValueForMissingStub: null,
+      );
+
+  @override
+  void maybeEnqueueYearInReview({
+    required String? userId,
+    required List<_i2.MunroCompletion>? completions,
+    DateTime? now,
+  }) =>
+      super.noSuchMethod(
+        Invocation.method(
+          #maybeEnqueueYearInReview,
+          [],
+          {
+            #userId: userId,
+            #completions: completions,
+            #now: now,
+          },
         ),
         returnValueForMissingStub: null,
       );
