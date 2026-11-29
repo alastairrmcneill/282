@@ -6,20 +6,89 @@
 -- already loads. This RPC only returns what the client can't cheaply work out:
 -- social activity for the year and how the caller compares to the community.
 --
--- Security: SECURITY DEFINER because the community comparison has to aggregate
--- over every user's completions, which RLS would otherwise hide. The function
--- takes no user id -- the caller is always auth.jwt() ->> 'sub' -- and only
--- returns the caller's own counts plus anonymous community aggregates, so it
--- cannot be used to read anyone else's data. Shadowed (test/review) accounts
--- are excluded from every count that involves other users.
+-- Performance (measured on 282 Dev, 2026-11-28, heaviest user, 2025):
+--   - A first version aggregated every completion of the year across all
+--     users on every call: 1,051ms total, ~640ms of it in that community
+--     aggregate. That cost is the same for every caller and grows with total
+--     app activity -- exactly the wrong shape for a December burst.
+--   - Fix: the community side is precomputed into two small materialized
+--     views (one row per user-year and per munro-year, current + previous
+--     year only: ~1.6k and ~560 rows on Dev), refreshed hourly by pg_cron
+--     like the existing vu_munros / mv_munros_commonly_climbed_with jobs.
+--     Refresh cost on Dev: 50-360ms once an hour instead of per call.
+--   - The per-caller counts stay live (always fresh) and are all indexed
+--     lookups on the caller's own rows. Shadowed users are excluded with
+--     NOT IN (hashed subplan over a handful of ids) instead of joining users
+--     per row: the followers count for a 1.9k-follower user went from 160ms
+--     / 4,455 buffers to 57ms / 112 buffers.
+--   - Community stats can be up to an hour stale; fine for a yearly recap.
+--     The caller's own summit count is live, so percentile compares a live
+--     number against an hour-old distribution.
+--
+-- Security: SECURITY DEFINER because the community comparison reads other
+-- users' aggregated completions, which RLS would otherwise hide. The
+-- function takes no user id -- the caller is always auth.jwt() ->> 'sub' --
+-- and only returns the caller's own counts plus anonymous community
+-- aggregates. The materialized views are not exposed to the Data API.
+-- Shadowed (test/review) accounts are excluded from every count that
+-- involves other users.
 --
 -- The year boundary uses Europe/London so it matches what UK users see in the
 -- app.
 -- ============================================================================
 
-CREATE INDEX IF NOT EXISTS idx_mc_date_time_completed
-  ON public.munro_completions (date_time_completed);
+-- --------------------------------------------------------------------------
+-- 1. Precomputed community aggregates (current + previous year, so January
+--    can still review the year just gone).
+-- --------------------------------------------------------------------------
+CREATE MATERIALIZED VIEW public.mv_year_in_review_user_summits AS
+SELECT
+  extract(year FROM mc.date_time_completed AT TIME ZONE 'Europe/London')::int AS year,
+  mc.user_id,
+  count(*) AS summits
+FROM public.munro_completions mc
+WHERE mc.date_time_completed >= make_timestamptz(
+        extract(year FROM now() AT TIME ZONE 'Europe/London')::int - 1, 1, 1, 0, 0, 0, 'Europe/London')
+  AND mc.user_id NOT IN (SELECT id FROM public.users WHERE is_shadowed)
+GROUP BY 1, 2;
 
+-- Unique index is required for REFRESH ... CONCURRENTLY.
+CREATE UNIQUE INDEX mv_year_in_review_user_summits_year_user_idx
+  ON public.mv_year_in_review_user_summits (year, user_id);
+CREATE INDEX mv_year_in_review_user_summits_year_summits_idx
+  ON public.mv_year_in_review_user_summits (year, summits);
+
+CREATE MATERIALIZED VIEW public.mv_year_in_review_munro_summits AS
+SELECT
+  extract(year FROM mc.date_time_completed AT TIME ZONE 'Europe/London')::int AS year,
+  mc.munro_id,
+  count(*) AS summits
+FROM public.munro_completions mc
+WHERE mc.date_time_completed >= make_timestamptz(
+        extract(year FROM now() AT TIME ZONE 'Europe/London')::int - 1, 1, 1, 0, 0, 0, 'Europe/London')
+  AND mc.user_id NOT IN (SELECT id FROM public.users WHERE is_shadowed)
+GROUP BY 1, 2;
+
+CREATE UNIQUE INDEX mv_year_in_review_munro_summits_year_munro_idx
+  ON public.mv_year_in_review_munro_summits (year, munro_id);
+
+-- Only the SECURITY DEFINER function below reads these.
+REVOKE ALL ON public.mv_year_in_review_user_summits FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON public.mv_year_in_review_munro_summits FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.mv_year_in_review_user_summits TO service_role;
+GRANT SELECT ON public.mv_year_in_review_munro_summits TO service_role;
+
+-- Hourly at :45, alongside the existing :00 / :30 matview refreshes.
+SELECT cron.schedule(
+  'refresh_mv_year_in_review',
+  '45 * * * *',
+  'REFRESH MATERIALIZED VIEW CONCURRENTLY public.mv_year_in_review_user_summits;
+   REFRESH MATERIALIZED VIEW CONCURRENTLY public.mv_year_in_review_munro_summits;'
+);
+
+-- --------------------------------------------------------------------------
+-- 2. RPC.
+-- --------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.get_year_in_review(p_year int)
 RETURNS TABLE (
   year int,
@@ -49,29 +118,23 @@ AS $$
       make_timestamptz(p_year, 1, 1, 0, 0, 0, 'Europe/London') AS starts_at,
       make_timestamptz(p_year + 1, 1, 1, 0, 0, 0, 'Europe/London') AS ends_at
   ),
-  year_completions AS (
-    SELECT mc.user_id, mc.munro_id
-    FROM public.munro_completions mc
-    JOIN public.users u ON u.id = mc.user_id
-    CROSS JOIN bounds b
-    WHERE mc.date_time_completed >= b.starts_at
-      AND mc.date_time_completed < b.ends_at
-      AND (NOT u.is_shadowed OR u.id = (SELECT id FROM caller))
-  ),
-  per_user AS (
-    SELECT user_id, count(*) AS summits
-    FROM year_completions
-    GROUP BY user_id
+  shadowed AS (
+    SELECT id FROM public.users WHERE is_shadowed
   ),
   me AS (
-    SELECT coalesce((SELECT summits FROM per_user WHERE user_id = (SELECT id FROM caller)), 0) AS summits
+    SELECT count(*) AS summits
+    FROM public.munro_completions mc, bounds b
+    WHERE mc.user_id = (SELECT id FROM caller)
+      AND mc.date_time_completed >= b.starts_at
+      AND mc.date_time_completed < b.ends_at
   ),
-  top_munro AS (
-    SELECT munro_id
-    FROM year_completions
-    GROUP BY munro_id
-    ORDER BY count(*) DESC, munro_id
-    LIMIT 1
+  community AS (
+    SELECT
+      count(*) AS climbers,
+      coalesce(sum(s.summits), 0) AS summits,
+      count(*) FILTER (WHERE s.summits < (SELECT summits FROM me)) AS climbers_below
+    FROM public.mv_year_in_review_user_summits s
+    WHERE s.year = p_year
   )
   SELECT
     p_year,
@@ -97,44 +160,43 @@ AS $$
       SELECT count(*)
       FROM public.likes l
       JOIN public.posts p ON p.id = l.post_id
-      JOIN public.users u ON u.id = l.user_id
       CROSS JOIN bounds b
       WHERE p.author_id = (SELECT id FROM caller)
         AND l.user_id <> p.author_id
-        AND NOT u.is_shadowed
+        AND l.user_id NOT IN (SELECT id FROM shadowed)
         AND l.date_time_created >= b.starts_at AND l.date_time_created < b.ends_at
     ),
     (
       SELECT count(*)
       FROM public.comments c
       JOIN public.posts p ON p.id = c.post_id
-      JOIN public.users u ON u.id = c.author_id
       CROSS JOIN bounds b
       WHERE p.author_id = (SELECT id FROM caller)
         AND c.author_id <> p.author_id
-        AND NOT u.is_shadowed
+        AND c.author_id NOT IN (SELECT id FROM shadowed)
         AND c.date_time_created >= b.starts_at AND c.date_time_created < b.ends_at
     ),
     (
       SELECT count(*)
-      FROM public.followers f
-      JOIN public.users u ON u.id = f.source_id
-      CROSS JOIN bounds b
+      FROM public.followers f, bounds b
       WHERE f.target_id = (SELECT id FROM caller)
-        AND NOT u.is_shadowed
+        AND f.source_id NOT IN (SELECT id FROM shadowed)
         AND f.date_time_followed >= b.starts_at AND f.date_time_followed < b.ends_at
     ),
-    (SELECT count(*) FROM per_user),
-    (SELECT count(*) FROM year_completions),
-    (SELECT munro_id FROM top_munro),
+    (SELECT climbers FROM community),
+    (SELECT summits FROM community)::bigint,
+    (
+      SELECT ms.munro_id
+      FROM public.mv_year_in_review_munro_summits ms
+      WHERE ms.year = p_year
+      ORDER BY ms.summits DESC, ms.munro_id
+      LIMIT 1
+    ),
     (SELECT summits FROM me),
     -- Share of this year's climbers who logged fewer summits than the caller.
     CASE
-      WHEN (SELECT summits FROM me) = 0 THEN 0
-      ELSE (
-        SELECT (100 * count(*) FILTER (WHERE pu.summits < (SELECT summits FROM me)) / count(*))::int
-        FROM per_user pu
-      )
+      WHEN (SELECT summits FROM me) = 0 OR (SELECT climbers FROM community) = 0 THEN 0
+      ELSE (100 * (SELECT climbers_below FROM community) / (SELECT climbers FROM community))::int
     END
   WHERE (SELECT id FROM caller) IS NOT NULL;
 $$;

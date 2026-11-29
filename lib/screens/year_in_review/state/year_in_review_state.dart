@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
@@ -118,10 +120,16 @@ class YearInReviewState extends ChangeNotifier {
     }
   }
 
-  // Social + community stats are a bonus; the review still works without them.
+  static const Duration communityTimeout = Duration(seconds: 4);
+
+  // Social + community stats are a bonus; the review still works without them,
+  // so a slow RPC never holds up the personal slides for long.
   Future<YearInReviewCommunity?> _loadCommunity(int year) async {
     try {
-      return await _yearInReviewRepository.getCommunityStats(year: year);
+      return await _yearInReviewRepository.getCommunityStats(year: year).timeout(communityTimeout);
+    } on TimeoutException {
+      _logger.info('Year in Review community stats timed out after ${communityTimeout.inSeconds}s');
+      return null;
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
       return null;
