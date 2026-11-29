@@ -26,16 +26,6 @@ class YearInReviewIntroSlide extends StatelessWidget {
         YearInReviewSlideScrollView(
           padding: const EdgeInsets.fromLTRB(28, 24, 28, 120),
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: context.colors.storySurface,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(PhosphorIconsBold.mountains, size: 34, color: context.colors.storyHighlight),
-            ),
-            const SizedBox(height: 28),
             Text(
               'YEAR IN REVIEW',
               style: textTheme.labelMedium?.copyWith(

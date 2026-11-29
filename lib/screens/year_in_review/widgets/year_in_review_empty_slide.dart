@@ -25,17 +25,6 @@ class YearInReviewEmptySlide extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(36, 24, 36, 80),
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: context.colors.storySurface,
-                border: Border.all(color: context.colors.storyHighlightMuted, width: 2),
-              ),
-              child: Icon(PhosphorIconsBold.mountains, size: 56, color: context.colors.storyHighlight),
-            ),
-            const SizedBox(height: 32),
             Text(
               'No summits logged in $year',
               textAlign: TextAlign.center,

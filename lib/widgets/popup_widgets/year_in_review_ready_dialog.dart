@@ -35,16 +35,7 @@ class YearInReviewReadyDialog extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: context.colors.storySurface,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Icon(PhosphorIconsBold.mountains, size: 30, color: context.colors.storyHighlight),
-                  ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 8),
                   Text(
                     'YEAR IN REVIEW',
                     style: textTheme.labelMedium?.copyWith(

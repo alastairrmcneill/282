@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_compact_stat_tile.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_likes_hero.dart';
@@ -25,25 +24,21 @@ class YearInReviewSocialSlide extends StatelessWidget {
           : 'Thanks for sharing your days out with everyone.',
       child: YearInReviewStatGrid(
         tiles: [
-          YearInReviewCompactStatTile(icon: PhosphorIconsBold.article, value: '${community.postsCount}', label: 'Posts'),
-          YearInReviewCompactStatTile(icon: PhosphorIconsBold.camera, value: '${community.photosCount}', label: 'Photos'),
+          YearInReviewCompactStatTile(value: '${community.postsCount}', label: 'Posts'),
+          YearInReviewCompactStatTile(value: '${community.photosCount}', label: 'Photos'),
           YearInReviewCompactStatTile(
-            icon: PhosphorIconsBold.heart,
             value: '${community.likesReceived}',
             label: 'Likes received',
           ),
           YearInReviewCompactStatTile(
-            icon: PhosphorIconsBold.chatCircle,
             value: '${community.commentsReceived}',
             label: 'Comments received',
           ),
           YearInReviewCompactStatTile(
-            icon: PhosphorIconsBold.userPlus,
             value: '${community.newFollowers}',
             label: 'New followers',
           ),
           YearInReviewCompactStatTile(
-            icon: PhosphorIconsBold.star,
             value: '${community.reviewsCount}',
             label: 'Reviews written',
           ),
