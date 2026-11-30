@@ -6,12 +6,14 @@ import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_stor
 class YearInReviewTopBar extends StatelessWidget {
   final int slideCount;
   final int currentIndex;
+  final Animation<double> progress;
   final VoidCallback onClose;
 
   const YearInReviewTopBar({
     super.key,
     required this.slideCount,
     required this.currentIndex,
+    required this.progress,
     required this.onClose,
   });
 
@@ -23,7 +25,7 @@ class YearInReviewTopBar extends StatelessWidget {
         children: [
           Expanded(
             child: slideCount > 1
-                ? YearInReviewStoryProgress(count: slideCount, currentIndex: currentIndex)
+                ? YearInReviewStoryProgress(count: slideCount, currentIndex: currentIndex, progress: progress)
                 : const SizedBox.shrink(),
           ),
           IconButton(

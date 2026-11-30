@@ -27,6 +27,7 @@ export 'year_in_review_slide_view.dart';
 export 'year_in_review_social_slide.dart';
 export 'year_in_review_stat_grid.dart';
 export 'year_in_review_stat_tile.dart';
+export 'year_in_review_story_gestures.dart';
 export 'year_in_review_story_progress.dart';
 export 'year_in_review_summary_card.dart';
 export 'year_in_review_summary_slide.dart';
