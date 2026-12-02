@@ -5,6 +5,7 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/year_in_review/helpers/year_in_review_formatters.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_area_row.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_big_number.dart';
+import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_progress_legend.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_slide_layout.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_surface_card.dart';
 
@@ -19,7 +20,8 @@ class YearInReviewAreasSlide extends StatelessWidget {
   Widget build(BuildContext context) {
     final areaCount = review.areas.length;
     final topAreas = review.areas.take(maxAreas).toList();
-    final completed = review.areasCompleted;
+    final shownAreas = topAreas.map((a) => a.area).toSet();
+    final completedElsewhere = review.areasCompleted.where((a) => !shownAreas.contains(a)).toList();
     final areaWord = YearInReviewFormatters.plural(areaCount, 'area');
 
     return YearInReviewSlideLayout(
@@ -30,8 +32,10 @@ class YearInReviewAreasSlide extends StatelessWidget {
       child: Column(
         children: [
           for (int i = 0; i < topAreas.length; i++) YearInReviewAreaRow(rank: i + 1, area: topAreas[i]),
-          if (completed.isNotEmpty) ...[
-            const SizedBox(height: 8),
+          const SizedBox(height: 2),
+          YearInReviewProgressLegend(year: review.year),
+          if (completedElsewhere.isNotEmpty) ...[
+            const SizedBox(height: 16),
             YearInReviewSurfaceCard(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
@@ -40,7 +44,7 @@ class YearInReviewAreasSlide extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Area complete: ${completed.join(', ')}',
+                      'Also completed: ${completedElsewhere.join(', ')}',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                             color: context.colors.storyText,
                             fontWeight: FontWeight.w500,

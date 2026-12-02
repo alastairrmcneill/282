@@ -20,6 +20,8 @@ export 'year_in_review_months_slide.dart';
 export 'year_in_review_percentile_chart.dart';
 export 'year_in_review_pill.dart';
 export 'year_in_review_primary_button.dart';
+export 'year_in_review_progress_legend.dart';
+export 'year_in_review_progress_segments.dart';
 export 'year_in_review_ridge.dart';
 export 'year_in_review_slide_layout.dart';
 export 'year_in_review_slide_scroll_view.dart';

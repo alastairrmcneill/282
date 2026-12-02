@@ -11,12 +11,20 @@ class YearInReviewArea {
   final String area;
   final int munroCount;
   final int areaTotal;
+  final int baggedBefore;
+  final int newMunros;
 
   const YearInReviewArea({
     required this.area,
     required this.munroCount,
     required this.areaTotal,
+    required this.baggedBefore,
+    required this.newMunros,
   });
+
+  int get baggedByYearEnd => baggedBefore + newMunros;
+  int get repeatMunros => munroCount - newMunros;
+  bool get completedThisYear => areaTotal > 0 && baggedByYearEnd >= areaTotal && baggedBefore < areaTotal;
 }
 
 class YearInReviewSummit {

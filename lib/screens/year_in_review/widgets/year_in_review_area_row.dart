@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/screens/year_in_review/helpers/year_in_review_formatters.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_pill.dart';
+import 'package:two_eight_two/screens/year_in_review/widgets/year_in_review_progress_segments.dart';
 
 class YearInReviewAreaRow extends StatelessWidget {
   final int rank;
@@ -14,17 +16,21 @@ class YearInReviewAreaRow extends StatelessWidget {
     required this.area,
   });
 
+  String get _detail {
+    if (area.newMunros > 0) return '+${area.newMunros} new';
+    return '${area.repeatMunros} ${YearInReviewFormatters.plural(area.repeatMunros, 'repeat climb')}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final fraction = area.areaTotal == 0 ? 0.0 : area.munroCount / area.areaTotal;
-    final complete = area.areaTotal > 0 && area.munroCount >= area.areaTotal;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Column(
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(
                 width: 32,
@@ -34,19 +40,35 @@ class YearInReviewAreaRow extends StatelessWidget {
                 ),
               ),
               Expanded(
-                child: Text(
-                  area.area,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium?.copyWith(color: context.colors.storyText, fontWeight: FontWeight.w600),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      area.area,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.titleMedium?.copyWith(
+                        color: context.colors.storyText,
+                        fontWeight: FontWeight.w600,
+                        height: 1.3,
+                      ),
+                    ),
+                    Text(
+                      _detail,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: area.newMunros > 0 ? context.colors.storyHighlight : context.colors.storyTextMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              if (complete) ...[
+              if (area.completedThisYear) ...[
                 const YearInReviewPill(label: 'Complete', icon: PhosphorIconsBold.check, filled: true),
                 const SizedBox(width: 10),
               ],
               Text.rich(
                 TextSpan(
-                  text: '${area.munroCount}',
+                  text: '${area.baggedByYearEnd}',
                   children: [
                     TextSpan(
                       text: '/${area.areaTotal}',
@@ -61,19 +83,11 @@ class YearInReviewAreaRow extends StatelessWidget {
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.only(left: 32),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: fraction),
-                duration: Duration(milliseconds: 600 + rank * 80),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, _) => LinearProgressIndicator(
-                  value: value,
-                  minHeight: 6,
-                  backgroundColor: context.colors.storySurface,
-                  valueColor: AlwaysStoppedAnimation(context.colors.storyHighlight),
-                ),
-              ),
+            child: YearInReviewProgressSegments(
+              before: area.baggedBefore,
+              added: area.newMunros,
+              total: area.areaTotal,
+              height: 6,
             ),
           ),
         ],

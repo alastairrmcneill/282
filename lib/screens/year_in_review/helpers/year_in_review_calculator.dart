@@ -57,7 +57,7 @@ class YearInReviewCalculator {
       highestMunro: highestMunro,
       firstSummit: yearCompletions.isEmpty ? null : _summit(yearCompletions.first, munroById),
       latestSummit: yearCompletions.isEmpty ? null : _summit(yearCompletions.last, munroById),
-      areas: _areas(yearMunros, munros),
+      areas: _areas(yearMunros, munros, baggedBefore),
       areasCompleted: _areasCompleted(munros, baggedBefore, baggedByYearEnd),
       milestonesReached: milestones.where((m) => baggedBefore.length < m && baggedByYearEnd.length >= m).toList(),
       timeOnHill: _timeOnHill(yearCompletions),
@@ -71,19 +71,29 @@ class YearInReviewCalculator {
     return YearInReviewSummit(munro: munroById[completion.munroId]!, date: _localDate(completion));
   }
 
-  static List<YearInReviewArea> _areas(List<Munro> yearMunros, List<Munro> allMunros) {
+  static List<YearInReviewArea> _areas(List<Munro> yearMunros, List<Munro> allMunros, Set<int> baggedBefore) {
     final Map<String, int> areaTotals = {};
+    final Map<String, int> beforeCounts = {};
     for (final munro in allMunros) {
       areaTotals[munro.area] = (areaTotals[munro.area] ?? 0) + 1;
+      if (baggedBefore.contains(munro.id)) beforeCounts[munro.area] = (beforeCounts[munro.area] ?? 0) + 1;
     }
 
     final Map<String, int> counts = {};
+    final Map<String, int> newCounts = {};
     for (final munro in yearMunros) {
       counts[munro.area] = (counts[munro.area] ?? 0) + 1;
+      if (!baggedBefore.contains(munro.id)) newCounts[munro.area] = (newCounts[munro.area] ?? 0) + 1;
     }
 
     final areas = counts.entries
-        .map((e) => YearInReviewArea(area: e.key, munroCount: e.value, areaTotal: areaTotals[e.key] ?? e.value))
+        .map((e) => YearInReviewArea(
+              area: e.key,
+              munroCount: e.value,
+              areaTotal: areaTotals[e.key] ?? e.value,
+              baggedBefore: beforeCounts[e.key] ?? 0,
+              newMunros: newCounts[e.key] ?? 0,
+            ))
         .toList()
       ..sort((a, b) => b.munroCount != a.munroCount ? b.munroCount.compareTo(a.munroCount) : a.area.compareTo(b.area));
     return areas;

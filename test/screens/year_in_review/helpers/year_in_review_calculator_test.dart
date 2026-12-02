@@ -130,6 +130,15 @@ void main() {
       expect(review.areas.first.area, 'Cairngorms');
       expect(review.areas.first.munroCount, 2);
       expect(review.areas.first.areaTotal, 3);
+      expect(review.areas.first.baggedBefore, 0);
+      expect(review.areas.first.newMunros, 2);
+      expect(review.areas.first.completedThisYear, isFalse);
+
+      final angus = review.areas.firstWhere((a) => a.area == 'Angus');
+      expect(angus.baggedBefore, 1);
+      expect(angus.newMunros, 1);
+      expect(angus.baggedByYearEnd, 2);
+      expect(angus.completedThisYear, isTrue);
       expect(review.areasCompleted, ['Angus']);
     });
 
