@@ -47,6 +47,9 @@ class RemoteConfigState extends ChangeNotifier {
       hardUpdateBuildNumber: _remoteConfigRepository.getInt(RCFields.hardUpdateBuildNumber),
       whatsNew: _remoteConfigRepository.getString(RCFields.whatsNew),
       groupFilterNewIcon: _remoteConfigRepository.getBool(RCFields.groupFilterNewIcon),
+      yearInReviewEnabled: _remoteConfigRepository.getBool(RCFields.yearInReviewEnabled),
+      yearInReviewStart: _remoteConfigRepository.getString(RCFields.yearInReviewStart),
+      yearInReviewEnd: _remoteConfigRepository.getString(RCFields.yearInReviewEnd),
     );
   }
 }

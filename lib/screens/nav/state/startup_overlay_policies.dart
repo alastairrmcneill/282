@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/screens/year_in_review/helpers/year_in_review_availability.dart';
 
 class StartupOverlayPolicies {
   final RemoteConfigState _remoteConfig;
@@ -94,6 +95,23 @@ class StartupOverlayPolicies {
     if (openCount >= _kFeedbackSurveyMinOpens) {
       _overlayIntentState.enqueue(FeedbackSurveyIntent(surveyNumber: currentFeedbackSurveyNumber));
     }
+  }
+
+  // Once per user per reviewed year, and only if they logged a summit that year.
+  void maybeEnqueueYearInReview({
+    required String? userId,
+    required List<MunroCompletion> completions,
+    DateTime? now,
+  }) {
+    if (userId == null) return;
+
+    final year = YearInReviewAvailability.reviewYear(now ?? DateTime.now(), config: _remoteConfig.config);
+    if (year == null) return;
+
+    if (!completions.any((c) => c.dateTimeCompleted.toLocal().year == year)) return;
+    if (_appFlagsRepository.hasShownYearInReviewPrompt('$userId-$year')) return;
+
+    _overlayIntentState.enqueue(YearInReviewReadyIntent(userId: userId, year: year));
   }
 
   bool _isVersionOlder(String version1, String version2) {

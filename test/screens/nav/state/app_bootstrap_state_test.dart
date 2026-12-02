@@ -52,6 +52,7 @@ void main() {
     mockUserState = MockUserState();
     mockMunroState = MockMunroState();
     mockMunroCompletionState = MockMunroCompletionState();
+    when(mockMunroCompletionState.munroCompletions).thenReturn([]);
     mockSavedListState = MockSavedListState();
     mockPushNotificationState = MockPushNotificationState();
     mockStartupOverlayPolicies = MockStartupOverlayPolicies();
@@ -879,6 +880,7 @@ void main() {
         verify(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueWhatsNew()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueAppSurvey()).called(1);
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(userId: testUid, completions: [])).called(1);
       });
 
       test('should only call overlay policies after bootstrap status is ready', () async {

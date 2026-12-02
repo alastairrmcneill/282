@@ -7,4 +7,5 @@ export 'profile_header_section.dart';
 export 'profile_log_past_card.dart';
 export 'profile_munro_progress_card.dart';
 export 'profile_photos_widget.dart';
+export 'profile_year_in_review_card.dart';
 export 'user_trailing_button.dart';

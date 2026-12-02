@@ -68,6 +68,15 @@ final class AnnualMunroChallengeDialogIntent extends OverlayIntent {
   String get dedupeKey => 'annual_munro_challenge_dialog';
 }
 
+final class YearInReviewReadyIntent extends OverlayIntent {
+  final String userId;
+  final int year;
+  const YearInReviewReadyIntent({required this.userId, required this.year});
+
+  @override
+  String get dedupeKey => 'year_in_review_ready:$year';
+}
+
 final class ReviewPromptIntent extends OverlayIntent {
   const ReviewPromptIntent();
 

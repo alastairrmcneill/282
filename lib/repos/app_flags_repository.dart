@@ -84,6 +84,12 @@ class AppFlagsRepository {
     if (!ok) throw Exception('Failed to persist shownAnnualChallengeDialog-$key');
   }
 
+  bool hasShownYearInReviewPrompt(String key) => _prefs.getBool('shownYearInReviewPrompt-$key') ?? false;
+  Future<void> setShownYearInReviewPrompt(String key) async {
+    final ok = await _prefs.setBool('shownYearInReviewPrompt-$key', true);
+    if (!ok) throw Exception('Failed to persist shownYearInReviewPrompt-$key');
+  }
+
   int get openCount => _prefs.getInt(_kOpenCount) ?? 0;
   Future<void> setOpenCount(int v) async {
     final ok = await _prefs.setInt(_kOpenCount, v);

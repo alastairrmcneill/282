@@ -4,6 +4,9 @@ class RemoteConfig {
   final int hardUpdateBuildNumber;
   final String whatsNew;
   final bool groupFilterNewIcon;
+  final bool yearInReviewEnabled;
+  final String yearInReviewStart;
+  final String yearInReviewEnd;
 
   const RemoteConfig({
     required this.feedbackSurveyNumber,
@@ -11,7 +14,14 @@ class RemoteConfig {
     required this.hardUpdateBuildNumber,
     required this.whatsNew,
     required this.groupFilterNewIcon,
+    this.yearInReviewEnabled = true,
+    this.yearInReviewStart = defaultYearInReviewStart,
+    this.yearInReviewEnd = defaultYearInReviewEnd,
   });
+
+  // "MM-DD". A window that wraps past 31 Dec reviews the year it started in.
+  static const String defaultYearInReviewStart = '12-01';
+  static const String defaultYearInReviewEnd = '01-31';
 
   static RemoteConfig get defaultConfig => RemoteConfig(
         feedbackSurveyNumber: 0,
@@ -29,6 +39,9 @@ class RemoteConfig {
                 hardUpdateBuildNumber: $hardUpdateBuildNumber, 
                 whatsNew: $whatsNew, 
                 groupFilterNewIcon: $groupFilterNewIcon, 
+                yearInReviewEnabled: $yearInReviewEnabled, 
+                yearInReviewStart: $yearInReviewStart, 
+                yearInReviewEnd: $yearInReviewEnd, 
               )''';
   }
 }
@@ -39,4 +52,7 @@ class RCFields {
   static const hardUpdateBuildNumber = "hard_update_build_number";
   static const whatsNew = "whats_new";
   static const groupFilterNewIcon = "group_filter_new_icon";
+  static const yearInReviewEnabled = "year_in_review_enabled";
+  static const yearInReviewStart = "year_in_review_start";
+  static const yearInReviewEnd = "year_in_review_end";
 }
