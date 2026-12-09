@@ -1,0 +1,907 @@
+appId: com.alastairrmcneill.TwoEightTwo.dev
+name: 282 main flows
+---
+# ---------------------------------------------------------------------------
+# First run: onboarding, logging past Munros, signing up, then the age check.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: first_run
+- assertVisible: "Your Munro Journey Begins"
+- tapOn: "Continue"
+- assertVisible: "Every summit counts"
+- tapOn: "Continue"
+- assertVisible: "Bag more, together"
+- tapOn: "Continue"
+- assertVisible: "Already a bagger?"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Yes, I've bagged some!"
+- assertVisible: "Log your past summits"
+- tapOn: "Search Munros..."
+- inputText: "Ben Nevis"
+- tapOn: "Ben Nevis.*Fort William"
+- hideKeyboard
+- tapOn: "Continue (1)"
+- assertVisible: "Save your 1 Munro"
+- tapOn: "Create a free account"
+# The screen's title is also "Create Account", so the button is found by what's below it.
+- tapOn:
+    text: "Create Account"
+    above: "By continuing to use 282.*"
+- assertVisible:
+    text: "Required"
+    index: 0
+- runFlow: subflows/assert_no_errors.yaml
+# Fields put their validation error in the accessibility hint, which Android appends to the label.
+- tapOn: "First Name.*"
+- inputText: "Morag"
+- tapOn: "Last Name.*"
+- inputText: "McTavish"
+- tapOn: "Email.*"
+- inputText: "not-an-email"
+- tapOn: "Password.*"
+- inputText: "Summit282!"
+- tapOn: "Confirm Password.*"
+- inputText: "Summit282!"
+- hideKeyboard
+- tapOn:
+    text: "Create Account"
+    above: "By continuing to use 282.*"
+- assertVisible: "Please enter a valid email address"
+- tapOn: "not-an-email"
+- eraseText
+- inputText: "morag@282.test"
+- hideKeyboard
+- tapOn:
+    text: "Create Account"
+    above: "By continuing to use 282.*"
+- assertVisible: "Never miss a moment"
+- tapOn: "Skip for now"
+- assertVisible: "Quick age check"
+- tapOn: "Confirm age"
+- assertVisible: "Confirm your date of birth"
+- tapOn: "DD/MM/YYYY.*"
+- tapOn: "Select year.*"
+- tapOn: "2010"
+- tapOn: "OK"
+- tapOn: "Continue"
+- assertVisible: "282 Munros"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "Isla MacDonald"
+- tapOn: "Profile.*Tab.*"
+- assertVisible: "Morag McTavish"
+- takeScreenshot: first_run_new_profile
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# First run, not a bagger yet: browse as a guest, pass the age check with a
+# date of birth, then log in (wrong password first) and see in-app onboarding.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: first_run
+- tapOn: "Continue"
+- tapOn: "Continue"
+- tapOn: "Continue"
+- tapOn: "No, not yet"
+- assertVisible: "Quick age check"
+- tapOn: "Confirm age"
+- assertVisible: "Confirm your date of birth"
+- tapOn: "DD/MM/YYYY.*"
+- tapOn: "Select year.*"
+- tapOn: "2010"
+- tapOn: "OK"
+- tapOn: "Continue"
+- assertVisible: "282 Munros"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Profile.*Tab.*"
+- assertVisible: "Discover.*Scotland's Munros"
+- tapOn: "Log in"
+- assertVisible: "Welcome back!"
+- tapOn: "Email"
+- inputText: "maestro@282.test"
+- tapOn: "Password"
+- inputText: "WrongPassword1!"
+- hideKeyboard
+- tapOn: "Log in"
+- assertVisible: "Incorrect email or password. Please try again."
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Forgot your password?"
+- assertVisible: "Reset your password"
+- tapOn: "Email"
+- inputText: "maestro@282.test"
+- hideKeyboard
+- tapOn: "Send reset link"
+- assertVisible: "Check your email"
+- assertVisible: "maestro@282.test"
+- tapOn: "Back to login"
+- assertVisible: "Welcome back!"
+# Password fields expose their value as bullets once filled.
+- tapOn: "•+"
+- eraseText
+- inputText: "Password1!"
+- hideKeyboard
+- tapOn: "Log in"
+- assertVisible: "Already a bagger?"
+- tapOn: "No, not yet"
+- assertVisible: "Never miss a moment"
+- tapOn: "Enable Notifications"
+# Maestro Tester has an achievement they haven't seen yet.
+- assertVisible: "ACHIEVEMENT UNLOCKED.*"
+- assertVisible: "25 Munros.*"
+- tapOn: "Woohoo!.*"
+- tapOn: "Profile.*Tab.*"
+- assertVisible: "Maestro Tester"
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# Signed in with typical data: the munro page, saved lists, logging climbs with
+# a post and reviews, friends, the feed, notifications, profile and settings.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: happy
+- tapOn: "Confirm age"
+- assertVisible: "ACHIEVEMENT UNLOCKED.*"
+- tapOn: "Woohoo!.*"
+- assertVisible: "282 Munros"
+- tapOn: "Search"
+- tapOn: "Search Munros"
+- inputText: "Ben Nevis"
+- hideKeyboard
+- tapOn: "Ben Nevis\n.*"
+- assertVisible: "Ben Nevis\n.*Fort William.*"
+- tapOn: "Reviews.*Tab.*"
+- takeScreenshot: munro_reviews
+- assertVisible: "8 ratings"
+- assertVisible: "Fraser Robertson.*"
+- tapOn: "Photos.*Tab.*"
+- takeScreenshot: munro_photos
+- tapOn: "Overview.*Tab.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Save to list"
+- assertVisible: "Save to..."
+- tapOn: "Create new list"
+- tapOn: "List name..."
+- inputText: "Big hills"
+- tapOn: "Create"
+- tapOn: "Big hills\n0 munros"
+- assertVisible: "Big hills\n1 munro"
+# Tapping above the sheet closes it.
+- tapOn:
+    point: "50%, 10%"
+- tapOn: "Log A Climb"
+- tapOn: "Yes, log past summits"
+- assertVisible: "Log Past Summits"
+- tapOn: "A' Chailleach\n3,049ft.*"
+- tapOn: "A' Chralaig\n.*"
+- tapOn: "Add \\(2\\)"
+- tapOn: "Log A Climb"
+- assertVisible: "Climbed Together?"
+- tapOn: "Carn Mor Dearg\n.*"
+- tapOn: "Continue"
+- assertVisible: "Create Post"
+- tapOn: "Share your experience..."
+- inputText: "Glorious day on the Ben with the CMD arete."
+- hideKeyboard
+- tapOn: "Bag Munros"
+- assertVisible: "Rate Your Climb"
+- tapOn:
+    text: "4 stars"
+    childOf: "Ben Nevis\n.*"
+- tapOn:
+    text: "5 stars"
+    childOf: "Carn Mor Dearg\n.*"
+- tapOn: "e.g. Path conditions.*"
+- inputText: "Arete was dry, take care on the descent."
+- hideKeyboard
+- tapOn: "Complete"
+- assertVisible: "Three in a Day.*"
+- tapOn: "Woohoo!.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Groups.*Tab.*"
+- tapOn: "Find friends"
+- inputText: "Isla"
+- tapOn: "Isla MacDonald"
+- hideKeyboard
+- tapOn: "View Munros \\(1 friend\\)"
+- assertVisible: "1 friend active"
+- tapOn: "1 friend active"
+- assertVisible: "Select Friends\n1 selected"
+- tapOn: "Clear"
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "Climbed 2 munros • Now.*Glorious day on the Ben.*"
+- takeScreenshot: feed
+- tapOn:
+    text: "Like"
+    below: "Isla MacDonald"
+- assertVisible:
+    text: "Unlike"
+    below: "Isla MacDonald"
+- tapOn:
+    text: "Comments"
+    below: "Isla MacDonald"
+- assertVisible: "13 likes"
+- tapOn: "Add a comment..."
+- inputText: "What a view from the top!"
+- tapOn: "Send comment"
+- assertVisible: "Maestro Tester - Now"
+- tapOn:
+    text: "Comment options"
+    childOf: "What a view from the top!"
+- tapOn: "Delete"
+- assertNotVisible: "What a view from the top!"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Notifications"
+- assertVisible: "5 unread notifications"
+- tapOn: "Fiona Graham started following you.*"
+- assertVisible: "Fiona Graham"
+- tapOn: "Follow"
+- assertVisible: "Following"
+- assertVisible: "1 follower"
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: "Find friends"
+- assertVisible: "Find fellow Munro baggers"
+- tapOn: "Find friends"
+- inputText: "Hamish"
+- hideKeyboard
+- tapOn:
+    text: "Follow"
+    childOf: "Hamish Stewart.*"
+- assertVisible:
+    text: "Following"
+    childOf: "Hamish Stewart.*"
+- tapOn: "Back"
+- tapOn: "Pals.*Tab.*"
+- assertVisible:
+    text: "Unlike"
+    below: "Isla MacDonald"
+- tapOn: "All Baggers.*Tab.*"
+- tapOn:
+    text: "Post options"
+    childOf: "Climbed 2 munros • Now.*"
+- tapOn: "Edit"
+- tapOn: "Glorious day on the Ben with the CMD arete."
+- eraseText: 60
+- inputText: "Edited: a glorious day on the Ben."
+- hideKeyboard
+- tapOn: "Bag Munros"
+- assertVisible: "Climbed 2 munros • Now.*Edited: a glorious day on the Ben.*"
+- tapOn: "Saved.*Tab.*"
+- assertVisible: "Big hills\n1 munro"
+- tapOn:
+    text: "List options"
+    childOf: "Big hills\n1 munro"
+- tapOn: "Rename"
+- tapOn: "Big hills"
+- eraseText
+- inputText: "Lochaber giants"
+- tapOn: "Save name"
+- assertVisible: "Lochaber giants\n1 munro"
+- tapOn:
+    text: "List options"
+    childOf: "Lochaber giants\n1 munro"
+- tapOn: "Delete"
+- assertNotVisible: "Lochaber giants.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Profile.*Tab.*"
+- tapOn: ".*Munros Completed.*"
+- assertVisible: "Completed Munros\n41 of 282 munros"
+- scroll
+- tapOn: "Back"
+- tapOn: ".*Challenge\nYour annual goal.*"
+- assertVisible: ".*Annual Challenge\n12 of 20 munros"
+- tapOn: "Update Goal"
+- tapOn: "+"
+- tapOn: "Save Goal"
+- assertVisible: ".*Annual Challenge\n12 of 21 munros"
+- tapOn: "Back"
+- tapOn: "Achievements.*"
+- assertVisible: "5 / 17 unlocked"
+- takeScreenshot: achievements
+- tapOn: "Three in a Day"
+- assertVisible: "Bag 3 munros in a single day"
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: "15 followers"
+# Fiona was followed back from her notification earlier.
+- assertVisible:
+    text: "Following"
+    childOf: "Fiona Graham.*"
+- tapOn:
+    text: "Follow"
+    childOf: "Alasdair Douglas.*"
+- assertVisible:
+    text: "Following"
+    childOf: "Alasdair Douglas.*"
+- tapOn: "Following.*Tab.*"
+- tapOn:
+    text: "Following"
+    childOf: "Hamish Stewart.*"
+- assertVisible:
+    text: "Follow"
+    childOf: "Hamish Stewart.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Edit Profile"
+- tapOn: "Tester"
+- eraseText: 20
+- tapOn: "Save"
+- assertVisible: "Required"
+- tapOn: "Last Name.*"
+- inputText: "Munrobagger"
+- tapOn: "Munro bagger from Inverness.*"
+- eraseText: 80
+- inputText: "Compleated in the rain."
+- tapOn: "Save"
+- assertVisible: "Maestro Munrobagger"
+- assertVisible: "Compleated in the rain."
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Settings"
+- tapOn: "Privacy"
+- tapOn: "Friends\nOnly people you follow.*"
+- tapOn: "Hidden\n.*"
+- tapOn: "Back"
+- tapOn: "Push Notifications"
+- assertVisible: "Allow notifications.*"
+- tapOn: "Allow notifications.*"
+- tapOn: "Back"
+- tapOn: "Units"
+- tapOn: "Meters \\(m\\)\n.*"
+- tapOn: "Fahrenheit \\(°F\\)\n.*"
+- tapOn: "Back"
+- tapOn: "Appearance"
+- tapOn: "Dark"
+- tapOn: "Back"
+- tapOn: "Map Style"
+- tapOn: "Classic\n.*"
+- tapOn: "Back"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Explore.*Tab.*"
+- tapOn: "Search"
+- inputText: "Ben Nevis"
+- assertVisible: "Ben Nevis\n.*1,345 m.*"
+- tapOn: "Ben Nevis\n.*1,345 m.*"
+- scrollUntilVisible:
+    element: "clear sky\n45°\n28°\n28 mph.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Profile.*Tab.*"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Delete account"
+- tapOn: "Delete account"
+- tapOn: "Cancel"
+- assertVisible: "Delete account"
+- tapOn: "Sign out"
+- tapOn: "Profile.*Tab.*"
+- assertVisible: "Discover\nScotland's Munros"
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# A brand new account with no data: empty states everywhere, setting a first
+# annual goal, a first list and a first climb.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: empty
+- assertVisible: "282 Munros"
+- tapOn: "Feed.*Tab.*"
+- assertVisible: ".*Set Your Annual Challenge.*"
+- tapOn: "Set My Target"
+- assertVisible: "No challenge set for .*"
+- tapOn: "Set My Target"
+- tapOn: "Save Goal"
+- assertVisible: ".*Annual Challenge\n0 of 12 munros"
+- tapOn: "Back"
+- assertVisible: "There are no posts to show.*"
+- tapOn: "Notifications"
+- assertVisible: "You're all caught up!"
+- tapOn: "Back"
+- tapOn: "Pals.*Tab.*"
+- assertVisible: "Your friends haven't hit the hills yet!.*"
+- tapOn:
+    text: "Find Friends"
+    childOf: "Your friends haven't hit the hills yet!.*"
+- tapOn: "Find friends"
+- inputText: "Nobody By This Name"
+- hideKeyboard
+- assertVisible: "No users found"
+- tapOn: "Back"
+- tapOn: "Groups.*Tab.*"
+- assertVisible: "Plan Your Next Adventure"
+- assertVisible: "View Munros \\(0 friends\\)"
+- tapOn: "Saved.*Tab.*"
+- assertVisible: "Start Planning Your Journey"
+- tapOn: "Create your first list"
+# A list needs a name before it can be created.
+- tapOn: "Create"
+- assertVisible: "List name..."
+- tapOn: "List name..."
+- inputText: "Winter walks"
+- tapOn: "Create"
+- assertVisible: "Winter walks\n0 munros\nNo munros added yet"
+- tapOn: "Profile.*Tab.*"
+- assertVisible: ".*Munros Completed.*0 / 282 munros.*"
+- assertVisible: "Achievements\n0 / 17 earned"
+- scroll
+- assertVisible: "No posts yet"
+- tapOn: "Photos.*Tab.*"
+- assertVisible: "No Photos Yet"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Explore.*Tab.*"
+- tapOn: "Search"
+- inputText: "Not a real hill"
+# Nothing matches, so the results are empty.
+- assertNotVisible: "Ben Nevis.*"
+- tapOn: "Not a real hill"
+- eraseText
+- inputText: "Ben Nevis"
+- hideKeyboard
+- tapOn: "Ben Nevis\n.*"
+- tapOn: "Reviews.*Tab.*"
+- assertVisible: "0 ratings"
+- assertVisible: "No Reviews Yet"
+- tapOn: "Photos.*Tab.*"
+- assertVisible: "No Photos Yet"
+- tapOn: "Log A Climb"
+- tapOn: "Continue"
+- assertVisible: "Create Post"
+- tapOn: "Bag Munro"
+- assertVisible: "Rate Your Climb"
+# Complete stays disabled until every munro has a rating.
+- tapOn: "Complete"
+- assertVisible: "Rate Your Climb"
+- tapOn: "3 stars"
+- tapOn: "Complete"
+- assertVisible: "First Summit\nBag your first munro"
+- tapOn: "Woohoo!.*"
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "Climbed a munro • Now\n1/282 munros"
+- tapOn:
+    text: "Post options"
+    childOf: "Climbed a munro • Now.*"
+- tapOn: "Delete"
+- assertVisible: "There are no posts to show.*"
+- tapOn: "Profile.*Tab.*"
+- assertVisible: ".*Munros Completed.*1 / 282 munros.*"
+- assertVisible: ".*Challenge\nYour annual goal\n1 / 12 munros.*"
+- assertVisible: "Achievements\n1 / 17 earned"
+- tapOn: "0 followers"
+- assertVisible: "No followers yet."
+- tapOn: "Following.*Tab.*"
+- assertVisible: "Not following anyone yet."
+- tapOn: "Back"
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# Every backend call fails after sign-in: each screen shows its error message,
+# and a failed post can be retried, dismissed and left.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: errors
+- assertVisible: "282 Munros"
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "There was an issue retrieving your posts. Please try again."
+- tapOn: "Notifications"
+- assertVisible: "There was an issue retrieving your notifications. Please try again."
+- tapOn: "Back"
+- tapOn: "Profile.*Tab.*"
+- assertVisible: "There was an issue loading the profile. Please try again."
+- tapOn: "Saved.*Tab.*"
+- assertVisible: "There was an issue reading your saved lists. Please try again"
+- tapOn: "Groups.*Tab.*"
+- tapOn: "Find friends"
+- inputText: "Isla"
+- assertVisible: "There was an issue with the search. Please try again."
+- hideKeyboard
+- tapOn: "Explore.*Tab.*"
+- tapOn: "Search"
+- inputText: "Ben Nevis"
+- hideKeyboard
+- tapOn: "Ben Nevis\n.*"
+- scrollUntilVisible:
+    element: "Weather"
+- tapOn: "Reviews.*Tab.*"
+- assertVisible: "There was an issue getting reviews for this munro. Please try again"
+- tapOn: "Photos.*Tab.*"
+- assertVisible: "There was an issue loading pictures. Please try again."
+- tapOn: "Log A Climb"
+- tapOn: "Continue"
+- tapOn: "Share your experience..."
+- inputText: "Fingers crossed this one saves."
+- hideKeyboard
+- tapOn: "Bag Munro"
+- assertVisible: "There was an issue uploading your post. Please try again"
+- tapOn: "Try Again"
+- assertVisible: "There was an issue uploading your post. Please try again"
+- tapOn: "Dismiss"
+- assertNotVisible: "There was an issue uploading your post. Please try again"
+- assertVisible: "Fingers crossed this one saves."
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- assertVisible: "Climbed Together?"
+- tapOn: "Back"
+- tapOn: "Save to list"
+- tapOn: "Create new list"
+- tapOn: "List name..."
+- inputText: "Never saved"
+- tapOn: "Create"
+- assertNotVisible: "Never saved.*"
+- tapOn:
+    point: "50%, 10%"
+- assertVisible: "Log A Climb"
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# Thousands of posts, followers, notifications, comments, likes and reviews:
+# long lists scroll and page in without errors.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: lots_of_data
+- assertVisible: "282 Munros"
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "Climbed 5 munros • 1h ago.*"
+# The 11th post comes from the second page of the feed.
+- scrollUntilVisible:
+    element: "Climbed .* • .*\n20/282 munros.*"
+    timeout: 40000
+- tapOn: "Notifications"
+- assertVisible: "\\d+ unread notifications"
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Profile.*Tab.*"
+- assertVisible: ".*Munros Completed.*282 / 282 munros\n100% complete"
+- tapOn: "\\d+ followers"
+- scroll
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: ".*Munros Completed.*"
+- assertVisible: "Completed Munros\n282 of 282 munros"
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Achievements.*"
+- assertVisible: "17 / 17 unlocked"
+- tapOn: "Back"
+- tapOn: "Saved.*Tab.*"
+- assertVisible: "Summer plans 1\n40 munros"
+- scroll
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Explore.*Tab.*"
+- tapOn: "Search"
+- inputText: "Ben Nevis"
+- hideKeyboard
+- tapOn: "Ben Nevis\n.*"
+- tapOn: "Reviews.*Tab.*"
+- assertVisible: "60 ratings"
+- scroll
+- scroll
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Feed.*Tab.*"
+- tapOn:
+    text: "Comments"
+    childOf: "Climbed 5 munros • 1h ago.*"
+- scroll
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- scrollUntilVisible:
+    element: "300 likes"
+    direction: UP
+- tapOn: "300 likes"
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# Extremely long names, descriptions, comments and list names everywhere, to
+# catch layouts that overflow.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: long_text
+- assertVisible: "282 Munros"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "Maximilian Alexander Bartholomew Featherstonehaugh-Cholmondeley-MacGillivray"
+- scroll
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- scrollUntilVisible:
+    element: "Climbed a munro • 1h ago.*"
+    direction: UP
+- tapOn: "Maximilian Alexander Bartholomew Featherstonehaugh-Cholmondeley-MacGillivray"
+- assertVisible: "Hillwalker, photographer, .*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Wilhelmina Charlotte Anastasia Montgomerie-Fitzwilliam of Glenfinnan and Lochaber"
+- assertVisible: "1 follower"
+- tapOn: "More options"
+- tapOn: "Report"
+- tapOn: "Comment"
+- inputText: "This profile name is far too long to be real and keeps repeating the same words."
+- hideKeyboard
+- tapOn: "Report"
+- assertVisible: "Report received"
+- tapOn: "Done"
+- tapOn: "More options"
+- tapOn: "Block"
+- tapOn: "Confirm"
+# The feed drops a blocked user's posts the next time it loads.
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "Climbed a munro • 1h ago.*"
+- assertNotVisible: "Wilhelmina Charlotte Anastasia Montgomerie-Fitzwilliam of Glenfinnan and Lochaber"
+- tapOn:
+    text: "Comments"
+    childOf: "Climbed a munro • 1h ago.*"
+- tapOn: "Add a comment..."
+- inputText: "Absolutelymagnificentdayoutonthehillswithnoroomforanyspacesatall and then a few normal words to finish."
+- tapOn: "Send comment"
+- hideKeyboard
+- assertVisible:
+    text: "Absolutelymagnificentdayout.*"
+    below: "12 likes"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Notifications"
+- assertVisible: "5 unread notifications"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Groups.*Tab.*"
+- tapOn: "Find friends"
+- inputText: "Persephone"
+- tapOn: "Persephone Arabella Georgiana Featherstonehaugh-Cholmondeley-MacGillivray"
+- tapOn: "Persephone Arabella Georgiana MacGillivray-Featherstonehaugh"
+- hideKeyboard
+- tapOn: "View Munros \\(2 friends\\)"
+- assertVisible: "2 friends active"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "2 friends active"
+- tapOn: "Clear"
+- tapOn: "Saved.*Tab.*"
+- tapOn:
+    text: "List options"
+    childOf: "Thisisaverylonglistnamewithoutanyspacesatalltobreakthelayout\n4 munros"
+- tapOn: "Rename"
+- tapOn: "Thisisaverylonglistnamewithoutanyspacesatalltobreakthelayout"
+- eraseText: 80
+- inputText: "Munros to do before the end of the season if the weather ever holds"
+- tapOn: "Save name"
+- assertVisible: "Munros to do before the end of the season if the weather ever holds\n4 munros"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Profile.*Tab.*"
+- scrollUntilVisible:
+    element: "Achievements.*"
+- tapOn: "Achievements.*"
+- assertVisible: "4 / 17 unlocked"
+- tapOn: "Top Ten: the ultimate Highland completionist challenge"
+- assertVisible: "Bag the 10 highest munros"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: "Settings"
+- tapOn: "Edit Profile"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Save"
+- tapOn: "Back"
+- tapOn: "Explore.*Tab.*"
+- tapOn: "Search"
+- inputText: "Ben Nevis"
+- hideKeyboard
+- tapOn: "Ben Nevis\n.*"
+- tapOn: "Reviews.*Tab.*"
+- assertVisible: "Persephone Arabella Georgiana MacGillivray-Featherstonehaugh\n.*"
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- scrollUntilVisible:
+    element: "Photos.*Tab.*"
+    direction: UP
+- tapOn: "Photos.*Tab.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Log A Climb"
+- tapOn: "Continue"
+- tapOn: "Share your experience..."
+- inputText: "Supercalifragilisticexpialidociousdayonthebenwithabsolutelynoclouds then some normal words so it wraps over several lines in the post."
+- hideKeyboard
+- tapOn: "Bag Munro"
+- tapOn: "5 stars"
+- tapOn: "e.g. Path conditions.*"
+- inputText: "Pathwaswetandboggyallthewayupbutthesummitwasclearandthecairnwasbusy with folk enjoying the view."
+- hideKeyboard
+- tapOn: "Complete"
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "Climbed a munro • Now.*Supercalifragilistic.*"
+- takeScreenshot: long_text_feed
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# Long text again, with the font scaled up to 130% and the dark theme.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: large_text
+- assertVisible: "282 Munros"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Feed.*Tab.*"
+- scroll
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- scrollUntilVisible:
+    element: "Climbed a munro • 1h ago.*"
+    direction: UP
+- tapOn:
+    text: "Comments"
+    childOf: "Climbed a munro • 1h ago.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Notifications"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Profile.*Tab.*"
+- scroll
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Achievements.*"
+- assertVisible: "4 / 17 unlocked"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Settings"
+- tapOn: "Units"
+- tapOn: "Back"
+- tapOn: "Privacy"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: "Saved.*Tab.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Groups.*Tab.*"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Explore.*Tab.*"
+- tapOn: "Search"
+- inputText: "Ben Nevis"
+- hideKeyboard
+- tapOn: "Ben Nevis\n.*"
+- scrollUntilVisible:
+    element: "Often Climbed Together"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Log A Climb"
+- tapOn: "Continue"
+- assertVisible: "Create Post"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "Bag Munro"
+- assertVisible: "Rate Your Climb"
+- runFlow: subflows/assert_no_errors.yaml
+- tapOn: "5 stars"
+- tapOn: "Complete"
+- assertVisible: "282 Munros"
+- tapOn: "Feed.*Tab.*"
+- assertVisible: "Climbed a munro • Now.*"
+- takeScreenshot: large_text_feed
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# Under 13: the device says so, or the date of birth entered does.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: under_13
+- tapOn: "Confirm age"
+- assertVisible: "You need to be 13 or over"
+- runFlow: subflows/assert_no_errors.yaml
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: first_run
+- tapOn: "Continue"
+- tapOn: "Continue"
+- tapOn: "Continue"
+- tapOn: "No, not yet"
+- tapOn: "Confirm age"
+- tapOn: "DD/MM/YYYY.*"
+- tapOn: "Select year.*"
+- tapOn: "2020"
+- tapOn: "OK"
+- tapOn: "Continue"
+- assertVisible: "You need to be 13 or over"
+
+# ---------------------------------------------------------------------------
+# Everything queued at start-up: a new badge, the feedback survey, what's new
+# and an optional update.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: announcements
+- assertVisible: "ACHIEVEMENT UNLOCKED.*"
+- tapOn: "Woohoo!.*"
+- assertVisible: "Hi there 👋"
+- tapOn:
+    text: "Type here..."
+    below: "What do you like most about 282?"
+- inputText: "Seeing my friends' climbs on the map."
+- tapOn:
+    text: "Type here..."
+    below: "What would you like to see added to 282?"
+- inputText: "Offline maps for when there's no signal."
+- hideKeyboard
+- tapOn: "Submit"
+- assertVisible: "What's New.*"
+- tapOn: "Classic"
+- assertVisible: "Selected\nClassic"
+- tapOn: "Got it"
+- assertVisible: "Update Available\nVersion 99.0.0 is ready to download.*"
+- tapOn: "Not Now"
+- assertVisible: "282 Munros"
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# This build is below the minimum supported version.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: hard_update
+- assertVisible: "ACHIEVEMENT UNLOCKED.*"
+- tapOn: "Woohoo!.*"
+- assertVisible: "Update Required.*"
+# The update dialog can't be dismissed by tapping outside it.
+- tapOn:
+    point: "50%, 10%"
+- assertVisible: "Update Required.*"
+- assertVisible: "Update Now"
+- runFlow: subflows/assert_no_errors.yaml
+
+# ---------------------------------------------------------------------------
+# First run with no connection at all.
+# ---------------------------------------------------------------------------
+- runFlow:
+    file: subflows/start_scenario.yaml
+    env:
+      SCENARIO: first_run_offline
+- tapOn: "Continue"
+- tapOn: "Continue"
+- tapOn: "Continue"
+- tapOn: "No, not yet"
+- tapOn: "Confirm age"
+- tapOn: "DD/MM/YYYY.*"
+- tapOn: "Select year.*"
+- tapOn: "2010"
+- tapOn: "OK"
+- tapOn: "Continue"
+- assertVisible: "There was an issue loading the munro data"
+- tapOn: "Profile.*Tab.*"
+- tapOn: "Log in"
+- tapOn: "Email"
+- inputText: "maestro@282.test"
+- tapOn: "Password"
+- inputText: "Password1!"
+- hideKeyboard
+- tapOn: "Log in"
+- assertVisible: "Something went wrong. Please try again."
+- runFlow: subflows/assert_no_errors.yaml

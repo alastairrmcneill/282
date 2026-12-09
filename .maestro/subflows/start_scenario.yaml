@@ -1,0 +1,11 @@
+# Relaunches the app with no saved state and opens the scenario named by ${SCENARIO}.
+appId: com.alastairrmcneill.TwoEightTwo.dev
+---
+- launchApp:
+    clearState: true
+- assertVisible: "282 Maestro scenarios"
+- scrollUntilVisible:
+    element:
+      id: "scenario_${SCENARIO}"
+- tapOn:
+    id: "scenario_${SCENARIO}"

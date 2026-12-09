@@ -1,0 +1,5 @@
+# The harness shows this banner for any overflow, uncaught exception or unexpected logged error.
+appId: com.alastairrmcneill.TwoEightTwo.dev
+---
+- assertNotVisible:
+    id: "maestro_error_banner"
