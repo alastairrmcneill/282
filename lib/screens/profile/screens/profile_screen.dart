@@ -105,17 +105,21 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
       leading: profileState.isCurrentUser
           ? null
           : IconButton(
-              icon: Icon(PhosphorIconsRegular.caretLeft),
+              icon: Icon(PhosphorIconsRegular.caretLeft, semanticLabel: 'Back'),
               onPressed: () => Navigator.of(context).pop(),
             ),
       actions: [
         profileState.isCurrentUser
             ? IconButton(
                 onPressed: () => Navigator.of(context).pushNamed(SettingsScreen.route),
-                icon: Icon(PhosphorIconsRegular.gear),
+                icon: Icon(PhosphorIconsRegular.gear, semanticLabel: 'Settings'),
               )
             : IconButton(
-                icon: Icon(PhosphorIconsBold.dotsThreeVertical, color: context.colors.textMuted),
+                icon: Icon(
+                  PhosphorIconsBold.dotsThreeVertical,
+                  color: context.colors.textMuted,
+                  semanticLabel: 'More options',
+                ),
                 onPressed: () => _showActionsDialog(context),
               ),
       ],

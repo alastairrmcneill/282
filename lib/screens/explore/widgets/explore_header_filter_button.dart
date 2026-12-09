@@ -19,7 +19,12 @@ class ExploreHeaderFilterButton extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           IconButton(
-            icon: Icon(PhosphorIconsRegular.slidersHorizontal, color: context.colors.accent, size: 18),
+            icon: Icon(
+              PhosphorIconsRegular.slidersHorizontal,
+              color: context.colors.accent,
+              size: 18,
+              semanticLabel: 'Filter',
+            ),
             onPressed: () {
               context.read<Analytics>().track(AnalyticsEvent.exploreFilterButtonTapped);
               Navigator.of(context).pushNamed(FilterScreen.route);

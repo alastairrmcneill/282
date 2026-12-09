@@ -10,7 +10,7 @@ class CustomAppBarBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     bool isIOS = Platform.isIOS;
     return IconButton(
-      icon: Icon(isIOS ? Icons.arrow_back_ios_rounded : Icons.arrow_back),
+      icon: Icon(isIOS ? Icons.arrow_back_ios_rounded : Icons.arrow_back, semanticLabel: 'Back'),
       onPressed: onPressed,
     );
   }

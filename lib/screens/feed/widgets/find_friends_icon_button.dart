@@ -14,6 +14,7 @@ class FindFriendsIconButton extends StatelessWidget {
       icon: const Icon(
         CupertinoIcons.search,
         size: 22,
+        semanticLabel: 'Find friends',
       ),
     );
   }

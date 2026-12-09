@@ -30,8 +30,8 @@ class PostSocialRow extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: userLikeState.likedPosts.contains(post.uid)
-                  ? const Icon(PhosphorIconsFill.heart, color: Colors.redAccent, size: 20)
-                  : const Icon(PhosphorIconsRegular.heart, size: 20),
+                  ? const Icon(PhosphorIconsFill.heart, color: Colors.redAccent, size: 20, semanticLabel: 'Unlike')
+                  : const Icon(PhosphorIconsRegular.heart, size: 20, semanticLabel: 'Like'),
             ),
           ),
         ),
@@ -57,7 +57,7 @@ class PostSocialRow extends StatelessWidget {
             height: 32,
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Icon(PhosphorIconsRegular.chatCircle, size: 20),
+              child: Icon(PhosphorIconsRegular.chatCircle, size: 20, semanticLabel: 'Comments'),
             ),
           ),
         ),
