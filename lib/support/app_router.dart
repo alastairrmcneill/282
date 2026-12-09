@@ -173,6 +173,7 @@ class AppRouter {
               )..loadInitialFollowersAndFollowing(userId: args.userId),
               child: FollowersFollowingScreen(
                 userId: args.userId,
+                showFollowers: args.showFollowers,
               ),
             );
           },

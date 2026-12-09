@@ -74,7 +74,7 @@ class _FollowerStats extends StatelessWidget {
         GestureDetector(
           onTap: () => Navigator.of(context).pushNamed(
             FollowersFollowingScreen.route,
-            arguments: FollowersFollowingScreenArgs(userId: userId),
+            arguments: FollowersFollowingScreenArgs(userId: userId, showFollowers: true),
           ),
           child: RichText(
             text: TextSpan(
@@ -84,7 +84,7 @@ class _FollowerStats extends StatelessWidget {
                   style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: context.colors.textPrimary),
                 ),
                 TextSpan(
-                  text: ' followers',
+                  text: followersCount == 1 ? ' follower' : ' followers',
                   style: textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
                 ),
               ],
