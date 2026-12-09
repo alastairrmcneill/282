@@ -112,7 +112,6 @@ class ProfileState extends ChangeNotifier {
       );
 
       // Check likes
-      _userLikeState.reset();
       _userLikeState.getLikedPostIds(posts: posts);
 
       _posts = posts;
