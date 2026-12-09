@@ -59,46 +59,52 @@ class PostHeader extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
-              child: CircularProfilePicture(
-                radius: 20,
-                profilePictureURL: post.authorProfilePictureURL,
-                profileUid: post.authorId,
+        Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: CircularProfilePicture(
+                  radius: 20,
+                  profilePictureURL: post.authorProfilePictureURL,
+                  profileUid: post.authorId,
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).pushNamed(
-                      ProfileScreen.route,
-                      arguments: ProfileScreenArgs(userId: post.authorId),
-                    );
-                  },
-                  child: Text(
-                    post.authorDisplayName,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).pushNamed(
+                          ProfileScreen.route,
+                          arguments: ProfileScreenArgs(userId: post.authorId),
+                        );
+                      },
+                      child: Text(
+                        post.authorDisplayName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Climbed ${post.includedMunroIds.length == 1 ? "a munro" : "${post.includedMunroIds.length} munros"} • ${post.dateTimeCreated.timeAgoShort()}',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.colors.textMuted),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${post.munroCountAtPostDateTime}/282 munros',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.colors.textMuted),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  'Climbed ${post.includedMunroIds.length == 1 ? "a munro" : "${post.includedMunroIds.length} munros"} • ${post.dateTimeCreated.timeAgoShort()}',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.colors.textMuted),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${post.munroCountAtPostDateTime}/282 munros',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(color: context.colors.textMuted),
-                ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
         SizedBox(
           width: 32,
@@ -108,6 +114,7 @@ class PostHeader extends StatelessWidget {
             icon: Icon(
               PhosphorIconsBold.dotsThreeVertical,
               color: context.colors.textMuted,
+              semanticLabel: 'Post options',
             ),
             onPressed: () => _showActionsDialog(context),
           ),

@@ -8,17 +8,22 @@ class WeatherItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Icon(
           iconData,
           size: 20,
         ),
         const SizedBox(width: 5),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Text(
-            value,
-            style: Theme.of(context).textTheme.labelMedium,
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
           ),
         ),
       ],

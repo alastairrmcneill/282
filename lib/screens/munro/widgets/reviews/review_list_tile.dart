@@ -74,10 +74,15 @@ class ReviewListTile extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          review.authorDisplayName,
-                          style: Theme.of(context).textTheme.titleMedium,
+                        Expanded(
+                          child: Text(
+                            review.authorDisplayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           review.dateTime.timeAgoShort(),
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),

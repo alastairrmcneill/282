@@ -141,7 +141,7 @@ class _MunroWeatherWidgetState extends State<MunroWeatherWidget> {
           }).toList(),
         ),
         SizedBox(
-          height: 150,
+          height: MediaQuery.textScalerOf(context).scale(150),
           child: PageView.builder(
             controller: _pageController,
             onPageChanged: (index) {
