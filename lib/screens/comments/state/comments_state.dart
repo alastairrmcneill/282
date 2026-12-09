@@ -47,7 +47,8 @@ class CommentsState extends ChangeNotifier {
         commentText: _commentText!,
       );
       final createdComment = await _commentsRepository.create(comment: comment);
-      _comments.add(createdComment);
+      // Comments are listed newest first.
+      _comments.insert(0, createdComment);
       _commentText = null;
       _status = CommentsStatus.loaded;
       notifyListeners();
