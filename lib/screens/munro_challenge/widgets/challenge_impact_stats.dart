@@ -15,8 +15,9 @@ class ChallengeImpactStats extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final remaining = (goal - completedCount).clamp(0, 282);
-    final monthsRemaining = (12 - DateTime.now().month).clamp(0, 12);
-    final requiredPerMonth = monthsRemaining > 0 ? (remaining / monthsRemaining).ceil() : remaining;
+    // The current month still counts, so December has one month left rather than none.
+    final monthsRemaining = 13 - DateTime.now().month;
+    final requiredPerMonth = (remaining / monthsRemaining).ceil();
     final goalAchieved = completedCount >= goal;
 
     return Container(
@@ -38,7 +39,7 @@ class ChallengeImpactStats extends StatelessWidget {
             icon: PhosphorIconsRegular.target,
             iconColor: const Color(0xFF3B82F6),
             iconBgColor: const Color(0xFF3B82F6),
-            title: '$remaining munros to go',
+            title: '$remaining ${remaining == 1 ? 'munro' : 'munros'} to go',
             subtitle: goalAchieved ? 'Goal already achieved!' : 'Remaining this year',
           ),
           if (!goalAchieved) ...[
@@ -56,7 +57,7 @@ class ChallengeImpactStats extends StatelessWidget {
             icon: PhosphorIconsRegular.calendar,
             iconColor: const Color(0xFFF97316),
             iconBgColor: const Color(0xFFF97316),
-            title: '$monthsRemaining months left',
+            title: '$monthsRemaining ${monthsRemaining == 1 ? 'month' : 'months'} left',
             subtitle: 'Until end of ${DateTime.now().year}',
           ),
         ],
