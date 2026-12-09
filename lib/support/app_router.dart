@@ -4,6 +4,7 @@ import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
+import 'package:two_eight_two/screens/age_gate/age_gate_screen.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/comments/screens/screens.dart';
 import 'package:two_eight_two/screens/explore/screens/screens.dart';
@@ -17,7 +18,7 @@ class AppRouter {
     switch (settings.name) {
       case HomeScreen.route:
         return MaterialPageRoute(
-          builder: (_) => HomeScreen(startingIndex: 0),
+          builder: (_) => AgeGateScreen(child: HomeScreen(startingIndex: 0)),
           settings: settings,
         );
       case ExploreTab.route:
