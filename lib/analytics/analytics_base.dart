@@ -90,6 +90,7 @@ class AnalyticsEvent {
   static const photoUploadFailed = 'photo_upload_failed';
   static const searchNoResults = 'search_no_results';
   static const mapLoadFailed = 'map_load_failed';
+  static const yearInReviewLoad = 'year_in_review_load';
 }
 
 class AnalyticsProp {
@@ -157,6 +158,9 @@ class AnalyticsProp {
   static const dialogName = "dialog_name";
   static const feed = "feed";
   static const surface = "surface";
+
+  static const year = "year";
+  static const munrosClimbedThisYear = "munros_climbed_this_year";
 }
 
 class AnalyticsDialog {
@@ -169,6 +173,7 @@ class AnalyticsDialog {
   static const createPostNoPhotos = 'create_post_no_photos';
   static const reviewPrompt = 'review_prompt';
   static const reviewSentimentPrompt = 'review_sentiment_prompt';
+  static const yearInReview = 'year_in_review';
 }
 
 class AnalyticsSurface {

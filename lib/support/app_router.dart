@@ -394,6 +394,25 @@ class AppRouter {
           settings: settings,
         );
 
+      case YearInReviewScreen.route:
+        final args = settings.arguments as YearInReviewScreenArgs;
+        return MaterialPageRoute(
+          builder: (context) {
+            return ChangeNotifierProvider<YearInReviewState>(
+              create: (ctx) => YearInReviewState(
+                ctx.read<YearInReviewRepository>(),
+                ctx.read<MunroCompletionState>(),
+                ctx.read<MunroState>(),
+                ctx.read<AchievementsState>(),
+                ctx.read<Analytics>(),
+                ctx.read<Logger>(),
+              )..load(args.year),
+              child: YearInReviewScreen(),
+            );
+          },
+          settings: settings,
+        );
+
       default:
         return MaterialPageRoute(
           builder: (_) => HomeScreen(startingIndex: 0),

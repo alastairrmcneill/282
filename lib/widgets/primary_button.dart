@@ -8,6 +8,8 @@ class PrimaryButton extends StatelessWidget {
   final bool? disabled;
   final double? width;
   final double? height;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
   final String? analyticsEvent;
   final Map<String, dynamic>? analyticsProperties;
 
@@ -18,6 +20,8 @@ class PrimaryButton extends StatelessWidget {
     this.analyticsEvent,
     this.analyticsProperties,
     this.width = double.infinity,
+    this.backgroundColor,
+    this.foregroundColor,
     this.height = 48,
     this.disabled = false,
   });
@@ -29,6 +33,10 @@ class PrimaryButton extends StatelessWidget {
       width: width,
       height: height,
       child: FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: backgroundColor,
+          foregroundColor: foregroundColor,
+        ),
         onPressed: disabled == true || onPressed == null
             ? null
             : () {

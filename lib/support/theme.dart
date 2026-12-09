@@ -568,6 +568,68 @@ final textTheme = TextTheme(
   labelSmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, height: 1.33),
 );
 
+abstract class AppTextStyles {
+  static const TextStyle yearInReviewYear = TextStyle(
+    fontSize: 96,
+    fontWeight: FontWeight.w800,
+    height: 0.95,
+    letterSpacing: -4,
+  );
+  static const TextStyle yearInReviewIntroYear = TextStyle(
+    fontSize: 132,
+    fontWeight: FontWeight.w800,
+    height: 0.95,
+    letterSpacing: -6,
+  );
+  static const TextStyle yearInReviewStat = TextStyle(
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 1,
+  );
+  static const TextStyle yearInReviewStatSuffix = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w500,
+    height: 1,
+  );
+  static const TextStyle yearInReviewSubtitle = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    height: 1.5,
+  );
+  static const TextStyle yearInReviewEyebrow = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    height: 1.33,
+    letterSpacing: 2,
+  );
+  static const TextStyle yearInReviewHeadline = TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    height: 1.33,
+  );
+  static const TextStyle yearInReviewHeadlineLarge = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    height: 1.25,
+  );
+  static const TextStyle yearInReviewRingCount = TextStyle(
+    fontSize: 84,
+    fontWeight: FontWeight.w800,
+    height: 1,
+    letterSpacing: -3,
+  );
+  static const TextStyle yearInReviewPercent = TextStyle(
+    fontSize: 104,
+    fontWeight: FontWeight.w800,
+    height: 0.95,
+    letterSpacing: -4,
+  );
+  static const TextStyle yearInReviewRank = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+  );
+}
+
 abstract class AppColors {
   const AppColors();
 
@@ -584,6 +646,22 @@ abstract class AppColors {
   Color get border;
   Color get divider;
   Color get starColor;
+  Color get yearInReviewCardGradientStart;
+  Color get yearInReviewCardGradientMiddle;
+  Color get yearInReviewCardGradientEnd;
+  Color get yearInReviewCardBorder;
+  Color get yearInReviewAccent;
+  Color get yearInReviewAccentMuted;
+  Color get yearInReviewGradientStart;
+  Color get yearInReviewGradientEnd;
+  Color get yearInReviewHighlight;
+  Color get yearInReviewOnHighlight;
+  Color get yearInReviewText;
+  Color get yearInReviewShadow;
+  Color get yearInReviewTextMuted;
+  Color get yearInReviewSurface;
+  Color get yearInReviewTimelineNode;
+  Color get yearInReviewBadgeRing;
   // LinearGradient get overlayGradient;
 }
 
@@ -609,7 +687,39 @@ class MyLightColors implements AppColors {
   @override
   Color get divider => const Color(0xFFE5E7EB); // gray-200
   @override
-  Color get starColor => const Color(0xFFF59E0B); // amber-400
+  Color get starColor => const Color(0xFFF59E0B); // amber-400\
+  @override
+  Color get yearInReviewCardGradientStart => const Color(0xFF047857); // emerald-700
+  @override
+  Color get yearInReviewCardGradientMiddle => const Color(0xFF064E3B); // emerald-900
+  @override
+  Color get yearInReviewCardGradientEnd => const Color(0xFF022C22); // emerald-950
+  @override
+  Color get yearInReviewCardBorder => const Color(0x2EFFFFFF); // white at 18% opacity
+  @override
+  Color get yearInReviewAccent => const Color(0xFF6EE7B7);
+  @override
+  Color get yearInReviewAccentMuted => const Color(0x736EE7B7); // emerald-300 at 45% opacity
+  @override
+  Color get yearInReviewGradientStart => const Color(0xFF065F46); // emerald-800
+  @override
+  Color get yearInReviewGradientEnd => const Color(0xFF0F172A); // slate-900
+  @override
+  Color get yearInReviewHighlight => const Color(0xFF6EE7B7); // emerald-300
+  @override
+  Color get yearInReviewOnHighlight => const Color(0xFF064E3B); // emerald-900
+  @override
+  Color get yearInReviewText => const Color(0xFFFFFFFF); // white
+  @override
+  Color get yearInReviewShadow => const Color(0xFF020617); // slate-950
+  @override
+  Color get yearInReviewTextMuted => const Color.fromARGB(204, 255, 255, 255); // white at 70% opacity
+  @override
+  Color get yearInReviewSurface => const Color(0x1FFFFFFF); // white at 12% opacity
+  @override
+  Color get yearInReviewTimelineNode => const Color(0xFF0B4F3C);
+  @override
+  Color get yearInReviewBadgeRing => const Color(0xFF0B3F36);
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,
@@ -640,7 +750,39 @@ class MyDarkColors implements AppColors {
   @override
   Color get divider => const Color(0xFF364153); // gray-800
   @override
+  Color get yearInReviewCardGradientStart => const Color(0xFF047857); // emerald-700
+  @override
+  Color get yearInReviewCardGradientMiddle => const Color(0xFF064E3B); // emerald-900
+  @override
+  Color get yearInReviewCardGradientEnd => const Color(0xFF022C22); // emerald-950
+  @override
+  Color get yearInReviewCardBorder => const Color(0x2EFFFFFF); // white at 18% opacity
+  @override
   Color get starColor => const Color(0xFFF59E0B); // amber-400
+  @override
+  Color get yearInReviewAccent => const Color(0xFF6EE7B7);
+  @override
+  Color get yearInReviewAccentMuted => const Color(0x736EE7B7); // emerald-300 at 45% opacity
+  @override
+  Color get yearInReviewGradientStart => const Color(0xFF065F46); // emerald-800
+  @override
+  Color get yearInReviewGradientEnd => const Color(0xFF0F172A); // slate-900
+  @override
+  Color get yearInReviewHighlight => const Color(0xFF6EE7B7); // emerald-300
+  @override
+  Color get yearInReviewOnHighlight => const Color(0xFF064E3B); // emerald-900
+  @override
+  Color get yearInReviewText => const Color(0xFFFFFFFF); // white
+  @override
+  Color get yearInReviewShadow => const Color(0xFF020617); // slate-950
+  @override
+  Color get yearInReviewTextMuted => const Color.fromARGB(204, 255, 255, 255); // white at 70% opacity
+  @override
+  Color get yearInReviewSurface => const Color(0x1FFFFFFF); // white at 12% opacity
+  @override
+  Color get yearInReviewTimelineNode => const Color(0xFF0B4F3C);
+  @override
+  Color get yearInReviewBadgeRing => const Color(0xFF0B3F36);
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,

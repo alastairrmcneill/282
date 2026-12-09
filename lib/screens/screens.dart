@@ -34,3 +34,4 @@ export 'whats_new/whats_new_screen.dart';
 export 'in_app_onboarding/in_app_onboarding_screen.dart';
 export 'in_app_onboarding/screens/in_app_onboarding_notifications.dart';
 export 'group_filter/group_filter_tab.dart';
+export 'year_in_review/year_in_review_screen.dart';
