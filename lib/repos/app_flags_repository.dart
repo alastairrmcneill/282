@@ -53,7 +53,7 @@ class AppFlagsRepository {
     if (!ok) throw Exception('Failed to persist $_kFeedbackSurveyOpenCountVersion');
   }
 
-  String get lastAppUpdateDialogDate => _prefs.getString(_kLastAppUpdateDialogDate) ?? '2000-01-01';
+  String get lastAppUpdateDialogDate => _prefs.getString(_kLastAppUpdateDialogDate) ?? '01/01/2000';
   Future<void> setLastAppUpdateDialogDate(String isoDate) async {
     final ok = await _prefs.setString(_kLastAppUpdateDialogDate, isoDate);
     if (!ok) throw Exception('Failed to persist $_kLastAppUpdateDialogDate');
