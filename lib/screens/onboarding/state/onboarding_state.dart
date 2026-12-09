@@ -43,16 +43,6 @@ class OnboardingState extends ChangeNotifier {
 
   Future<void> init() async {
     try {
-      Future.wait([
-        _onboardingRepository.fetchFeedPosts(),
-        _onboardingRepository.fetchTotals(),
-        _onboardingRepository.fetchAchievements(),
-      ]).then((results) {
-        _feedPosts = results[0] as List<OnboardingFeedPost>;
-        _totals = results[1] as OnboardingTotals;
-        _achievements = results[2] as List<OnboardingAchievements>;
-        notifyListeners();
-      });
       _analytics.track(
         AnalyticsEvent.onboardingScreenViewed,
         props: {
@@ -61,6 +51,15 @@ class OnboardingState extends ChangeNotifier {
           AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
         },
       );
+      final results = await Future.wait([
+        _onboardingRepository.fetchFeedPosts(),
+        _onboardingRepository.fetchTotals(),
+        _onboardingRepository.fetchAchievements(),
+      ]);
+      _feedPosts = results[0] as List<OnboardingFeedPost>;
+      _totals = results[1] as OnboardingTotals;
+      _achievements = results[2] as List<OnboardingAchievements>;
+      notifyListeners();
     } catch (error, stackTrace) {
       _logger.error(
         "Failed to load onboarding data",

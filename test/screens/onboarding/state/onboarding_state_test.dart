@@ -174,6 +174,22 @@ void main() {
         )).called(1);
       });
 
+      test('should handle error when a fetch fails asynchronously', () async {
+        // Arrange
+        when(mockOnboardingRepository.fetchTotals()).thenAnswer((_) async => throw Exception('Timeout'));
+
+        // Act
+        await onboardingState.init();
+
+        // Assert
+        verify(mockLogger.error(
+          'Failed to load onboarding data',
+          error: anyNamed('error'),
+          stackTrace: anyNamed('stackTrace'),
+        )).called(1);
+        expect(onboardingState.totals, isNull);
+      });
+
       test('should handle error when fetching achievements fails', () async {
         // Arrange
         when(mockOnboardingRepository.fetchAchievements()).thenThrow(Exception('Server error'));
