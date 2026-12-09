@@ -259,7 +259,7 @@ void main() {
 
         // Assert
         expect(commentsState.status, CommentsStatus.error);
-        expect(commentsState.error.message, 'There was an issue retreiving the comments. Please try again.');
+        expect(commentsState.error.message, 'There was an issue retrieving the comments. Please try again.');
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 
@@ -280,7 +280,7 @@ void main() {
 
         // Assert
         expect(commentsState.status, CommentsStatus.error);
-        expect(commentsState.error.message, 'There was an issue retreiving the comments. Please try again.');
+        expect(commentsState.error.message, 'There was an issue retrieving the comments. Please try again.');
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 
@@ -411,7 +411,7 @@ void main() {
 
         // Assert
         expect(commentsState.status, CommentsStatus.error);
-        expect(commentsState.error.message, 'There was an issue retreiving the comments. Please try again.');
+        expect(commentsState.error.message, 'There was an issue retrieving the comments. Please try again.');
         // Original comments should remain unchanged
         expect(commentsState.comments.length, initialCount);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);

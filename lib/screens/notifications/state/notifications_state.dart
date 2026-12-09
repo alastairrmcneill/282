@@ -44,7 +44,7 @@ class NotificationsState extends ChangeNotifier {
       _logger.error(error.toString(), stackTrace: stackTrace);
       setError = Error(
         code: error.toString(),
-        message: "There was an issue retreiving your notifications. Please try again.",
+        message: "There was an issue retrieving your notifications. Please try again.",
       );
     }
   }
@@ -67,7 +67,7 @@ class NotificationsState extends ChangeNotifier {
       _logger.error(error.toString(), stackTrace: stackTrace);
       setError = Error(
         code: error.toString(),
-        message: "There was an issue retreiving your notifications. Please try again.",
+        message: "There was an issue retrieving your notifications. Please try again.",
       );
     }
   }

@@ -118,7 +118,7 @@ class ProfileState extends ChangeNotifier {
       setStatus = ProfileStatus.loaded;
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
-      setError = Error(message: "There was an retreiving your posts. Please try again.");
+      setError = Error(message: "There was an issue retrieving your posts. Please try again.");
     }
   }
 

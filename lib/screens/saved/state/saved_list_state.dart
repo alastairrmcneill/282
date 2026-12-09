@@ -118,7 +118,7 @@ class SavedListState extends ChangeNotifier {
       await _savedListRepository.deleteFromUid(uid: uid);
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
-      setError = Error(message: "There was an issue deleting your post. Please try again.");
+      setError = Error(message: "There was an issue deleting your list. Please try again.");
     }
   }
 

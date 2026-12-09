@@ -156,7 +156,7 @@ void main() {
 
         // Assert
         expect(notificationsState.status, NotificationsStatus.error);
-        expect(notificationsState.error.message, 'There was an issue retreiving your notifications. Please try again.');
+        expect(notificationsState.error.message, 'There was an issue retrieving your notifications. Please try again.');
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 
@@ -280,7 +280,7 @@ void main() {
 
         // Assert
         expect(notificationsState.status, NotificationsStatus.error);
-        expect(notificationsState.error.message, 'There was an issue retreiving your notifications. Please try again.');
+        expect(notificationsState.error.message, 'There was an issue retrieving your notifications. Please try again.');
         // Original notifications should remain unchanged
         expect(notificationsState.notifications.length, initialCount);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);

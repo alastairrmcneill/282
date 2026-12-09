@@ -87,7 +87,7 @@ class CommentsState extends ChangeNotifier {
       _logger.error(error.toString(), stackTrace: stackTrace);
       setError = Error(
         code: error.toString(),
-        message: "There was an issue retreiving the comments. Please try again.",
+        message: "There was an issue retrieving the comments. Please try again.",
       );
     }
   }
@@ -111,7 +111,7 @@ class CommentsState extends ChangeNotifier {
       _logger.error(error.toString(), stackTrace: stackTrace);
       setError = Error(
         code: error.toString(),
-        message: "There was an issue retreiving the comments. Please try again.",
+        message: "There was an issue retrieving the comments. Please try again.",
       );
     }
   }

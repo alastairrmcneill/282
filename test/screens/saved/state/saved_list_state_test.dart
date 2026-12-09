@@ -317,7 +317,7 @@ void main() {
 
         // Assert
         expect(savedListState.status, SavedListStatus.error);
-        expect(savedListState.error.message, 'There was an issue deleting your post. Please try again.');
+        expect(savedListState.error.message, 'There was an issue deleting your list. Please try again.');
         // List was removed optimistically
         expect(savedListState.savedLists.length, initialCount - 1);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
