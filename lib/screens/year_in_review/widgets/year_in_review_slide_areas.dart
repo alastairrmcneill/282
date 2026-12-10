@@ -11,77 +11,27 @@ class YearInReviewSlideAreas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final areaCount = yearInReview.areas.length;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: 24),
-          Text(
-            'WHERE YOU WENT',
-            style: AppTextStyles.yearInReviewEyebrow.copyWith(color: context.colors.yearInReviewAccent),
+    final areaWord = areaCount == 1 ? 'area' : 'areas';
+
+    return YearInReviewSlideBody(
+      children: [
+        const YearInReviewSlideHeader(eyebrow: 'Where you went', title: 'Your top areas'),
+        const SizedBox(height: 16),
+        YearInReviewHeroNumber(value: '$areaCount', unit: areaWord, style: AppTextStyles.yearInReviewDisplay),
+        const SizedBox(height: 12),
+        Text(
+          'You climbed in $areaCount $areaWord this year.',
+          style: AppTextStyles.yearInReviewSubtitle.copyWith(color: context.colors.yearInReviewTextMuted),
+        ),
+        const SizedBox(height: 26),
+        for (final (index, area) in yearInReview.areas.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: YearInReviewAreaRow(rank: index + 1, area: area),
           ),
-          const SizedBox(height: 8),
-          Text(
-            'Your top areas',
-            style: AppTextStyles.yearInReviewHeadline.copyWith(color: context.colors.yearInReviewText),
-          ),
-          const SizedBox(height: 16),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: 10,
-              children: [
-                Text(
-                  '$areaCount',
-                  style: AppTextStyles.yearInReviewYear.copyWith(color: context.colors.yearInReviewAccent),
-                ),
-                Text(
-                  areaCount == 1 ? 'area' : 'areas',
-                  style: AppTextStyles.yearInReviewHeadline.copyWith(
-                    fontSize: 22,
-                    color: context.colors.yearInReviewText,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'You climbed in $areaCount ${areaCount == 1 ? 'area' : 'areas'} this year.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: context.colors.yearInReviewTextMuted),
-          ),
-          const SizedBox(height: 26),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
-            children: yearInReview.areas
-                .asMap()
-                .entries
-                .map((entry) => YearInReviewAreaRow(rank: entry.key + 1, area: entry.value))
-                .toList(),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            spacing: 16,
-            children: [
-              YearInReviewLegendItem(
-                color: context.colors.yearInReviewAccentMuted,
-                label: 'Before ${yearInReview.year}',
-              ),
-              YearInReviewLegendItem(
-                color: context.colors.yearInReviewAccent,
-                label: 'New this year',
-              ),
-            ],
-          ),
-        ],
-      ),
+        const SizedBox(height: 2),
+        YearInReviewProgressLegend(year: yearInReview.year),
+      ],
     );
   }
 }

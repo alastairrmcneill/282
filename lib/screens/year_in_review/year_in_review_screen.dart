@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/widgets.dart';
-import 'package:two_eight_two/support/theme.dart';
 
 class YearInReviewScreenArgs {
   final int year;
@@ -109,59 +108,62 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              AppColors.dark.yearInReviewGradientStart,
-              AppColors.dark.yearInReviewGradientEnd,
+              context.colors.yearInReviewGradientStart,
+              context.colors.yearInReviewGradientEnd,
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
         ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              AnimatedBuilder(
-                animation: _timer,
-                builder: (context, _) => YearInReviewTopBar(
-                  index: currentIndex,
-                  progress: _timer.value,
-                  slideCount: slides.length,
-                  onClose: () {
-                    Navigator.of(context).pop();
-                  },
-                  onItemTapped: _goToPage,
-                ),
-              ),
-              Expanded(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTapUp: (details) {
-                    bool rightSide = details.localPosition.dx > MediaQuery.of(context).size.width * 0.3;
-                    if (currentIndex == 0 && !rightSide) return;
-                    if (currentIndex == slides.length - 1 && rightSide) return;
-
-                    _goToPage(rightSide ? currentIndex + 1 : currentIndex - 1);
-                  },
-                  onLongPressDown: (details) {
-                    _timer.stop();
-                  },
-                  onLongPressEnd: (details) {
-                    _timer.forward();
-                  },
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: slides.length,
-                    onPageChanged: (index) {
-                      setState(() {
-                        currentIndex = index;
-                      });
-                      _restartTimer();
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: context.colors.yearInReviewText),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                AnimatedBuilder(
+                  animation: _timer,
+                  builder: (context, _) => YearInReviewTopBar(
+                    index: currentIndex,
+                    progress: _timer.value,
+                    slideCount: slides.length,
+                    onClose: () {
+                      Navigator.of(context).pop();
                     },
-                    itemBuilder: (context, index) => slides[index],
+                    onItemTapped: _goToPage,
                   ),
                 ),
-              )
-            ],
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTapUp: (details) {
+                      bool rightSide = details.localPosition.dx > MediaQuery.of(context).size.width * 0.3;
+                      if (currentIndex == 0 && !rightSide) return;
+                      if (currentIndex == slides.length - 1 && rightSide) return;
+
+                      _goToPage(rightSide ? currentIndex + 1 : currentIndex - 1);
+                    },
+                    onLongPressDown: (details) {
+                      _timer.stop();
+                    },
+                    onLongPressEnd: (details) {
+                      _timer.forward();
+                    },
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: slides.length,
+                      onPageChanged: (index) {
+                        setState(() {
+                          currentIndex = index;
+                        });
+                        _restartTimer();
+                      },
+                      itemBuilder: (context, index) => slides[index],
+                    ),
+                  ),
+                )
+              ],
+            ),
           ),
         ),
       ),

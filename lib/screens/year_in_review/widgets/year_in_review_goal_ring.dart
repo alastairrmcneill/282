@@ -34,15 +34,15 @@ class YearInReviewGoalRing extends StatelessWidget {
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              spacing: 6,
               children: [
-                Text(
-                  '$done',
-                  style: AppTextStyles.yearInReviewRingCount.copyWith(color: context.colors.yearInReviewText),
-                ),
-                const SizedBox(height: 6),
+                Text('$done', style: AppTextStyles.yearInReviewDisplay),
                 Text(
                   'of $target',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(color: context.colors.yearInReviewTextMuted),
+                  style: AppTextStyles.yearInReviewBody.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: context.colors.yearInReviewTextMuted,
+                  ),
                 ),
               ],
             ),

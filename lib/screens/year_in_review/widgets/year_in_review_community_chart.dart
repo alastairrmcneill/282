@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/widgets.dart';
+import 'package:two_eight_two/support/theme.dart';
 
 class YearInReviewCommunityChart extends StatelessWidget {
   final int percentile;
@@ -14,13 +15,17 @@ class YearInReviewCommunityChart extends StatelessWidget {
   static const double _markerLineHeight = 68;
   static const double _markerHalfWidth = 44;
 
+  // Stylised long-tail shape: decorative, not real distribution data.
+  static double _barHeight(int index) => math.max(6.0, 100 * math.exp(-index / 5.5));
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final youIndex = (percentile / 100 * _barCount).floor().clamp(0, _barCount - 1);
+    final labelStyle = AppTextStyles.yearInReviewCaption.copyWith(color: colors.yearInReviewTextMuted);
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: colors.yearInReviewSurface,
         borderRadius: BorderRadius.circular(20),
@@ -42,24 +47,18 @@ class YearInReviewCommunityChart extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       spacing: 3,
-                      children: List.generate(_barCount, (i) {
-                        // Stylised long-tail shape: decorative, not real distribution data.
-                        final height = math.max(6.0, 100 * math.exp(-i / 5.5));
-                        return Expanded(
+                      children: List.generate(
+                        _barCount,
+                        (i) => Expanded(
                           child: Container(
-                            height: height,
+                            height: _barHeight(i),
                             decoration: BoxDecoration(
-                              color: i >= youIndex
-                                  ? colors.yearInReviewAccent.withValues(alpha: 0.32)
-                                  : colors.yearInReviewAccent,
-                              borderRadius: const BorderRadius.vertical(
-                                top: Radius.circular(3),
-                                bottom: Radius.circular(1),
-                              ),
+                              color: i < youIndex ? colors.yearInReviewAccent : colors.yearInReviewAccentMuted,
+                              borderRadius: BorderRadius.circular(3),
                             ),
                           ),
-                        );
-                      }),
+                        ),
+                      ),
                     ),
                     Positioned(
                       left: markerX - 1,
@@ -70,7 +69,13 @@ class YearInReviewCommunityChart extends StatelessWidget {
                       left: pillCenter - _markerHalfWidth,
                       width: _markerHalfWidth * 2,
                       top: -6,
-                      child: Center(child: YearInReviewChartMarker(label: 'You · $munrosClimbed')),
+                      child: Center(
+                        child: YearInReviewPill(
+                          label: 'You · $munrosClimbed',
+                          backgroundColor: colors.yearInReviewText,
+                          foregroundColor: colors.yearInReviewDeep,
+                        ),
+                      ),
                     ),
                   ],
                 );
@@ -80,15 +85,12 @@ class YearInReviewCommunityChart extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Fewer summits', style: _labelStyle(context)),
-              Text('More summits', style: _labelStyle(context)),
+              Text('Fewer summits', style: labelStyle),
+              Text('More summits', style: labelStyle),
             ],
           ),
         ],
       ),
     );
   }
-
-  TextStyle? _labelStyle(BuildContext context) =>
-      Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.yearInReviewTextMuted);
 }

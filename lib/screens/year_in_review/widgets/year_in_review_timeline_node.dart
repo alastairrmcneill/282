@@ -14,13 +14,13 @@ class YearInReviewTimelineNode extends StatelessWidget {
       height: 44,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: highlighted ? colors.yearInReviewHighlight : colors.yearInReviewTimelineNode,
+        color: highlighted ? colors.yearInReviewAccent : colors.yearInReviewDeep,
         border: highlighted ? null : Border.all(color: colors.yearInReviewAccent, width: 2),
       ),
       child: Icon(
         icon,
         size: 20,
-        color: highlighted ? colors.yearInReviewOnHighlight : colors.yearInReviewAccent,
+        color: highlighted ? colors.yearInReviewDeep : colors.yearInReviewAccent,
       ),
     );
   }

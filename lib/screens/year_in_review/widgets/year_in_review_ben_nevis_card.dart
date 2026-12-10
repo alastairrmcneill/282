@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/widgets.dart';
+import 'package:two_eight_two/support/theme.dart';
 
 class YearInReviewBenNevisCard extends StatelessWidget {
   final double count;
@@ -15,7 +16,6 @@ class YearInReviewBenNevisCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     final rounded = (count * 10).round() / 10;
     final iconCount = rounded.clamp(0, _columns * _maxRows).toDouble();
     final rows = (iconCount / _columns).ceil();
@@ -37,39 +37,21 @@ class YearInReviewBenNevisCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Ben Nevis, stacked',
-                  style: textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: context.colors.yearInReviewText,
-                  ),
+                  style: AppTextStyles.yearInReviewBodySmall.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
-              Text(
-                '${rounded.toStringAsFixed(1)}×',
-                style: textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: context.colors.yearInReviewText,
-                ),
-              ),
+              Text('${rounded.toStringAsFixed(1)}×', style: AppTextStyles.yearInReviewTitle),
             ],
           ),
-          if (rows > 0)
-            Column(
-              spacing: 4,
-              children: List.generate(
-                rows,
-                (row) => Row(
-                  spacing: 2,
-                  children: List.generate(
-                    _columns,
-                    (column) {
-                      final fill = (iconCount - (row * _columns + column)).clamp(0, 1).toDouble();
-                      return Expanded(
-                        child: fill > 0 ? YearInReviewPeakIcon(fill: fill) : const SizedBox(height: 18),
-                      );
-                    },
-                  ),
-                ),
-              ),
+          for (var row = 0; row < rows; row++)
+            Row(
+              spacing: 2,
+              children: List.generate(_columns, (column) {
+                final fill = (iconCount - (row * _columns + column)).clamp(0, 1).toDouble();
+                return Expanded(
+                  child: fill > 0 ? YearInReviewPeakIcon(fill: fill) : const SizedBox(height: 18),
+                );
+              }),
             ),
         ],
       ),

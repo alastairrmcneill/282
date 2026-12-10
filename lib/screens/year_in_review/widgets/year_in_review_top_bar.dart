@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-import 'package:two_eight_two/support/theme.dart';
+import 'package:two_eight_two/extensions/extensions.dart';
 
 class YearInReviewTopBar extends StatelessWidget {
   final int index;
@@ -25,11 +25,11 @@ class YearInReviewTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      padding: const EdgeInsets.only(left: 16, right: 8),
       child: Row(
         children: [
-          const SizedBox(width: 8),
           Expanded(
             child: Row(
               spacing: 4,
@@ -37,9 +37,9 @@ class YearInReviewTopBar extends StatelessWidget {
                 slideCount,
                 (i) => Expanded(
                   child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: () => onItemTapped(i),
                     child: Container(
-                      color: Colors.transparent,
                       height: 16,
                       alignment: Alignment.center,
                       child: Container(
@@ -47,12 +47,12 @@ class YearInReviewTopBar extends StatelessWidget {
                         clipBehavior: Clip.antiAlias,
                         alignment: Alignment.centerLeft,
                         decoration: BoxDecoration(
-                          color: AppColors.dark.textPrimary.withAlpha(50),
+                          color: colors.yearInReviewSurface,
                           borderRadius: BorderRadius.circular(2),
                         ),
                         child: FractionallySizedBox(
                           widthFactor: _fillFor(i),
-                          child: Container(color: AppColors.dark.textPrimary),
+                          child: Container(color: colors.yearInReviewText),
                         ),
                       ),
                     ),
@@ -62,10 +62,7 @@ class YearInReviewTopBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: Icon(
-              PhosphorIconsBold.x,
-              color: AppColors.dark.textPrimary,
-            ),
+            icon: Icon(PhosphorIconsBold.x, color: colors.yearInReviewText),
             onPressed: onClose,
           ),
         ],

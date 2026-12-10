@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/support/theme.dart';
 
 class YearInReviewLegendItem extends StatelessWidget {
   final Color color;
@@ -17,10 +18,7 @@ class YearInReviewLegendItem extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
         ),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.yearInReviewTextMuted),
-        ),
+        Text(label, style: AppTextStyles.yearInReviewCaption.copyWith(color: context.colors.yearInReviewTextMuted)),
       ],
     );
   }

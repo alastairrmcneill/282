@@ -12,10 +12,10 @@ class YearInReviewCheckBadge extends StatelessWidget {
       height: 48,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: context.colors.yearInReviewHighlight,
-        boxShadow: [BoxShadow(color: context.colors.yearInReviewBadgeRing, spreadRadius: 6)],
+        color: context.colors.yearInReviewAccent,
+        boxShadow: [BoxShadow(color: context.colors.yearInReviewDeep, spreadRadius: 6)],
       ),
-      child: Icon(PhosphorIconsBold.check, size: 24, color: context.colors.yearInReviewOnHighlight),
+      child: Icon(PhosphorIconsBold.check, size: 24, color: context.colors.yearInReviewDeep),
     );
   }
 }

@@ -77,7 +77,7 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
           Text(
             'That\'s a wrap on ${widget.yearInReview.year}',
             textAlign: TextAlign.center,
-            style: AppTextStyles.yearInReviewHeadline.copyWith(color: context.colors.yearInReviewText),
+            style: AppTextStyles.yearInReviewHeadline,
           ),
           const SizedBox(height: 20),
           Expanded(
@@ -91,7 +91,7 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
           const SizedBox(height: 16),
           PrimaryButton(
             onPressed: _sharing ? null : share,
-            foregroundColor: context.colors.yearInReviewOnHighlight,
+            foregroundColor: context.colors.yearInReviewDeep,
             backgroundColor: context.colors.yearInReviewAccent,
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -99,20 +99,15 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
               spacing: 10,
               children: [
                 const Icon(PhosphorIconsBold.shareNetwork, size: 20),
-                Text(
-                  'Share my year',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-                ),
+                const Text('Share my year'),
               ],
             ),
           ),
           const SizedBox(height: 10),
           TextButton(
             onPressed: widget.onWatchAgain,
-            child: Text(
-              'Watch again',
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(color: context.colors.yearInReviewText),
-            ),
+            style: TextButton.styleFrom(foregroundColor: context.colors.yearInReviewText),
+            child: const Text('Watch again'),
           ),
         ],
       ),

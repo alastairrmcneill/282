@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:two_eight_two/support/theme.dart';
+import 'package:two_eight_two/extensions/extensions.dart';
 
 class YearInReviewIntroWaves extends StatelessWidget {
   const YearInReviewIntroWaves({super.key});
@@ -7,7 +7,7 @@ class YearInReviewIntroWaves extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _WavesPainter(color: AppColors.dark.yearInReviewHighlight.withValues(alpha: 0.09)),
+      painter: _WavesPainter(color: context.colors.yearInReviewAccentFaint),
     );
   }
 }

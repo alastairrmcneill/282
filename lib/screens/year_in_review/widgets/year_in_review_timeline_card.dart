@@ -20,13 +20,12 @@ class YearInReviewTimelineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final textTheme = Theme.of(context).textTheme;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: highlighted ? colors.yearInReviewAccent.withValues(alpha: 0.18) : colors.yearInReviewSurface,
+        color: highlighted ? colors.yearInReviewAccentFaint : colors.yearInReviewSurface,
         borderRadius: BorderRadius.circular(16),
         border: highlighted ? Border.all(color: colors.yearInReviewAccentMuted) : null,
       ),
@@ -35,26 +34,15 @@ class YearInReviewTimelineCard extends StatelessWidget {
         children: [
           Text(
             label,
-            style: textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.w500,
+            style: AppTextStyles.yearInReviewCaption.copyWith(
               color: highlighted ? colors.yearInReviewAccent : colors.yearInReviewTextMuted,
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            title,
-            style: AppTextStyles.yearInReviewSubtitle.copyWith(
-              fontWeight: FontWeight.w700,
-              height: 1.3,
-              color: colors.yearInReviewText,
-            ),
-          ),
+          Text(title, style: AppTextStyles.yearInReviewTitle),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
-            Text(
-              subtitle!,
-              style: textTheme.bodyMedium?.copyWith(color: colors.yearInReviewTextMuted),
-            ),
+            Text(subtitle!, style: AppTextStyles.yearInReviewBodySmall.copyWith(color: colors.yearInReviewTextMuted)),
           ],
           if (footer != null) ...[
             const SizedBox(height: 8),

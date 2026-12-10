@@ -3,54 +3,49 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/support/theme.dart';
 
 class YearInReviewStatBox extends StatelessWidget {
-  final IconData? icon;
   final String stat;
-  final String suffix;
   final String label;
+  final String? suffix;
+  final IconData? icon;
   const YearInReviewStatBox({
     super.key,
-    this.icon,
     required this.stat,
-    this.suffix = "",
     required this.label,
+    this.suffix,
+    this.icon,
   });
 
   @override
   Widget build(BuildContext context) {
+    final mutedColor = context.colors.yearInReviewTextMuted;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         color: context.colors.yearInReviewSurface,
       ),
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8, top: 4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 10,
-          children: [
-            if (icon != null) Icon(icon, size: 22, color: context.colors.yearInReviewAccent),
-            Row(
-              textBaseline: TextBaseline.alphabetic,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              children: [
-                Text(
-                  stat,
-                  style: AppTextStyles.yearInReviewStat.copyWith(color: context.colors.yearInReviewText),
-                ),
-                Text(
-                  suffix,
-                  style: AppTextStyles.yearInReviewStatSuffix.copyWith(color: context.colors.yearInReviewTextMuted),
-                ),
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          if (icon != null) Icon(icon, size: 22, color: context.colors.yearInReviewAccent),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text.rich(
+              TextSpan(
+                text: stat,
+                children: [
+                  if (suffix != null)
+                    TextSpan(text: suffix, style: AppTextStyles.yearInReviewTitle.copyWith(color: mutedColor)),
+                ],
+              ),
+              maxLines: 1,
+              style: AppTextStyles.yearInReviewStat,
             ),
-            Text(
-              label,
-              style: AppTextStyles.yearInReviewStatSuffix
-                  .copyWith(color: context.colors.yearInReviewTextMuted, fontSize: 16),
-            ),
-          ],
-        ),
+          ),
+          Text(label, style: AppTextStyles.yearInReviewBodySmall.copyWith(color: mutedColor)),
+        ],
       ),
     );
   }
