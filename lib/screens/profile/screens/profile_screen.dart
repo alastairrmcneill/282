@@ -122,10 +122,34 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     );
   }
 
+  bool _canViewYearInReview(
+      RemoteConfigState remoteConfig, ProfileState profileState, List<MunroCompletion>? munroCompletions) {
+    final int year = remoteConfig.config.yearInReviewYear;
+
+    DateTime now = DateTime.now();
+    DateTime startDate = DateTime(year, 12, 1);
+    DateTime endDate = DateTime(year + 1, 1, 31);
+
+    if (now.isBefore(startDate) || now.isAfter(endDate)) return false;
+
+    // Checked if the profile belongs to the current user
+    if (!profileState.isCurrentUser) return false;
+
+    // Check number of munros done this year
+    if (munroCompletions == null) return false;
+    if (munroCompletions.map((e) => e.completionDate?.year).where((year) => year == now.year).length < 2) return false;
+
+    return true;
+  }
+
   Widget _buildScreen(BuildContext context, ProfileState profileState) {
     final currentUserFollowerState = context.watch<CurrentUserFollowerState>();
     final userLikeState = context.read<UserLikeState>();
     final canViewContent = profileState.isCurrentUser || currentUserFollowerState.isFollowing(widget.userId);
+    final remoteConfig = context.read<RemoteConfigState>();
+    final munroCompletions = context.read<MunroCompletionState>().munroCompletions;
+
+    final bool canViewYearInReview = _canViewYearInReview(remoteConfig, profileState, munroCompletions);
 
     if (!canViewContent) {
       return Scaffold(
@@ -156,8 +180,8 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   children: [
-                    const ProfileYearInReviewCard(),
-                    const SizedBox(height: 12),
+                    if (canViewYearInReview) const ProfileYearInReviewCard(),
+                    if (canViewYearInReview) const SizedBox(height: 12),
                     const ProfileMunroProgressCard(),
                     const SizedBox(height: 12),
                     if (profileState.isCurrentUser) ...[

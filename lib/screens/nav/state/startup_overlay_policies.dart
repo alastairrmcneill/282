@@ -70,7 +70,6 @@ class StartupOverlayPolicies {
   void maybeEnqueueYearInReview({String? userId, List<MunroCompletion>? munroCompletions}) {
     // Check date
     int year = _remoteConfig.config.yearInReviewYear;
-    _overlayIntentState.enqueue(YearInReviewOverlayIntent(year: year));
 
     DateTime now = DateTime.now();
     DateTime startDate = DateTime(year, 12, 1);
