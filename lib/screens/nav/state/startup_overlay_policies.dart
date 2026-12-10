@@ -83,7 +83,7 @@ class StartupOverlayPolicies {
 
     // Check number of munros done this year
     if (munroCompletions == null) return;
-    if (munroCompletions.map((e) => e.completionDate?.year).where((year) => year == now.year).length < 2) return;
+    if (munroCompletions.where((e) => e.dateTimeCompleted.year == year).length < 2) return;
 
     _overlayIntentState.enqueue(YearInReviewOverlayIntent(year: year));
   }

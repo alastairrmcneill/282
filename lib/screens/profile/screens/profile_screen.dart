@@ -137,7 +137,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
 
     // Check number of munros done this year
     if (munroCompletions == null) return false;
-    if (munroCompletions.map((e) => e.completionDate?.year).where((year) => year == now.year).length < 2) return false;
+    if (munroCompletions.where((e) => e.dateTimeCompleted.year == year).length < 2) return false;
 
     return true;
   }
