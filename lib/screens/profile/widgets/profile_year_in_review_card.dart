@@ -25,6 +25,7 @@ class ProfileYearInReviewCard extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: colors.yearInReviewAccentMuted, width: 1.5),
           gradient: LinearGradient(
             colors: [
               colors.yearInReviewGradientStart,
