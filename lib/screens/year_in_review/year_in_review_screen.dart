@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/widgets.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class YearInReviewScreenArgs {
   final int year;
@@ -60,25 +63,92 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final yearInReviewState = context.watch<YearInReviewState>();
-    final userState = context.watch<UserState>();
+  Widget _buildPageView(List<Widget> slides) {
+    return DefaultTextStyle.merge(
+      style: TextStyle(color: context.colors.yearInReviewText),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            AnimatedBuilder(
+              animation: _timer,
+              builder: (context, _) => YearInReviewTopBar(
+                index: currentIndex,
+                progress: _timer.value,
+                slideCount: slides.length,
+                onClose: () {
+                  Navigator.of(context).pop();
+                },
+                onItemTapped: _goToPage,
+              ),
+            ),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTapUp: (details) {
+                  bool rightSide = details.localPosition.dx > MediaQuery.of(context).size.width * 0.3;
+                  if (currentIndex == 0 && !rightSide) return;
+                  if (currentIndex == slides.length - 1 && rightSide) return;
 
-    final currentUser = userState.currentUser;
-    final yearInReview = yearInReviewState.yearInReview;
-
-    if (yearInReview == null) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
+                  _goToPage(rightSide ? currentIndex + 1 : currentIndex - 1);
+                },
+                onLongPressDown: (details) {
+                  _timer.stop();
+                },
+                onLongPressEnd: (details) {
+                  _timer.forward();
+                },
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: slides.length,
+                  onPageChanged: (index) {
+                    setState(() {
+                      currentIndex = index;
+                    });
+                    _restartTimer();
+                  },
+                  itemBuilder: (context, index) => slides[index],
+                ),
+              ),
+            )
+          ],
         ),
-      );
-    }
+      ),
+    );
+  }
 
-    List<Widget> slides = [
+  Widget _buildError() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(PhosphorIconsRegular.warning, color: context.colors.yearInReviewAccent, size: 64),
+          const SizedBox(height: 16),
+          Text(
+            "Unable to load a year in review for you.",
+            style: TextStyle(color: context.colors.yearInReviewText),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 32),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: PrimaryButton(
+              child: Text('Exit'),
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildSlides(YearInReview yearInReview, String firstName) {
+    return [
       YearInReviewSlideIntro(
-        name: currentUser?.firstName ?? "",
+        name: firstName,
         year: yearInReview.year,
         onContinue: () => _goToPage(currentIndex + 1),
       ),
@@ -95,6 +165,10 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
         onWatchAgain: () => _goToPage(0),
       ),
     ];
+  }
+
+  Widget _buildLoaded(YearInReview yearInReview, String firstName) {
+    final slides = _buildSlides(yearInReview, firstName);
     _slideCount = slides.length;
     if (!_timerStarted) {
       _timerStarted = true;
@@ -102,6 +176,15 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
         if (mounted) _restartTimer();
       });
     }
+    return _buildPageView(slides);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<YearInReviewState>();
+    final firstName = context.watch<UserState>().currentUser?.firstName ?? "";
+    final yearInReview = state.yearInReview;
+
     return Scaffold(
       backgroundColor: context.colors.background,
       body: Container(
@@ -115,57 +198,11 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
             end: Alignment.bottomCenter,
           ),
         ),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: context.colors.yearInReviewText),
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                AnimatedBuilder(
-                  animation: _timer,
-                  builder: (context, _) => YearInReviewTopBar(
-                    index: currentIndex,
-                    progress: _timer.value,
-                    slideCount: slides.length,
-                    onClose: () {
-                      Navigator.of(context).pop();
-                    },
-                    onItemTapped: _goToPage,
-                  ),
-                ),
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.translucent,
-                    onTapUp: (details) {
-                      bool rightSide = details.localPosition.dx > MediaQuery.of(context).size.width * 0.3;
-                      if (currentIndex == 0 && !rightSide) return;
-                      if (currentIndex == slides.length - 1 && rightSide) return;
-
-                      _goToPage(rightSide ? currentIndex + 1 : currentIndex - 1);
-                    },
-                    onLongPressDown: (details) {
-                      _timer.stop();
-                    },
-                    onLongPressEnd: (details) {
-                      _timer.forward();
-                    },
-                    child: PageView.builder(
-                      controller: _pageController,
-                      itemCount: slides.length,
-                      onPageChanged: (index) {
-                        setState(() {
-                          currentIndex = index;
-                        });
-                        _restartTimer();
-                      },
-                      itemBuilder: (context, index) => slides[index],
-                    ),
-                  ),
-                )
-              ],
-            ),
-          ),
-        ),
+        child: switch (state.status) {
+          YearInReviewStatus.error => _buildError(),
+          YearInReviewStatus.loaded when yearInReview != null => _buildLoaded(yearInReview, firstName),
+          _ => LoadingWidget(text: null, color: context.colors.yearInReviewAccent),
+        },
       ),
     );
   }

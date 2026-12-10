@@ -52,7 +52,7 @@ class YearInReviewTopBar extends StatelessWidget {
                         ),
                         child: FractionallySizedBox(
                           widthFactor: _fillFor(i),
-                          child: Container(color: colors.yearInReviewText),
+                          child: Container(color: colors.yearInReviewText.withAlpha(220)),
                         ),
                       ),
                     ),
