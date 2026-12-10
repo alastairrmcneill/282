@@ -624,6 +624,17 @@ abstract class AppTextStyles {
     height: 0.95,
     letterSpacing: -4,
   );
+  static const TextStyle yearInReviewSummaryCount = TextStyle(
+    fontSize: 88,
+    fontWeight: FontWeight.w800,
+    height: 0.9,
+    letterSpacing: -4,
+  );
+  static const TextStyle yearInReviewWordmark = TextStyle(
+    fontSize: 15,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.5,
+  );
   static const TextStyle yearInReviewRank = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,

@@ -18,14 +18,47 @@ class YearInReviewScreen extends StatefulWidget {
   State<YearInReviewScreen> createState() => _YearInReviewScreenState();
 }
 
-class _YearInReviewScreenState extends State<YearInReviewScreen> {
-  PageController _pageController = PageController();
+class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTickerProviderStateMixin {
+  static const Duration _slideDuration = Duration(seconds: 6);
+
+  final PageController _pageController = PageController();
+  late final AnimationController _timer = AnimationController(vsync: this, duration: _slideDuration);
   int currentIndex = 0;
+  int _slideCount = 0;
+  bool _timerStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer.addStatusListener((status) {
+      if (status == AnimationStatus.completed && currentIndex < _slideCount - 1) {
+        _goToPage(currentIndex + 1);
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _timer.dispose();
     _pageController.dispose();
     super.dispose();
+  }
+
+  void _goToPage(int index) {
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _restartTimer() {
+    if (currentIndex >= _slideCount - 1) {
+      _timer.stop();
+      _timer.value = 1;
+    } else {
+      _timer.forward(from: 0);
+    }
   }
 
   @override
@@ -48,13 +81,7 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> {
       YearInReviewSlideIntro(
         name: currentUser?.firstName ?? "",
         year: yearInReview.year,
-        onContinue: () {
-          _pageController.animateToPage(
-            currentIndex + 1,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-          );
-        },
+        onContinue: () => _goToPage(currentIndex + 1),
       ),
       YearInReviewSlideSummits(yearInReview: yearInReview),
       YearInReviewSlideHeight(yearInReview: yearInReview),
@@ -66,15 +93,16 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> {
       YearInReviewSlideCommunity(yearInReview: yearInReview),
       YearInReviewSlideSummary(
         yearInReview: yearInReview,
-        onWatchAgain: () {
-          _pageController.animateToPage(
-            0,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-          );
-        },
+        onWatchAgain: () => _goToPage(0),
       ),
     ];
+    _slideCount = slides.length;
+    if (!_timerStarted) {
+      _timerStarted = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _restartTimer();
+      });
+    }
     return Scaffold(
       backgroundColor: context.colors.background,
       body: Container(
@@ -92,19 +120,17 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> {
           bottom: false,
           child: Column(
             children: [
-              YearInReviewTopBar(
-                index: currentIndex,
-                slideCount: slides.length,
-                onClose: () {
-                  Navigator.of(context).pop();
-                },
-                onItemTapped: (index) {
-                  _pageController.animateToPage(
-                    index,
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  );
-                },
+              AnimatedBuilder(
+                animation: _timer,
+                builder: (context, _) => YearInReviewTopBar(
+                  index: currentIndex,
+                  progress: _timer.value,
+                  slideCount: slides.length,
+                  onClose: () {
+                    Navigator.of(context).pop();
+                  },
+                  onItemTapped: _goToPage,
+                ),
               ),
               Expanded(
                 child: GestureDetector(
@@ -114,11 +140,13 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> {
                     if (currentIndex == 0 && !rightSide) return;
                     if (currentIndex == slides.length - 1 && rightSide) return;
 
-                    _pageController.animateToPage(
-                      rightSide ? currentIndex + 1 : currentIndex - 1,
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                    );
+                    _goToPage(rightSide ? currentIndex + 1 : currentIndex - 1);
+                  },
+                  onLongPressDown: (details) {
+                    _timer.stop();
+                  },
+                  onLongPressEnd: (details) {
+                    _timer.forward();
                   },
                   child: PageView.builder(
                     controller: _pageController,
@@ -127,6 +155,7 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> {
                       setState(() {
                         currentIndex = index;
                       });
+                      _restartTimer();
                     },
                     itemBuilder: (context, index) => slides[index],
                   ),

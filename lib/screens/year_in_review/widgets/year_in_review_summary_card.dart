@@ -110,11 +110,11 @@ class YearInReviewSummaryCard extends StatelessWidget {
                 YearInReviewStatRow(
                   children: [
                     YearInReviewSummaryStat(
-                      stat: '${height.thousandsSeparator()}${metric ? 'm' : 'ft'}',
+                      value: '${height.thousandsSeparator()}${metric ? 'm' : 'ft'}',
                       label: 'Summit height',
                     ),
                     YearInReviewSummaryStat(
-                      stat: '${yearInReview.uniqueMunrosClimbedTotal}/282',
+                      value: '${yearInReview.uniqueMunrosClimbedTotal}/282',
                       label: 'Munros bagged',
                     ),
                   ],
@@ -122,8 +122,8 @@ class YearInReviewSummaryCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 YearInReviewStatRow(
                   children: [
-                    YearInReviewSummaryStat(stat: '${yearInReview.daysInTheHills}', label: 'Days on the hill'),
-                    YearInReviewSummaryStat(stat: topArea, label: 'Top area'),
+                    YearInReviewSummaryStat(value: '${yearInReview.daysInTheHills}', label: 'Days on the hill'),
+                    YearInReviewSummaryStat(value: topArea, label: 'Top area'),
                   ],
                 ),
               ],

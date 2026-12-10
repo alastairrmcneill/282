@@ -35,3 +35,6 @@ export 'year_in_review_check_badge.dart';
 export 'year_in_review_community_chart.dart';
 export 'year_in_review_chart_marker.dart';
 export 'year_in_review_community_stat_card.dart';
+export 'year_in_review_summary_ridge.dart';
+export 'year_in_review_summary_month_bars.dart';
+export 'year_in_review_summary_stat.dart';
