@@ -106,7 +106,7 @@ class _GroupFilterTabState extends State<GroupFilterTab> {
             onClear: state.clearSelection,
             onConfirm: state.selectedFriendsUids.isNotEmpty
                 ? () async {
-                    context.read<Analytics>().track(AnalyticsEvent.groupViewFilterApplied);
+                    context.analytics.track(AnalyticsEvent.groupViewFilterApplied);
                     await state.filterMunrosBySelection();
                     homeScreenKey.currentState?.switchTab(0);
                   }

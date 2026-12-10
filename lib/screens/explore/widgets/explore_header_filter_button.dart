@@ -21,7 +21,7 @@ class ExploreHeaderFilterButton extends StatelessWidget {
           IconButton(
             icon: Icon(PhosphorIconsRegular.slidersHorizontal, color: context.colors.accent, size: 18),
             onPressed: () {
-              context.read<Analytics>().track(AnalyticsEvent.exploreFilterButtonTapped);
+              context.analytics.track(AnalyticsEvent.exploreFilterButtonTapped);
               Navigator.of(context).pushNamed(FilterScreen.route);
             },
           ),

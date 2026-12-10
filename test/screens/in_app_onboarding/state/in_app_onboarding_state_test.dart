@@ -150,10 +150,11 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 1,
-            AnalyticsProp.stepName: 'munro_question',
+            AnalyticsProp.stepName: OnboardingStep.munroQuestion,
             AnalyticsProp.source: AnalyticsSource.inAppOnboarding,
           },
         )).called(1);
+        verify(mockAnalytics.timeEvent(AnalyticsEvent.onboardingCompleted)).called(1);
         verifyNoMoreInteractions(mockAnalytics);
       });
 
@@ -273,7 +274,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 1,
-            AnalyticsProp.stepName: 'munro_question',
+            AnalyticsProp.stepName: OnboardingStep.munroQuestion,
             AnalyticsProp.source: AnalyticsSource.inAppOnboarding,
           },
         )).called(3);

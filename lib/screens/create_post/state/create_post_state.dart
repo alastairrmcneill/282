@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:two_eight_two/analytics/analytics_base.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/helpers/helpers.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
@@ -51,6 +51,11 @@ class CreatePostState extends ChangeNotifier {
   String? get description => _description;
   DateTime? get completionDate => _completionDate;
   TimeOfDay? get completionStartTime => _completionStartTime;
+
+  String? get _analyticsStartTime => switch (_completionStartTime) {
+        TimeOfDay t => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}',
+        null => null,
+      };
   Duration? get completionDuration => _completionDuration;
   Map<int, List<String>> get existingImages => _existingImages;
   Map<int, List<File>> get addedImages => _addedImages;
@@ -152,8 +157,7 @@ class CreatePostState extends ChangeNotifier {
           AnalyticsProp.postId: postId,
           AnalyticsProp.description: _description != null && _description!.isNotEmpty,
           AnalyticsProp.completionDate: _completionDate?.toIso8601String(),
-          AnalyticsProp.completionStartTime:
-              _completionStartTime != null ? "${_completionStartTime!.hour}:${_completionStartTime!.minute}" : null,
+          AnalyticsProp.completionStartTime: _analyticsStartTime,
           AnalyticsProp.completionDuration: _completionDuration?.inSeconds,
           AnalyticsProp.privacy: post.privacy,
           AnalyticsProp.munroCompletionsAdded: selectedMunroIds.length,
@@ -161,8 +165,6 @@ class CreatePostState extends ChangeNotifier {
               addedImageUrlsMap.values.fold<int>(0, (previousValue, element) => previousValue + element.length),
         },
       );
-
-      _analytics.incrementProfileProperty('munros_logged', selectedMunroIds.length.toDouble());
 
       // Complete munros
       await _munroCompletionState.markMunrosAsCompleted(
@@ -326,8 +328,7 @@ class CreatePostState extends ChangeNotifier {
         props: {
           AnalyticsProp.postId: post.uid,
           AnalyticsProp.completionDate: _completionDate?.toIso8601String(),
-          AnalyticsProp.completionStartTime:
-              _completionStartTime != null ? "${_completionStartTime!.hour}:${_completionStartTime!.minute}" : null,
+          AnalyticsProp.completionStartTime: _analyticsStartTime,
           AnalyticsProp.completionDuration: _completionDuration?.inSeconds,
           AnalyticsProp.privacy: post.privacy,
           AnalyticsProp.munroCompletionsAdded: selectedMunroIds.length,

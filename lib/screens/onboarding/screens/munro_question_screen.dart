@@ -1,13 +1,12 @@
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 
 class MunroQuestionScreen extends StatefulWidget {
   final VoidCallback onYes;
   final VoidCallback onNo;
-  final String source;
+  final AnalyticsSource source;
 
   const MunroQuestionScreen({super.key, required this.onYes, required this.onNo, required this.source});
 
@@ -55,31 +54,23 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
     super.dispose();
   }
 
-  int get _stepNumber => widget.source == AnalyticsSource.inAppOnboarding ? 1 : 4;
-
-  void _handleYes() {
-    context.read<Analytics>().track(
+  void _trackAnswer(AnalyticsResponse response) {
+    context.analytics.track(
       AnalyticsEvent.munroQuestionAnswered,
       props: {
-        AnalyticsProp.response: AnalyticsResponse.yes,
-        AnalyticsProp.source: widget.source,
-        AnalyticsProp.stepNumber: _stepNumber,
-        AnalyticsProp.stepName: 'munro_question',
+        AnalyticsProp.response: response,
+        ...widget.source.stepProps(OnboardingStep.munroQuestion),
       },
     );
+  }
+
+  void _handleYes() {
+    _trackAnswer(AnalyticsResponse.yes);
     widget.onYes();
   }
 
   void _handleNo() {
-    context.read<Analytics>().track(
-      AnalyticsEvent.munroQuestionAnswered,
-      props: {
-        AnalyticsProp.response: AnalyticsResponse.no,
-        AnalyticsProp.source: widget.source,
-        AnalyticsProp.stepNumber: _stepNumber,
-        AnalyticsProp.stepName: 'munro_question',
-      },
-    );
+    _trackAnswer(AnalyticsResponse.no);
     widget.onNo();
   }
 

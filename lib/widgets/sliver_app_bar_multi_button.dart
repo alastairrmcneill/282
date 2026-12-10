@@ -1,21 +1,15 @@
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/support/theme.dart';
 
 class SliverAppBarButtonItem {
   final Widget icon;
   final VoidCallback? onPressed;
-  final String? analyticsEvent;
-  final Map<String, dynamic>? analyticsProperties;
 
   const SliverAppBarButtonItem({
     required this.icon,
     this.onPressed,
-    this.analyticsEvent,
-    this.analyticsProperties,
   });
 }
 
@@ -33,7 +27,6 @@ class SliverAppBarMultiButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final analytics = context.read<Analytics>();
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
@@ -54,17 +47,7 @@ class SliverAppBarMultiButton extends StatelessWidget {
                 children: buttons.map((button) {
                   return InkWell(
                     customBorder: const CircleBorder(),
-                    onTap: button.onPressed == null
-                        ? null
-                        : () {
-                            button.onPressed?.call();
-                            if (button.analyticsEvent != null) {
-                              analytics.track(
-                                button.analyticsEvent!,
-                                props: button.analyticsProperties,
-                              );
-                            }
-                          },
+                    onTap: button.onPressed,
                     child: SizedBox(
                       width: 32,
                       height: 32,

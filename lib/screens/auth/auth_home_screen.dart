@@ -64,7 +64,7 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                               constraints: const BoxConstraints(),
                               padding: const EdgeInsets.all(2),
                               onPressed: () {
-                                context.read<Analytics>().track(AnalyticsEvent.authHomeCloseButtonTapped);
+                                context.analytics.track(AnalyticsEvent.authHomeCloseButtonTapped);
                                 Navigator.of(context).pop();
                               },
                               icon: const Icon(

@@ -785,6 +785,45 @@ void main() {
       });
     });
 
+    group('analytics user context', () {
+      void verifyTotalSynced(int total) {
+        verify(mockAnalytics.registerSuperProperties({AnalyticsProp.totalMunrosLogged: total})).called(1);
+        verify(mockAnalytics.setProfileProperties({AnalyticsProp.munrosLogged: total})).called(1);
+      }
+
+      test('syncs unique completed munro count after loading', () async {
+        when(mockMunroCompletionsRepository.getUserMunroCompletions(userId: anyNamed('userId')))
+            .thenAnswer((_) async => [...sampleMunroCompletions, sampleMunroCompletions.first]);
+
+        await munroCompletionState.loadUserMunroCompletions();
+
+        verifyTotalSynced(3);
+      });
+
+      test('syncs updated count after removing a completion', () async {
+        when(mockMunroCompletionsRepository.getUserMunroCompletions(userId: anyNamed('userId')))
+            .thenAnswer((_) async => sampleMunroCompletions);
+        when(mockMunroCompletionsRepository.delete(munroCompletionId: anyNamed('munroCompletionId')))
+            .thenAnswer((_) async {});
+        await munroCompletionState.loadUserMunroCompletions();
+        clearInteractions(mockAnalytics);
+
+        await munroCompletionState.removeMunroCompletion(munroCompletion: sampleMunroCompletions.first);
+
+        verifyTotalSynced(2);
+      });
+
+      test('does not sync when loading fails', () async {
+        when(mockMunroCompletionsRepository.getUserMunroCompletions(userId: anyNamed('userId')))
+            .thenThrow(Exception('boom'));
+
+        await munroCompletionState.loadUserMunroCompletions();
+
+        verifyNever(mockAnalytics.registerSuperProperties(any));
+        verifyNever(mockAnalytics.setProfileProperties(any));
+      });
+    });
+
     group('setError', () {
       test('should set error and status', () {
         // Arrange

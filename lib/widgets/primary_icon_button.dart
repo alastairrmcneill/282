@@ -1,36 +1,22 @@
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:two_eight_two/analytics/analytics.dart';
 
 class PrimaryIconButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Widget icon;
   final double size;
-  final String? analyticsEvent;
-  final Map<String, dynamic>? analyticsProperties;
 
   const PrimaryIconButton({
     super.key,
     required this.onPressed,
     required this.icon,
     this.size = 48,
-    this.analyticsEvent,
-    this.analyticsProperties,
   });
 
   @override
   Widget build(BuildContext context) {
-    final analytics = context.read<Analytics>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    void handleTap() {
-      onPressed?.call();
-      if (analyticsEvent != null) {
-        analytics.track(analyticsEvent!, props: analyticsProperties);
-      }
-    }
 
     if (isDark) {
       return ClipOval(
@@ -43,7 +29,7 @@ class PrimaryIconButton extends StatelessWidget {
             ),
             child: InkWell(
               customBorder: const CircleBorder(),
-              onTap: onPressed == null ? null : handleTap,
+              onTap: onPressed,
               child: SizedBox(
                 width: size,
                 height: size,
@@ -61,7 +47,7 @@ class PrimaryIconButton extends StatelessWidget {
         ),
         child: InkWell(
           customBorder: const CircleBorder(),
-          onTap: onPressed == null ? null : handleTap,
+          onTap: onPressed,
           child: SizedBox(
             width: size,
             height: size,

@@ -5,16 +5,12 @@ class SliverAppBarButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Icon icon;
   final EdgeInsets padding;
-  final String? analyticsEvent;
-  final Map<String, dynamic>? analyticsProperties;
 
   const SliverAppBarButton({
     super.key,
     required this.onPressed,
     required this.icon,
     this.padding = const EdgeInsets.symmetric(horizontal: 4),
-    this.analyticsEvent,
-    this.analyticsProperties,
   });
 
   @override
@@ -25,8 +21,6 @@ class SliverAppBarButton extends StatelessWidget {
         SliverAppBarButtonItem(
           icon: icon,
           onPressed: onPressed,
-          analyticsEvent: analyticsEvent,
-          analyticsProperties: analyticsProperties,
         ),
       ],
     );

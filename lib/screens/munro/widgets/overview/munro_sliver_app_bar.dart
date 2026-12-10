@@ -115,8 +115,12 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
         SliverAppBarMultiButton(
           buttons: [
             SliverAppBarButtonItem(
-              analyticsEvent: AnalyticsEvent.munroSaveButtonClicked,
               onPressed: () async {
+                context.analytics.track(AnalyticsEvent.munroSaveButtonClicked, props: {
+                  AnalyticsProp.surface: AnalyticsSurface.munroAppBar,
+                  AnalyticsProp.munroId: widget.munro.id,
+                  AnalyticsProp.munroName: widget.munro.name,
+                });
                 if (userId == null) {
                   Navigator.pushNamed(
                     context,
@@ -130,7 +134,6 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
               icon: Icon(PhosphorIconsRegular.bookmarkSimple),
             ),
             SliverAppBarButtonItem(
-              analyticsEvent: AnalyticsEvent.munroSharePressed,
               onPressed: () async {
                 final link = await context.read<ShareState>().createMunroLink(
                       munroId: widget.munro.id,
@@ -147,9 +150,11 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
               icon: Icon(PhosphorIconsRegular.shareNetwork),
             ),
             SliverAppBarButtonItem(
-              analyticsEvent: AnalyticsEvent.munroMoreOptionsPressed,
-              analyticsProperties: {AnalyticsProp.munroId: widget.munro.id.toString()},
               onPressed: () async {
+                context.analytics.track(
+                  AnalyticsEvent.munroMoreOptionsPressed,
+                  props: {AnalyticsProp.munroId: widget.munro.id},
+                );
                 _showActionsDialog(context, munro: widget.munro);
               },
               icon: Icon(PhosphorIconsBold.dotsThreeVertical),

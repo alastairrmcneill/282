@@ -72,6 +72,9 @@ class AppBootstrapState extends ChangeNotifier {
         await _savedListState.readUserSavedLists();
         await _userState.loadBlockedUsers();
         await _pushNotificationState.syncTokenIfNeeded();
+        await _authState.syncAnalyticsProfile();
+      } else {
+        await _analytics.registerSuperProperties({AnalyticsProp.isLoggedIn: false});
       }
 
       _status = AppBootstrapStatus.ready;

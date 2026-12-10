@@ -49,13 +49,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _previousPage() {
     final state = context.read<OnboardingState>();
-    context.read<Analytics>().track(
+    context.analytics.track(
       AnalyticsEvent.onboardingBackTapped,
-      props: {
-        AnalyticsProp.stepNumber: state.currentPage + 1,
-        AnalyticsProp.stepName: state.currentStepName,
-        AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
-      },
+      props: AnalyticsSource.firstRunOnboarding.stepProps(state.currentStep),
     );
     _pageController.previousPage(
       duration: const Duration(milliseconds: 300),

@@ -61,7 +61,7 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
             focusNode: _focusNode,
             hintText: "Find friends",
             onClear: () {
-              context.read<Analytics>().track(
+              context.analytics.track(
                 AnalyticsEvent.searchCleared,
                 props: {AnalyticsProp.surface: AnalyticsSurface.userSearch},
               );
@@ -154,7 +154,7 @@ class _UserSearchTile extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        context.read<Analytics>().track(AnalyticsEvent.userSearchResultTapped);
+        context.analytics.track(AnalyticsEvent.userSearchResultTapped);
         Navigator.of(context).pushNamed(
           ProfileScreen.route,
           arguments: ProfileScreenArgs(userId: user.uid!),

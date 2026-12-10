@@ -31,6 +31,7 @@ class _BasicSavedListNameInputState extends State<BasicSavedListNameInput> {
   }
 
   void _cancel() {
+    context.analytics.track(AnalyticsEvent.createSavedListCancel);
     setState(() {
       _nameController.clear();
     });
@@ -38,6 +39,7 @@ class _BasicSavedListNameInputState extends State<BasicSavedListNameInput> {
   }
 
   Future<void> _createList() async {
+    context.analytics.track(AnalyticsEvent.createSavedListCreate);
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -78,7 +80,6 @@ class _BasicSavedListNameInputState extends State<BasicSavedListNameInput> {
             children: [
               Expanded(
                 child: SecondaryButton(
-                  analyticsEvent: AnalyticsEvent.createSavedListCancel,
                   onPressed: _cancel,
                   child: const Text('Cancel'),
                 ),
@@ -86,7 +87,6 @@ class _BasicSavedListNameInputState extends State<BasicSavedListNameInput> {
               const SizedBox(width: 12),
               Expanded(
                 child: PrimaryButton(
-                  analyticsEvent: AnalyticsEvent.createSavedListCreate,
                   onPressed: _createList,
                   disabled: _nameController.text.trim().isEmpty,
                   child: const Text('Create'),

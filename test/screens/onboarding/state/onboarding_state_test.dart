@@ -136,7 +136,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 1,
-            AnalyticsProp.stepName: 'welcome',
+            AnalyticsProp.stepName: OnboardingStep.welcome,
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -219,6 +219,7 @@ void main() {
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
             AnalyticsProp.munrosLogged: 0,
             AnalyticsProp.notificationsEnabled: false,
+            AnalyticsProp.notificationsGranted: null,
           },
         )).called(1);
       });
@@ -238,6 +239,7 @@ void main() {
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
             AnalyticsProp.munrosLogged: 0,
             AnalyticsProp.notificationsEnabled: false,
+            AnalyticsProp.notificationsGranted: null,
           },
         )).called(1);
       });
@@ -290,7 +292,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 2,
-            AnalyticsProp.stepName: 'progress',
+            AnalyticsProp.stepName: OnboardingStep.progress,
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -474,7 +476,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 3,
-            AnalyticsProp.stepName: 'achievement',
+            AnalyticsProp.stepName: OnboardingStep.achievement,
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -755,7 +757,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 2,
-            AnalyticsProp.stepName: 'progress',
+            AnalyticsProp.stepName: OnboardingStep.progress,
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -765,7 +767,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 3,
-            AnalyticsProp.stepName: 'achievement',
+            AnalyticsProp.stepName: OnboardingStep.achievement,
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -775,7 +777,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 4,
-            AnalyticsProp.stepName: 'munro_question',
+            AnalyticsProp.stepName: OnboardingStep.munroQuestion,
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -802,7 +804,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 3,
-            AnalyticsProp.stepName: 'achievement',
+            AnalyticsProp.stepName: OnboardingStep.achievement,
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -817,7 +819,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 1,
-            AnalyticsProp.stepName: 'welcome',
+            AnalyticsProp.stepName: OnboardingStep.welcome,
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -835,6 +837,7 @@ void main() {
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
             AnalyticsProp.munrosLogged: 0,
             AnalyticsProp.notificationsEnabled: false,
+            AnalyticsProp.notificationsGranted: null,
           },
         )).called(1);
       });

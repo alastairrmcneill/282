@@ -5,21 +5,21 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i5;
-import 'dart:io' as _i8;
+import 'dart:io' as _i9;
 import 'dart:ui' as _i6;
 
-import 'package:material_ui/material_ui.dart' as _i10;
+import 'package:material_ui/material_ui.dart' as _i11;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i7;
-import 'package:two_eight_two/analytics/analytics.dart' as _i14;
-import 'package:two_eight_two/config/app_config.dart' as _i13;
-import 'package:two_eight_two/enums/enums.dart' as _i9;
+import 'package:two_eight_two/analytics/analytics.dart' as _i8;
+import 'package:two_eight_two/config/app_config.dart' as _i14;
+import 'package:two_eight_two/enums/enums.dart' as _i10;
 import 'package:two_eight_two/logging/logging.dart' as _i15;
 import 'package:two_eight_two/models/models.dart' as _i2;
-import 'package:two_eight_two/push/push_notifications_state.dart' as _i11;
+import 'package:two_eight_two/push/push_notifications_state.dart' as _i12;
 import 'package:two_eight_two/repos/repos.dart' as _i4;
 import 'package:two_eight_two/screens/nav/state/startup_overlay_policies.dart'
-    as _i12;
+    as _i13;
 import 'package:two_eight_two/screens/notifiers.dart' as _i3;
 
 // ignore_for_file: type=lint
@@ -787,9 +787,31 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
       );
 
   @override
+  _i5.Future<void> syncAnalyticsProfile({
+    String? method,
+    bool? isNewUser = false,
+    _i8.AnalyticsSource? source,
+    String? gateSource,
+  }) =>
+      (super.noSuchMethod(
+        Invocation.method(
+          #syncAnalyticsProfile,
+          [],
+          {
+            #method: method,
+            #isNewUser: isNewUser,
+            #source: source,
+            #gateSource: gateSource,
+          },
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
   _i5.Future<_i3.AuthResult> registerWithEmail({
     required _i2.RegistrationData? registrationData,
-    String? source,
+    _i8.AnalyticsSource? source,
     String? gateSource,
   }) =>
       (super.noSuchMethod(
@@ -820,7 +842,7 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
   _i5.Future<_i3.AuthResult> signInWithEmail({
     required String? email,
     required String? password,
-    String? source,
+    _i8.AnalyticsSource? source,
     String? gateSource,
   }) =>
       (super.noSuchMethod(
@@ -851,7 +873,7 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
 
   @override
   _i5.Future<_i3.AuthResult> signInWithApple({
-    String? source,
+    _i8.AnalyticsSource? source,
     String? gateSource,
   }) =>
       (super.noSuchMethod(
@@ -878,7 +900,7 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
 
   @override
   _i5.Future<_i3.AuthResult> signInWithGoogle({
-    String? source,
+    _i8.AnalyticsSource? source,
     String? gateSource,
   }) =>
       (super.noSuchMethod(
@@ -1142,7 +1164,7 @@ class MockUserState extends _i1.Mock implements _i3.UserState {
   @override
   _i5.Future<dynamic> updateProfile({
     required _i2.AppUser? appUser,
-    _i8.File? profilePicture,
+    _i9.File? profilePicture,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
@@ -1247,10 +1269,10 @@ class MockMunroState extends _i1.Mock implements _i3.MunroState {
       ) as List<_i2.Munro>);
 
   @override
-  _i9.SortOrder get sortOrder => (super.noSuchMethod(
+  _i10.SortOrder get sortOrder => (super.noSuchMethod(
         Invocation.getter(#sortOrder),
-        returnValue: _i9.SortOrder.alphabetical,
-      ) as _i9.SortOrder);
+        returnValue: _i10.SortOrder.alphabetical,
+      ) as _i10.SortOrder);
 
   @override
   _i2.FilterOptions get filterOptions => (super.noSuchMethod(
@@ -1340,7 +1362,7 @@ class MockMunroState extends _i1.Mock implements _i3.MunroState {
       );
 
   @override
-  set setSortOrder(_i9.SortOrder? sortOrder) => super.noSuchMethod(
+  set setSortOrder(_i10.SortOrder? sortOrder) => super.noSuchMethod(
         Invocation.setter(
           #setSortOrder,
           sortOrder,
@@ -1545,7 +1567,7 @@ class MockMunroCompletionState extends _i1.Mock
     required List<int>? munroIds,
     required DateTime? dateTimeCompleted,
     DateTime? completionDate,
-    _i10.TimeOfDay? completionStartTime,
+    _i11.TimeOfDay? completionStartTime,
     Duration? completionDuration,
     String? postId,
   }) =>
@@ -1603,7 +1625,7 @@ class MockMunroCompletionState extends _i1.Mock
     required String? postId,
     required DateTime? dateTimeCompleted,
     DateTime? completionDate,
-    _i10.TimeOfDay? completionStartTime,
+    _i11.TimeOfDay? completionStartTime,
     Duration? completionDuration,
   }) =>
       (super.noSuchMethod(
@@ -1903,7 +1925,7 @@ class MockSavedListState extends _i1.Mock implements _i3.SavedListState {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockPushNotificationState extends _i1.Mock
-    implements _i11.PushNotificationState {
+    implements _i12.PushNotificationState {
   MockPushNotificationState() {
     _i1.throwOnMissingStub(this);
   }
@@ -2004,7 +2026,7 @@ class MockPushNotificationState extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockStartupOverlayPolicies extends _i1.Mock
-    implements _i12.StartupOverlayPolicies {
+    implements _i13.StartupOverlayPolicies {
   MockStartupOverlayPolicies() {
     _i1.throwOnMissingStub(this);
   }
@@ -2055,10 +2077,10 @@ class MockFlavorState extends _i1.Mock implements _i3.FlavorState {
   }
 
   @override
-  _i13.AppEnvironment get environment => (super.noSuchMethod(
+  _i14.AppEnvironment get environment => (super.noSuchMethod(
         Invocation.getter(#environment),
-        returnValue: _i13.AppEnvironment.dev,
-      ) as _i13.AppEnvironment);
+        returnValue: _i14.AppEnvironment.dev,
+      ) as _i14.AppEnvironment);
 
   @override
   bool get hasListeners => (super.noSuchMethod(
@@ -2106,21 +2128,31 @@ class MockFlavorState extends _i1.Mock implements _i3.FlavorState {
 /// A class which mocks [Analytics].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAnalytics extends _i1.Mock implements _i14.Analytics {
+class MockAnalytics extends _i1.Mock implements _i8.Analytics {
   MockAnalytics() {
     _i1.throwOnMissingStub(this);
   }
 
   @override
   _i5.Future<void> track(
-    String? name, {
-    Map<String, Object?>? props,
+    _i8.AnalyticsEvent? event, {
+    Map<_i8.AnalyticsProp, Object?>? props,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
           #track,
-          [name],
+          [event],
           {#props: props},
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> timeEvent(_i8.AnalyticsEvent? event) => (super.noSuchMethod(
+        Invocation.method(
+          #timeEvent,
+          [event],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
@@ -2147,24 +2179,20 @@ class MockAnalytics extends _i1.Mock implements _i14.Analytics {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> registerSuperProperty(
-    String? key,
-    Object? value,
-  ) =>
+  _i5.Future<void> registerSuperProperties(
+          Map<_i8.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
-          #registerSuperProperty,
-          [
-            key,
-            value,
-          ],
+          #registerSuperProperties,
+          [props],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> setProfileProperties(Map<String, Object?>? props) =>
+  _i5.Future<void> setProfileProperties(
+          Map<_i8.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
           #setProfileProperties,
@@ -2175,28 +2203,12 @@ class MockAnalytics extends _i1.Mock implements _i14.Analytics {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> setProfilePropertiesOnce(Map<String, Object?>? props) =>
+  _i5.Future<void> setProfilePropertiesOnce(
+          Map<_i8.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
           #setProfilePropertiesOnce,
           [props],
-        ),
-        returnValue: _i5.Future<void>.value(),
-        returnValueForMissingStub: _i5.Future<void>.value(),
-      ) as _i5.Future<void>);
-
-  @override
-  _i5.Future<void> incrementProfileProperty(
-    String? prop,
-    double? by,
-  ) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #incrementProfileProperty,
-          [
-            prop,
-            by,
-          ],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),

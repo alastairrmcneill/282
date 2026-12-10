@@ -39,30 +39,25 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
   bool _isSaving = false;
   String? _error;
 
+  AnalyticsSource get _flow =>
+      widget.fromInAppOnboarding ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding;
+
+  Map<AnalyticsProp, Object?> get _stepProps => _flow.stepProps(OnboardingStep.notifications, branch: widget.branch);
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<Analytics>().track(
-        AnalyticsEvent.onboardingScreenViewed,
-        props: {
-          AnalyticsProp.stepNumber: widget.fromInAppOnboarding ? (widget.branch == 'yes' ? 3 : 2) : 7,
-          AnalyticsProp.stepName: 'notifications',
-          AnalyticsProp.source:
-              widget.fromInAppOnboarding ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
-          AnalyticsProp.branch: widget.branch,
-        },
-      );
+      context.analytics.track(AnalyticsEvent.onboardingScreenViewed, props: _stepProps);
     });
   }
 
   Future<void> _complete({required bool enableNotifications}) async {
-    context.read<Analytics>().track(
+    context.analytics.track(
       AnalyticsEvent.onboardingNotificationsResponse,
       props: {
         AnalyticsProp.response: enableNotifications ? AnalyticsResponse.enable : AnalyticsResponse.skip,
-        AnalyticsProp.source:
-            widget.fromInAppOnboarding ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
+        AnalyticsProp.source: _flow,
         AnalyticsProp.branch: widget.branch,
       },
     );
@@ -74,10 +69,12 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
     try {
       final settingsState = context.read<SettingsState>();
       final pushState = context.read<PushNotificationState>();
+      bool? notificationsGranted;
 
       if (enableNotifications) {
         await settingsState.setEnablePushNotifications(true);
         final granted = await pushState.enablePush();
+        notificationsGranted = granted;
         if (!granted) {
           await settingsState.setEnablePushNotifications(false);
         }
@@ -110,13 +107,14 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
 
       if (mounted) {
         if (widget.fromInAppOnboarding) {
-          context.read<Analytics>().track(
+          context.analytics.track(
             AnalyticsEvent.onboardingCompleted,
             props: {
-              AnalyticsProp.source: AnalyticsSource.inAppOnboarding,
+              AnalyticsProp.source: _flow,
               AnalyticsProp.branch: widget.branch,
               AnalyticsProp.munrosLogged: munrosLoggedCount,
               AnalyticsProp.notificationsEnabled: enableNotifications,
+              AnalyticsProp.notificationsGranted: notificationsGranted,
             },
           );
         } else {
@@ -124,6 +122,7 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
                 branch: 'yes',
                 munrosLogged: munrosLoggedCount,
                 notificationsEnabled: enableNotifications,
+                notificationsGranted: notificationsGranted,
               );
         }
         if (mounted) {
@@ -157,18 +156,7 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
                         onPressed: _isSaving
                             ? null
                             : () {
-                                context.read<Analytics>().track(
-                                  AnalyticsEvent.onboardingBackTapped,
-                                  props: {
-                                    AnalyticsProp.stepNumber:
-                                        widget.fromInAppOnboarding ? (widget.branch == 'yes' ? 3 : 2) : 7,
-                                    AnalyticsProp.stepName: 'notifications',
-                                    AnalyticsProp.source: widget.fromInAppOnboarding
-                                        ? AnalyticsSource.inAppOnboarding
-                                        : AnalyticsSource.firstRunOnboarding,
-                                    AnalyticsProp.branch: widget.branch,
-                                  },
-                                );
+                                context.analytics.track(AnalyticsEvent.onboardingBackTapped, props: _stepProps);
                                 Navigator.pop(context);
                               },
                         icon: Icon(LucideIcons.chevron_left, color: Colors.grey[700]),

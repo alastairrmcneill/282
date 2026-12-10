@@ -77,12 +77,11 @@ class SoftUpdateDialog extends StatelessWidget {
             ],
             const SizedBox(height: 24),
             PrimaryButton(
-              analyticsEvent: AnalyticsEvent.dialogResponse,
-              analyticsProperties: const {
-                AnalyticsProp.dialogName: AnalyticsDialog.softAppUpdate,
-                AnalyticsProp.response: AnalyticsResponse.updateNow,
-              },
               onPressed: () async {
+                context.analytics.track(AnalyticsEvent.dialogResponse, props: {
+                  AnalyticsProp.dialogName: AnalyticsDialog.softAppUpdate,
+                  AnalyticsProp.response: AnalyticsResponse.updateNow,
+                });
                 final url = Platform.isIOS
                     ? 'https://apps.apple.com/us/app/282/id6474512889'
                     : 'https://play.google.com/store/apps/details?id=com.alastairrmcneill.TwoEightTwo';

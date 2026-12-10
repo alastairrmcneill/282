@@ -16,6 +16,7 @@ class MunroBottomButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final munroProps = {AnalyticsProp.munroId: munro.id, AnalyticsProp.munroName: munro.name};
     return Row(
       spacing: 12,
       children: [
@@ -26,12 +27,8 @@ class MunroBottomButtons extends StatelessWidget {
           ),
         ),
         PrimaryIconButton(
-          analyticsEvent: AnalyticsEvent.walkHighlandsMunroLinkClicked,
-          analyticsProperties: {
-            AnalyticsProp.munroId: munro.id,
-            AnalyticsProp.munroName: munro.name,
-          },
           onPressed: () async {
+            context.analytics.track(AnalyticsEvent.walkHighlandsMunroLinkClicked, props: munroProps);
             try {
               await launchUrl(
                 Uri.parse(munro.link),
@@ -45,12 +42,8 @@ class MunroBottomButtons extends StatelessWidget {
           icon: Icon(PhosphorIconsRegular.arrowSquareOut),
         ),
         PrimaryIconButton(
-          analyticsEvent: AnalyticsEvent.munroStartingPointClicked,
-          analyticsProperties: {
-            AnalyticsProp.munroId: munro.id,
-            AnalyticsProp.munroName: munro.name,
-          },
           onPressed: () async {
+            context.analytics.track(AnalyticsEvent.munroStartingPointClicked, props: munroProps);
             try {
               await launchUrl(
                 Uri.parse(munro.startingPointURL),

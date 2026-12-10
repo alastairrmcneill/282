@@ -23,7 +23,8 @@ class OnboardingState extends ChangeNotifier {
   int _currentPage = 0;
   int _maxPageReached = 0;
   static const int totalPages = 4;
-  static const List<String> _stepNames = ['welcome', 'progress', 'achievement', 'munro_question'];
+  static const _flow = AnalyticsSource.firstRunOnboarding;
+  static final List<OnboardingStep> _pages = _flow.steps().sublist(0, totalPages);
   List<OnboardingFeedPost> _feedPosts = [];
   OnboardingTotals? _totals;
   List<OnboardingAchievements> _achievements = [];
@@ -32,7 +33,7 @@ class OnboardingState extends ChangeNotifier {
 
   int get currentPage => _currentPage;
 
-  String get currentStepName => _stepNames[_currentPage];
+  OnboardingStep get currentStep => _pages[_currentPage];
 
   bool get isFirstPage => _currentPage == 0;
   bool get isLastPage => _currentPage == totalPages - 1;
@@ -53,14 +54,8 @@ class OnboardingState extends ChangeNotifier {
         _achievements = results[2] as List<OnboardingAchievements>;
         notifyListeners();
       });
-      _analytics.track(
-        AnalyticsEvent.onboardingScreenViewed,
-        props: {
-          AnalyticsProp.stepNumber: 1,
-          AnalyticsProp.stepName: _stepNames[0],
-          AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
-        },
-      );
+      _analytics.timeEvent(AnalyticsEvent.onboardingCompleted);
+      _analytics.track(AnalyticsEvent.onboardingScreenViewed, props: _flow.stepProps(_pages.first));
     } catch (error, stackTrace) {
       _logger.error(
         "Failed to load onboarding data",
@@ -74,6 +69,7 @@ class OnboardingState extends ChangeNotifier {
     required String branch,
     int munrosLogged = 0,
     bool notificationsEnabled = false,
+    bool? notificationsGranted,
   }) async {
     _hascompletedOnboarding = true;
     await _appFlagsRepository.setOnboardingCompleted(true);
@@ -82,9 +78,10 @@ class OnboardingState extends ChangeNotifier {
       AnalyticsEvent.onboardingCompleted,
       props: {
         AnalyticsProp.branch: branch,
-        AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
+        AnalyticsProp.source: _flow,
         AnalyticsProp.munrosLogged: munrosLogged,
         AnalyticsProp.notificationsEnabled: notificationsEnabled,
+        AnalyticsProp.notificationsGranted: notificationsGranted,
       },
     );
   }
@@ -115,14 +112,7 @@ class OnboardingState extends ChangeNotifier {
       notifyListeners();
       if (page > _maxPageReached) {
         _maxPageReached = page;
-        _analytics.track(
-          AnalyticsEvent.onboardingScreenViewed,
-          props: {
-            AnalyticsProp.stepNumber: page + 1,
-            AnalyticsProp.stepName: _stepNames[page],
-            AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
-          },
-        );
+        _analytics.track(AnalyticsEvent.onboardingScreenViewed, props: _flow.stepProps(_pages[page]));
       }
     }
   }

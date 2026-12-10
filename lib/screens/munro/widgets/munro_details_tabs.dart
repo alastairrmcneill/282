@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
@@ -60,10 +59,10 @@ class _MunroDetailsTabsState extends State<MunroDetailsTabs> with SingleTickerPr
       default:
         tabName = 'Unknown';
     }
-    context.read<Analytics>().track(
+    context.analytics.track(
       AnalyticsEvent.munroDetailsTabViewed,
       props: {
-        AnalyticsProp.munroId: widget.munro.id.toString(),
+        AnalyticsProp.munroId: widget.munro.id,
         AnalyticsProp.munroName: widget.munro.name,
         AnalyticsProp.tabName: tabName,
       },

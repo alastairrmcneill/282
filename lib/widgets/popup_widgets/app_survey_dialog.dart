@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:two_eight_two/analytics/analytics_base.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -117,7 +117,7 @@ class FeedbackSurveyDialog extends StatelessWidget {
                 onPressed: () async {
                   final response1 = _feedbackController1.text;
                   final response2 = _feedbackController2.text;
-                  final analytics = context.read<Analytics>();
+                  final analytics = context.analytics;
                   final navigator = Navigator.of(context);
 
                   final saved = await _submit(feedbackRepository, surveyNumber, userId, response1, response2);

@@ -37,9 +37,9 @@ class MunroCompletionState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _munroCompletions = await repository.getUserMunroCompletions(userId: userState.currentUser!.uid ?? "");
+      final completions = await repository.getUserMunroCompletions(userId: userState.currentUser!.uid ?? "");
       _status = MunroCompletionsStatus.loaded;
-      notifyListeners();
+      _setCompletions(completions);
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
       _status = MunroCompletionsStatus.error;
@@ -58,11 +58,7 @@ class MunroCompletionState extends ChangeNotifier {
     }
     try {
       await repository.create(munroCompletions);
-      _munroCompletions = [
-        ..._munroCompletions,
-        ...munroCompletions,
-      ];
-      notifyListeners();
+      _setCompletions([..._munroCompletions, ...munroCompletions]);
       _analytics.track(AnalyticsEvent.bulkMunroCompletionsAdded, props: {
         AnalyticsProp.munroCompletionsAdded: munroCompletions.length,
       });
@@ -107,11 +103,7 @@ class MunroCompletionState extends ChangeNotifier {
 
       await repository.create(newCompletions);
 
-      _munroCompletions = [
-        ..._munroCompletions,
-        ...newCompletions,
-      ];
-      notifyListeners();
+      _setCompletions([..._munroCompletions, ...newCompletions]);
     } catch (e, st) {
       _logger.error(e.toString(), stackTrace: st);
       _status = MunroCompletionsStatus.error;
@@ -133,8 +125,7 @@ class MunroCompletionState extends ChangeNotifier {
     try {
       await repository.delete(munroCompletionId: munroCompletion.id ?? "");
 
-      _munroCompletions = _munroCompletions.where((mc) => mc.id != munroCompletion.id).toList();
-      notifyListeners();
+      _setCompletions(_munroCompletions.where((mc) => mc.id != munroCompletion.id).toList());
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
       _status = MunroCompletionsStatus.error;
@@ -160,13 +151,11 @@ class MunroCompletionState extends ChangeNotifier {
         postId: postId,
       );
 
-      _munroCompletions = _munroCompletions.where((mc) {
+      _setCompletions(_munroCompletions.where((mc) {
         final matchMunro = munroIds.contains(mc.munroId);
         final matchPost = mc.postId == postId;
         return !(matchMunro && matchPost);
-      }).toList();
-
-      notifyListeners();
+      }).toList());
     } catch (e, st) {
       _logger.error(e.toString(), stackTrace: st);
       _status = MunroCompletionsStatus.error;
@@ -225,6 +214,15 @@ class MunroCompletionState extends ChangeNotifier {
       );
       notifyListeners();
     }
+  }
+
+  void _setCompletions(List<MunroCompletion> completions) {
+    _munroCompletions = completions;
+    notifyListeners();
+
+    final total = completedMunroIds.length;
+    _analytics.registerSuperProperties({AnalyticsProp.totalMunrosLogged: total});
+    _analytics.setProfileProperties({AnalyticsProp.munrosLogged: total});
   }
 
   void setError(Error error) {

@@ -1,79 +1,75 @@
 import 'package:flutter/foundation.dart';
 import 'package:mixpanel_flutter/mixpanel_flutter.dart';
+import 'package:two_eight_two/config/onboarding_config.dart';
 import 'package:two_eight_two/logging/logging.dart';
 
 import 'analytics_base.dart';
+import 'analytics_taxonomy.dart';
 
 class MixpanelAnalytics implements Analytics {
   final Mixpanel _mixpanel;
   final Logger _logger;
-  MixpanelAnalytics(this._mixpanel, this._logger);
 
-  @override
-  Future<void> track(String name, {Map<String, Object?>? props}) async {
+  MixpanelAnalytics(this._mixpanel, this._logger) {
+    _registerDefaults(isLoggedIn: null);
+  }
+
+  /// Null values are dropped so call sites can pass optional props without `if` guards.
+  @visibleForTesting
+  static Map<String, Object?> serialize(Map<AnalyticsProp, Object?>? props) => {
+        for (final MapEntry(:key, :value) in (props ?? const {}).entries)
+          if (value != null)
+            key.wireName: switch (value) {
+              AnalyticsKey v => v.wireName,
+              DateTime v => v.toUtc().toIso8601String(),
+              _ => value,
+            },
+      };
+
+  Future<void> _guard(String action, Future<void> Function() body) async {
     try {
-      if (kDebugMode) {
-        print("🚀 ~ AnalyticsService ~ logEvent: $name : $props");
-      }
-      await _mixpanel.track(name, properties: props);
+      await body();
     } catch (e, st) {
-      _logger.error('Analytics.track failed: $name, error=$e', stackTrace: st);
+      _logger.error('Analytics.$action failed: $e', stackTrace: st);
     }
   }
 
-  @override
-  Future<void> identify(String userId) async {
-    try {
-      await _mixpanel.identify(userId);
-    } catch (e, st) {
-      _logger.error('Analytics.identify failed: userId=$userId, error=$e', stackTrace: st);
-    }
-  }
+  Future<void> _registerDefaults({required bool? isLoggedIn}) => registerSuperProperties({
+        AnalyticsProp.onboardingVersion: onboardingVersion,
+        AnalyticsProp.isLoggedIn: isLoggedIn,
+      });
 
   @override
-  Future<void> reset() async {
-    try {
-      await _mixpanel.reset();
-    } catch (e, st) {
-      _logger.error('Analytics.reset failed: error=$e', stackTrace: st);
-    }
-  }
+  Future<void> track(AnalyticsEvent event, {Map<AnalyticsProp, Object?>? props}) => _guard('track(${event.wireName})', () {
+        final properties = serialize(props);
+        if (kDebugMode) debugPrint('📊 ${event.wireName} $properties');
+        return _mixpanel.track(event.wireName, properties: properties);
+      });
 
   @override
-  Future<void> registerSuperProperty(String key, Object? value) async {
-    try {
-      await _mixpanel.registerSuperProperties({key: value});
-    } catch (e, st) {
-      _logger.error('Analytics.registerSuperProperty failed: key=$key, error=$e', stackTrace: st);
-    }
-  }
+  Future<void> timeEvent(AnalyticsEvent event) => _guard('timeEvent', () async => _mixpanel.timeEvent(event.wireName));
 
   @override
-  Future<void> setProfileProperties(Map<String, Object?> props) async {
-    try {
-      final people = _mixpanel.getPeople();
-      props.forEach(people.set);
-    } catch (e, st) {
-      _logger.error('Analytics.setProfileProperties failed: error=$e', stackTrace: st);
-    }
-  }
+  Future<void> identify(String userId) => _guard('identify', () async {
+        await _mixpanel.identify(userId);
+        await registerSuperProperties({AnalyticsProp.isLoggedIn: true});
+      });
 
   @override
-  Future<void> setProfilePropertiesOnce(Map<String, Object?> props) async {
-    try {
-      final people = _mixpanel.getPeople();
-      props.forEach(people.setOnce);
-    } catch (e, st) {
-      _logger.error('Analytics.setProfilePropertiesOnce failed: error=$e', stackTrace: st);
-    }
-  }
+  Future<void> reset() => _guard('reset', () async {
+        await _mixpanel.reset();
+        await _registerDefaults(isLoggedIn: false);
+      });
 
   @override
-  Future<void> incrementProfileProperty(String prop, double by) async {
-    try {
-      _mixpanel.getPeople().increment(prop, by);
-    } catch (e, st) {
-      _logger.error('Analytics.incrementProfileProperty failed: prop=$prop, error=$e', stackTrace: st);
-    }
-  }
+  Future<void> registerSuperProperties(Map<AnalyticsProp, Object?> props) =>
+      _guard('registerSuperProperties', () => _mixpanel.registerSuperProperties(serialize(props)));
+
+  @override
+  Future<void> setProfileProperties(Map<AnalyticsProp, Object?> props) =>
+      _guard('setProfileProperties', () async => serialize(props).forEach(_mixpanel.getPeople().set));
+
+  @override
+  Future<void> setProfilePropertiesOnce(Map<AnalyticsProp, Object?> props) =>
+      _guard('setProfilePropertiesOnce', () async => serialize(props).forEach(_mixpanel.getPeople().setOnce));
 }

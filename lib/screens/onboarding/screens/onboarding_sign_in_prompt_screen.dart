@@ -22,19 +22,13 @@ class OnboardingSignInPromptScreen extends StatefulWidget {
 class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScreen> {
   String? _errorMessage;
 
+  static final _stepProps = AnalyticsSource.firstRunOnboarding.stepProps(OnboardingStep.signIn, branch: 'yes');
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<Analytics>().track(
-        AnalyticsEvent.onboardingScreenViewed,
-        props: {
-          AnalyticsProp.stepNumber: 6,
-          AnalyticsProp.stepName: 'sign_in',
-          AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
-          AnalyticsProp.branch: 'yes',
-        },
-      );
+      context.analytics.track(AnalyticsEvent.onboardingScreenViewed, props: _stepProps);
     });
   }
 
@@ -106,15 +100,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                               onPressed: isLoading
                                   ? null
                                   : () {
-                                      context.read<Analytics>().track(
-                                        AnalyticsEvent.onboardingBackTapped,
-                                        props: {
-                                          AnalyticsProp.stepNumber: 6,
-                                          AnalyticsProp.stepName: 'sign_in',
-                                          AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
-                                          AnalyticsProp.branch: 'yes',
-                                        },
-                                      );
+                                      context.analytics.track(AnalyticsEvent.onboardingBackTapped, props: _stepProps);
                                       Navigator.pop(context);
                                     },
                               icon: const Icon(Icons.chevron_left, size: 22, color: Colors.white),
@@ -203,7 +189,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                       height: 52,
                       disabled: isLoading,
                       onPressed: () {
-                        context.read<Analytics>().track(
+                        context.analytics.track(
                           AnalyticsEvent.onboardingAuthCtaTapped,
                           props: {
                             AnalyticsProp.ctaType: 'create_account',
@@ -238,7 +224,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                             ),
                             recognizer: TapGestureRecognizer()
                               ..onTap = () {
-                                context.read<Analytics>().track(
+                                context.analytics.track(
                                   AnalyticsEvent.onboardingAuthCtaTapped,
                                   props: {
                                     AnalyticsProp.ctaType: 'log_in',
@@ -272,7 +258,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                             ),
                             recognizer: TapGestureRecognizer()
                               ..onTap = () {
-                                context.read<Analytics>().track(
+                                context.analytics.track(
                                   AnalyticsEvent.onboardingLegalLinkTapped,
                                   props: {
                                     AnalyticsProp.linkType: 'terms',
@@ -292,7 +278,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                             ),
                             recognizer: TapGestureRecognizer()
                               ..onTap = () {
-                                context.read<Analytics>().track(
+                                context.analytics.track(
                                   AnalyticsEvent.onboardingLegalLinkTapped,
                                   props: {
                                     AnalyticsProp.linkType: 'privacy',

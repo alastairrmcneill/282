@@ -60,7 +60,7 @@ class CreateReviewState extends ChangeNotifier {
           AnalyticsEvent.createReview,
           props: {
             AnalyticsProp.rating: review.rating,
-            AnalyticsProp.text: review.text,
+            AnalyticsProp.textLength: review.text.trim().length,
             AnalyticsProp.munroId: review.munroId,
           },
         );
@@ -102,7 +102,7 @@ class CreateReviewState extends ChangeNotifier {
         AnalyticsEvent.editReview,
         props: {
           AnalyticsProp.rating: review.rating,
-          AnalyticsProp.text: review.text,
+          AnalyticsProp.textLength: review.text.trim().length,
           AnalyticsProp.munroId: review.munroId,
         },
       );

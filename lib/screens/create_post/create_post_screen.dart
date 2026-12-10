@@ -325,9 +325,11 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
           ),
           bottomNavigationBar: BottomButtonBar(
             child: PrimaryButton(
-              analyticsEvent: AnalyticsEvent.createPostBagMunroButtonPressed,
               onPressed: createPostState.status == CreatePostStatus.initial
-                  ? () => _submitPost(context, createPostState)
+                  ? () {
+                      context.analytics.track(AnalyticsEvent.createPostBagMunroButtonPressed);
+                      _submitPost(context, createPostState);
+                    }
                   : null,
               child: Text(
                 'Bag Munro${createPostState.selectedMunroIds.length > 1 ? 's' : ''}',

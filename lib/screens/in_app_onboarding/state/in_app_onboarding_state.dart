@@ -31,13 +31,10 @@ class InAppOnboardingState extends ChangeNotifier {
     _status = InAppOnboardingStatus.loading;
     notifyListeners();
     try {
+      analytics.timeEvent(AnalyticsEvent.onboardingCompleted);
       analytics.track(
         AnalyticsEvent.onboardingScreenViewed,
-        props: {
-          AnalyticsProp.stepNumber: 1,
-          AnalyticsProp.stepName: 'munro_question',
-          AnalyticsProp.source: AnalyticsSource.inAppOnboarding,
-        },
+        props: AnalyticsSource.inAppOnboarding.stepProps(OnboardingStep.munroQuestion),
       );
       // User data and munro completions are now loaded in AuthState after sign-in
       // Only load if not already present (defensive check)

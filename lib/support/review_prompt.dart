@@ -25,7 +25,7 @@ Future<void> maybeShowReviewPrompt(BuildContext context) async {
   if (lastAsked != null && DateTime.now().difference(lastAsked) < _sentimentPromptCooldown) return;
   await appFlags.setLastReviewSentimentPromptDate(DateTime.now());
 
-  context.read<Analytics>().track(
+  context.analytics.track(
     AnalyticsEvent.dialogShown,
     props: {AnalyticsProp.dialogName: AnalyticsDialog.reviewSentimentPrompt},
   );
@@ -36,7 +36,7 @@ Future<void> maybeShowReviewPrompt(BuildContext context) async {
   );
 
   if (!context.mounted) return;
-  context.read<Analytics>().track(
+  context.analytics.track(
     AnalyticsEvent.dialogResponse,
     props: {
       AnalyticsProp.dialogName: AnalyticsDialog.reviewSentimentPrompt,
@@ -46,7 +46,7 @@ Future<void> maybeShowReviewPrompt(BuildContext context) async {
 
   if (result != ReviewSentimentResult.positive) return;
 
-  context.read<Analytics>().track(
+  context.analytics.track(
     AnalyticsEvent.dialogShown,
     props: {AnalyticsProp.dialogName: AnalyticsDialog.reviewPrompt},
   );
@@ -54,7 +54,7 @@ Future<void> maybeShowReviewPrompt(BuildContext context) async {
   await rateMyApp.showRateDialog(
     context,
     listener: (button) {
-      context.read<Analytics>().track(
+      context.analytics.track(
         AnalyticsEvent.dialogResponse,
         props: {
           AnalyticsProp.dialogName: AnalyticsDialog.reviewPrompt,

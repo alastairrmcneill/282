@@ -39,4 +39,9 @@
 - Repo/state constructors take dependencies positionally, undecorated (no DI framework beyond `provider`).
 - Error handling in state classes: `try/catch`, log with the injected `Logger`, set a user-facing `Error(message: ...)` — don't let exceptions bubble up to the UI.
 - Analytics events go through the injected `Analytics` class with `AnalyticsEvent`/`AnalyticsProp` enums, not raw strings.
+  - In widgets use `context.analytics.track(...)`; in state classes use the injected `Analytics`. Shared widgets (buttons etc.) never track — do it in the `onPressed` handler.
+  - New events/props are one enum entry in `lib/analytics/analytics_taxonomy.dart`; the Mixpanel name is derived (`munroViewed` → `munro_viewed`). Enum values (`AnalyticsSurface`, `AnalyticsResponse`, ...) can be passed as prop values directly, and `null` props are dropped, so no `if (x != null)` guards are needed.
+  - Onboarding steps use `AnalyticsSource.<flow>.stepProps(OnboardingStep.x, branch: ...)` so step numbers stay consistent.
+  - Don't attach user attributes to individual events — user-level context (`is_logged_in`, `total_munros_logged`, `onboarding_version`) is registered once as super properties and lands on every event automatically.
+  - Never send free text a user typed (reviews, user-search queries) — send lengths/booleans instead.
 - Run `flutter analyze` after changes; don't drive the iOS Simulator — let the user verify UI changes manually.

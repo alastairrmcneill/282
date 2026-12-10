@@ -1,0 +1,213 @@
+/// Wire name sent to Mixpanel, derived from the identifier: `munroViewed` -> `munro_viewed`.
+mixin AnalyticsKey on Enum {
+  String get wireName => name.replaceAllMapped(RegExp('[A-Z]'), (m) => '_${m[0]!.toLowerCase()}');
+}
+
+enum AnalyticsEvent with AnalyticsKey {
+  screenViewed,
+  dialogShown,
+  dialogResponse,
+  surveyShown,
+  surveyAnswers,
+  settingChanged,
+  appShared,
+  branchLinkClicked,
+  pushOpened,
+  mapLoadFailed,
+
+  ageGateResolved,
+  ageGateConfirmationShown,
+  ageGateConfirmTapped,
+  ageGateBirthdatePromptShown,
+
+  onboardingScreenViewed,
+  onboardingBackTapped,
+  onboardingLegalLinkTapped,
+  onboardingAuthCtaTapped,
+  onboardingNotificationsResponse,
+  onboardingCompleted,
+  munroQuestionAnswered,
+  bulkLogContinueTapped,
+  bulkLogViewToggled,
+  bulkLogSearchCleared,
+
+  signUp,
+  signIn,
+  authFailed,
+  signOut,
+  deleteAccount,
+  authHomeCloseButtonTapped,
+
+  munroViewed,
+  munroDetailsTabViewed,
+  munroShared,
+  munroMoreOptionsPressed,
+  munroSaveButtonClicked,
+  munroStartingPointClicked,
+  walkHighlandsMunroLinkClicked,
+  exploreSearchButtonTapped,
+  exploreFilterButtonTapped,
+  searchCleared,
+  searchNoResults,
+  groupViewFilterApplied,
+
+  createPostMunrosSelected,
+  createPostBagMunroButtonPressed,
+  createPost,
+  postCreateFailed,
+  editPost,
+  deletePost,
+  photoUploadFailed,
+  bulkMunroCompletionsAdded,
+  likePost,
+  unlikePost,
+  createComment,
+  deleteComment,
+  createReview,
+  editReview,
+  deleteReview,
+  feedPaginated,
+
+  createSavedListCancel,
+  createSavedListCreate,
+
+  profileEditSaved,
+  userSearchQuerySubmitted,
+  userSearchResultTapped,
+  notificationTapped,
+  notificationsMarkAllReadTapped,
+  reportSubmitted,
+  achievementTapped,
+  munroChallengeGoalSet,
+}
+
+enum AnalyticsProp with AnalyticsKey {
+  screen,
+  previousScreen,
+  durationSeconds,
+  privacy,
+  method,
+  platform,
+  stepNumber,
+  stepName,
+  branch,
+  status,
+  munroId,
+  munroName,
+  response,
+  source,
+  gateSource,
+  munroCompletionsAdded,
+  munrosLogged,
+  notificationsEnabled,
+  notificationsGranted,
+  munroChallengeCount,
+  imagesAdded,
+  postId,
+  reviewId,
+  rating,
+  textLength,
+  postCount,
+  completionDate,
+  completionStartTime,
+  completionDuration,
+  commonlyClimbedWithCount,
+  selectedMunroCount,
+  description,
+  tabName,
+  version,
+  surveyNumber,
+  achievementCount,
+  setting,
+  value,
+  nameChanged,
+  bioChanged,
+  photoChanged,
+  resultCount,
+  notificationType,
+  notificationCount,
+  notificationId,
+  coldStart,
+  reportType,
+  achievementId,
+  achievementName,
+  linkType,
+  viewMode,
+  ctaType,
+  channel,
+  campaign,
+  feature,
+  routed,
+  reason,
+  queryLength,
+  query,
+  dialogName,
+  feed,
+  surface,
+
+  // User-level context: super properties and profile properties.
+  isLoggedIn,
+  totalMunrosLogged,
+  onboardingVersion,
+  appVersion,
+  signInMethod,
+  profileVisibility,
+  signupMethod,
+  signupPlatform,
+  signupOnboardingVersion,
+  signupSource,
+  signupGateSource,
+  created(r'$created');
+
+  const AnalyticsProp([this._wireName]);
+  final String? _wireName;
+
+  @override
+  String get wireName => _wireName ?? super.wireName;
+}
+
+enum AnalyticsDialog with AnalyticsKey {
+  softAppUpdate,
+  hardAppUpdate,
+  whatsNew,
+  achievementUnlocked,
+  bulkMunroUpdate,
+  annualMunroChallenge,
+  reviewPrompt,
+  reviewSentimentPrompt,
+}
+
+enum AnalyticsSurface with AnalyticsKey {
+  explore,
+  userSearch,
+  munroPage,
+  munroSummaryTile,
+  munroAppBar,
+  exploreMap,
+  munroOverviewMap,
+  munroFullMap,
+  bulkMunroMap,
+}
+
+enum AnalyticsSource with AnalyticsKey {
+  firstRunOnboarding,
+  inAppOnboarding,
+}
+
+enum AnalyticsResponse with AnalyticsKey {
+  yes,
+  no,
+  enable,
+  skip,
+  go,
+  dismiss,
+  confirmed,
+  dismissed,
+  updateNow,
+  openSettings,
+}
+
+enum AnalyticsFeed with AnalyticsKey {
+  friends,
+  global,
+}

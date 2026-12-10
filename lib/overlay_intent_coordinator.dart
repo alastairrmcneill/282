@@ -38,7 +38,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
 
     switch (intent) {
       case HardUpdateDialogIntent():
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogShown,
           props: {AnalyticsProp.dialogName: AnalyticsDialog.hardAppUpdate},
         );
@@ -51,7 +51,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
         );
         return;
       case SoftUpdateDialogIntent():
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogShown,
           props: {AnalyticsProp.dialogName: AnalyticsDialog.softAppUpdate},
         );
@@ -73,7 +73,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
         return;
 
       case WhatsNewDialogIntent():
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogShown,
           props: {
             AnalyticsProp.dialogName: AnalyticsDialog.whatsNew,
@@ -88,7 +88,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
           },
         );
 
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogResponse,
           props: {
             AnalyticsProp.dialogName: AnalyticsDialog.whatsNew,
@@ -101,7 +101,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
         return;
 
       case FeedbackSurveyIntent():
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.surveyShown,
           props: {AnalyticsProp.surveyNumber: intent.surveyNumber},
         );
@@ -121,7 +121,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
       case AchievementCompleteIntent():
         await Future.delayed(Duration(seconds: 1));
 
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogShown,
           props: {
             AnalyticsProp.dialogName: AnalyticsDialog.achievementUnlocked,
@@ -139,7 +139,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
         return;
 
       case BulkMunroUpdateDialogIntent():
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogShown,
           props: {AnalyticsProp.dialogName: AnalyticsDialog.bulkMunroUpdate},
         );
@@ -151,7 +151,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
           },
         );
 
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogResponse,
           props: {
             AnalyticsProp.dialogName: AnalyticsDialog.bulkMunroUpdate,
@@ -168,7 +168,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
         return;
 
       case AnnualMunroChallengeDialogIntent():
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogShown,
           props: {AnalyticsProp.dialogName: AnalyticsDialog.annualMunroChallenge},
         );
@@ -184,7 +184,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
               '${intent.achievement.userId}-${intent.achievement.achievementId}',
             );
 
-        navCtx.read<Analytics>().track(
+        navCtx.analytics.track(
           AnalyticsEvent.dialogResponse,
           props: {
             AnalyticsProp.dialogName: AnalyticsDialog.annualMunroChallenge,

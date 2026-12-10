@@ -282,7 +282,7 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
             height: 48,
             child: FilledButton(
               onPressed: () {
-                context.read<Analytics>().track(AnalyticsEvent.createPostMunrosSelected, props: {
+                context.analytics.track(AnalyticsEvent.createPostMunrosSelected, props: {
                   AnalyticsProp.munroId: widget.mainMunro.id,
                   AnalyticsProp.commonlyClimbedWithCount: commonlyClimbedWith.length,
                   AnalyticsProp.selectedMunroCount: createPostState.selectedMunroIds.length,

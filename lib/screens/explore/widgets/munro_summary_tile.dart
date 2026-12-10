@@ -120,9 +120,10 @@ class MunroSummaryTile extends StatelessWidget {
                       padding: const EdgeInsets.all(8.0),
                       child: InkWell(
                         onTap: () async {
-                          context.read<Analytics>().track(AnalyticsEvent.munroSaveButtonClicked, props: {
+                          context.analytics.track(AnalyticsEvent.munroSaveButtonClicked, props: {
                             AnalyticsProp.surface: AnalyticsSurface.munroSummaryTile,
-                            AnalyticsProp.munroId: (munro.id).toString(),
+                            AnalyticsProp.munroId: munro.id,
+                            AnalyticsProp.munroName: munro.name,
                           });
                           if (userId == null) {
                             Navigator.pushNamed(

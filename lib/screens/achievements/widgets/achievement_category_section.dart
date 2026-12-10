@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
@@ -62,7 +61,7 @@ class AchievementCategorySection extends StatelessWidget {
             return AchievementBadgeTile(
               achievement: achievement,
               onTap: () {
-                context.read<Analytics>().track(
+                context.analytics.track(
                   AnalyticsEvent.achievementTapped,
                   props: {
                     AnalyticsProp.achievementId: achievement.achievementId,

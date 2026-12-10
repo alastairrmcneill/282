@@ -87,7 +87,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
               if (!mounted) return;
 
-              context.read<Analytics>().track(
+              context.analytics.track(
                 AnalyticsEvent.profileEditSaved,
                 props: {
                   AnalyticsProp.nameChanged: newAppUser.displayName != appUser.displayName,

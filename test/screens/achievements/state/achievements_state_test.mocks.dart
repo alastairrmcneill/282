@@ -11,7 +11,8 @@ import 'dart:ui' as _i9;
 
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:two_eight_two/analytics/analytics_base.dart' as _i11;
-import 'package:two_eight_two/logging/logging.dart' as _i12;
+import 'package:two_eight_two/analytics/analytics_taxonomy.dart' as _i12;
+import 'package:two_eight_two/logging/logging.dart' as _i13;
 import 'package:two_eight_two/models/achievement_model.dart' as _i6;
 import 'package:two_eight_two/models/models.dart' as _i3;
 import 'package:two_eight_two/repos/repos.dart' as _i2;
@@ -449,14 +450,24 @@ class MockAnalytics extends _i1.Mock implements _i11.Analytics {
 
   @override
   _i5.Future<void> track(
-    String? name, {
-    Map<String, Object?>? props,
+    _i12.AnalyticsEvent? event, {
+    Map<_i12.AnalyticsProp, Object?>? props,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
           #track,
-          [name],
+          [event],
           {#props: props},
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> timeEvent(_i12.AnalyticsEvent? event) => (super.noSuchMethod(
+        Invocation.method(
+          #timeEvent,
+          [event],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
@@ -483,24 +494,20 @@ class MockAnalytics extends _i1.Mock implements _i11.Analytics {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> registerSuperProperty(
-    String? key,
-    Object? value,
-  ) =>
+  _i5.Future<void> registerSuperProperties(
+          Map<_i12.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
-          #registerSuperProperty,
-          [
-            key,
-            value,
-          ],
+          #registerSuperProperties,
+          [props],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> setProfileProperties(Map<String, Object?>? props) =>
+  _i5.Future<void> setProfileProperties(
+          Map<_i12.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
           #setProfileProperties,
@@ -511,28 +518,12 @@ class MockAnalytics extends _i1.Mock implements _i11.Analytics {
       ) as _i5.Future<void>);
 
   @override
-  _i5.Future<void> setProfilePropertiesOnce(Map<String, Object?>? props) =>
+  _i5.Future<void> setProfilePropertiesOnce(
+          Map<_i12.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
           #setProfilePropertiesOnce,
           [props],
-        ),
-        returnValue: _i5.Future<void>.value(),
-        returnValueForMissingStub: _i5.Future<void>.value(),
-      ) as _i5.Future<void>);
-
-  @override
-  _i5.Future<void> incrementProfileProperty(
-    String? prop,
-    double? by,
-  ) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #incrementProfileProperty,
-          [
-            prop,
-            by,
-          ],
         ),
         returnValue: _i5.Future<void>.value(),
         returnValueForMissingStub: _i5.Future<void>.value(),
@@ -542,7 +533,7 @@ class MockAnalytics extends _i1.Mock implements _i11.Analytics {
 /// A class which mocks [Logger].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLogger extends _i1.Mock implements _i12.Logger {
+class MockLogger extends _i1.Mock implements _i13.Logger {
   MockLogger() {
     _i1.throwOnMissingStub(this);
   }

@@ -1,6 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:two_eight_two/analytics/analytics.dart';
 
 class CtaButton extends StatelessWidget {
   final VoidCallback? onPressed;
@@ -8,15 +6,11 @@ class CtaButton extends StatelessWidget {
   final bool? disabled;
   final double? width;
   final double? height;
-  final String? analyticsEvent;
-  final Map<String, dynamic>? analyticsProperties;
 
   const CtaButton({
     super.key,
     required this.onPressed,
     required this.child,
-    this.analyticsEvent,
-    this.analyticsProperties,
     this.width = double.infinity,
     this.height = 48,
     this.disabled = false,
@@ -24,7 +18,6 @@ class CtaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final analytics = context.read<Analytics>();
     return SizedBox(
       width: width,
       height: height,
@@ -34,14 +27,7 @@ class CtaButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(100),
           ),
         ),
-        onPressed: disabled == true
-            ? null
-            : () {
-                onPressed!();
-                if (analyticsEvent != null) {
-                  analytics.track(analyticsEvent!, props: analyticsProperties);
-                }
-              },
+        onPressed: disabled == true ? null : onPressed,
         child: child,
       ),
     );

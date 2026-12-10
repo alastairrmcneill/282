@@ -19,7 +19,7 @@ class NotificationTile extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        context.read<Analytics>().track(
+        context.analytics.track(
           AnalyticsEvent.notificationTapped,
           props: {AnalyticsProp.notificationType: notification.type},
         );

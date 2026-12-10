@@ -105,6 +105,7 @@ void main() {
         verify(mockSettingsState.load()).called(1);
         verify(mockMunroState.loadMunros()).called(1);
         verifyNever(mockAnalytics.identify(any));
+        verify(mockAnalytics.registerSuperProperties({AnalyticsProp.isLoggedIn: false})).called(1);
         verifyNever(mockUserState.readUser(uid: anyNamed('uid')));
         verifyNever(mockMunroCompletionState.loadUserMunroCompletions());
         verifyNever(mockSavedListState.readUserSavedLists());
@@ -141,6 +142,8 @@ void main() {
         verify(mockSettingsState.load()).called(1);
         verify(mockMunroState.loadMunros()).called(1);
         verify(mockAnalytics.identify(testUid)).called(1);
+        verify(mockAuthState.syncAnalyticsProfile()).called(1);
+        verifyNever(mockAnalytics.registerSuperProperties(any));
         verify(mockUserState.readUser(uid: testUid)).called(1);
         verify(mockMunroCompletionState.loadUserMunroCompletions()).called(1);
         verify(mockSavedListState.readUserSavedLists()).called(1);

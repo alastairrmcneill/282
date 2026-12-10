@@ -123,7 +123,7 @@ class _AchievementTile extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () {
-        context.read<Analytics>().track(
+        context.analytics.track(
           AnalyticsEvent.achievementTapped,
           props: {
             AnalyticsProp.achievementId: achievement.achievementId,

@@ -36,22 +36,18 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
   final FocusNode _searchFocusNode = FocusNode();
   _ViewMode _viewMode = _ViewMode.list;
 
+  AnalyticsSource get _flow =>
+      widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding;
+
+  Map<AnalyticsProp, Object?> get _stepProps => _flow.stepProps(OnboardingStep.bulkLog, branch: 'yes');
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<BulkMunroUpdateState>().setStartingBulkMunroUpdateList = [];
       context.read<MunroState>().setBulkMunroUpdateFilterString = '';
-      context.read<Analytics>().track(
-        AnalyticsEvent.onboardingScreenViewed,
-        props: {
-          AnalyticsProp.stepNumber: widget.alreadyAuthenticated ? 2 : 5,
-          AnalyticsProp.stepName: 'bulk_log',
-          AnalyticsProp.source:
-              widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
-          AnalyticsProp.branch: 'yes',
-        },
-      );
+      context.analytics.track(AnalyticsEvent.onboardingScreenViewed, props: _stepProps);
     });
   }
 
@@ -95,13 +91,9 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
           selected: {_viewMode},
           onSelectionChanged: (value) {
             setState(() => _viewMode = value.first);
-            context.read<Analytics>().track(
+            context.analytics.track(
               AnalyticsEvent.bulkLogViewToggled,
-              props: {
-                AnalyticsProp.viewMode: value.first.name,
-                AnalyticsProp.source:
-                    widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
-              },
+              props: {AnalyticsProp.viewMode: value.first.name, AnalyticsProp.source: _flow},
             );
           },
         ),
@@ -149,14 +141,7 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
               onChanged: (value) => munroState.setBulkMunroUpdateFilterString = value,
               onClear: () {
                 munroState.setBulkMunroUpdateFilterString = '';
-                context.read<Analytics>().track(
-                  AnalyticsEvent.bulkLogSearchCleared,
-                  props: {
-                    AnalyticsProp.source: widget.alreadyAuthenticated
-                        ? AnalyticsSource.inAppOnboarding
-                        : AnalyticsSource.firstRunOnboarding,
-                  },
-                );
+                context.analytics.track(AnalyticsEvent.bulkLogSearchCleared, props: {AnalyticsProp.source: _flow});
               },
             ),
           ),
@@ -168,13 +153,9 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
   }
 
   void _onContinue(BuildContext context, int count) {
-    context.read<Analytics>().track(
+    context.analytics.track(
       AnalyticsEvent.bulkLogContinueTapped,
-      props: {
-        AnalyticsProp.selectedMunroCount: count,
-        AnalyticsProp.source:
-            widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
-      },
+      props: {AnalyticsProp.selectedMunroCount: count, AnalyticsProp.source: _flow},
     );
     if (widget.alreadyAuthenticated) {
       Navigator.pushNamed(
@@ -192,16 +173,7 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
       child: OnboardingNavigationButtons(
         onBack: () {
-          context.read<Analytics>().track(
-            AnalyticsEvent.onboardingBackTapped,
-            props: {
-              AnalyticsProp.stepNumber: widget.alreadyAuthenticated ? 2 : 5,
-              AnalyticsProp.stepName: 'bulk_log',
-              AnalyticsProp.source:
-                  widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
-              AnalyticsProp.branch: 'yes',
-            },
-          );
+          context.analytics.track(AnalyticsEvent.onboardingBackTapped, props: _stepProps);
           Navigator.pop(context);
         },
         onNext: () => _onContinue(context, count),

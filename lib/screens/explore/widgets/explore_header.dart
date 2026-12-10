@@ -51,7 +51,7 @@ class ExploreTabHeader extends StatelessWidget {
                             munroState.setFilterString = value;
                           },
                           onClear: () {
-                            context.read<Analytics>().track(
+                            context.analytics.track(
                               AnalyticsEvent.searchCleared,
                               props: {AnalyticsProp.surface: AnalyticsSurface.explore},
                             );
@@ -72,8 +72,10 @@ class ExploreTabHeader extends StatelessWidget {
                         children: [
                           SliverAppBarButton(
                             icon: Icon(PhosphorIconsRegular.magnifyingGlass),
-                            analyticsEvent: AnalyticsEvent.exploreSearchButtonTapped,
-                            onPressed: onSearchTap,
+                            onPressed: () {
+                              context.analytics.track(AnalyticsEvent.exploreSearchButtonTapped);
+                              onSearchTap();
+                            },
                           ),
                           if (munroState.isFilterOptionsSet || munroState.isSearchActive)
                             Positioned(

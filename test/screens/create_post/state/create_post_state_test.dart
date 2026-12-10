@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:two_eight_two/analytics/analytics_base.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
@@ -113,7 +113,6 @@ void main() {
       any,
       props: anyNamed('props'),
     )).thenAnswer((_) async => {});
-    when(mockAnalytics.incrementProfileProperty(any, any)).thenAnswer((_) async => {});
 
     // Reset the state to ensure clean slate for each test
     createPostState.reset();
@@ -537,37 +536,6 @@ void main() {
 
         // Assert
         verifyNever(mockStorageRepository.uploadImage(imageFile: anyNamed('imageFile'), type: anyNamed('type')));
-      });
-
-      test('should increment munros_logged profile property by the number of selected munros', () async {
-        // Arrange
-        createPostState.setTitle = 'Test Post';
-        createPostState.setCompletionDate = sampleDate;
-        createPostState.addMunro(1);
-        createPostState.addMunro(2);
-
-        when(mockPostsRepository.create(post: anyNamed('post'))).thenAnswer((_) async => 'post123');
-        when(mockMunroPicturesRepository.createMunroPictures(munroPictures: anyNamed('munroPictures')))
-            .thenAnswer((_) async {});
-
-        // Act
-        await createPostState.createPost();
-
-        // Assert
-        verify(mockAnalytics.incrementProfileProperty('munros_logged', 2.0)).called(1);
-      });
-
-      test('should not increment munros_logged profile property when post creation fails', () async {
-        // Arrange
-        createPostState.setTitle = 'Test Post';
-        createPostState.addMunro(1);
-        when(mockPostsRepository.create(post: anyNamed('post'))).thenThrow(Exception('Create failed'));
-
-        // Act
-        await createPostState.createPost();
-
-        // Assert
-        verifyNever(mockAnalytics.incrementProfileProperty(any, any));
       });
     });
 

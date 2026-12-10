@@ -34,11 +34,11 @@ class _MunroScreenState extends State<MunroScreen> {
       final munroDetailState = context.read<MunroDetailState>();
       context.read<ReviewsState>().getMunroReviewsAndRatings(munroDetailState.selectedMunro!.id);
 
-      context.read<Analytics>().track(
+      context.analytics.track(
         AnalyticsEvent.munroViewed,
         props: {
-          AnalyticsProp.munroId: (munroDetailState.selectedMunro?.id ?? 0).toString(),
-          AnalyticsProp.munroName: munroDetailState.selectedMunro?.name ?? "",
+          AnalyticsProp.munroId: munroDetailState.selectedMunro?.id,
+          AnalyticsProp.munroName: munroDetailState.selectedMunro?.name,
         },
       );
 

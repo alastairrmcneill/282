@@ -89,43 +89,77 @@ class AuthState extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<void> _syncAnalyticsProfile({
-    required String method,
-    required bool isNewUser,
-    String? source,
+  static String get _platform => Platform.isIOS ? 'iOS' : 'Android';
+
+  /// Keeps the Mixpanel profile current. Called on every sign-in and on app open.
+  Future<void> syncAnalyticsProfile({
+    String? method,
+    bool isNewUser = false,
+    AnalyticsSource? source,
     String? gateSource,
   }) async {
     try {
       final user = _userState.currentUser;
       final packageInfo = await PackageInfo.fromPlatform();
-      final platform = Platform.isIOS ? 'iOS' : 'Android';
 
       if (isNewUser) {
         await _analytics.setProfilePropertiesOnce({
-          r'$created': DateTime.now().toUtc().toIso8601String(),
-          'signup_method': method,
-          'signup_platform': platform,
-          'signup_onboarding_version': onboardingVersion,
-          if (source != null) 'signup_source': source,
-          if (gateSource != null) 'signup_gate_source': gateSource,
+          AnalyticsProp.created: DateTime.now(),
+          AnalyticsProp.signupMethod: method,
+          AnalyticsProp.signupPlatform: _platform,
+          AnalyticsProp.signupOnboardingVersion: onboardingVersion,
+          AnalyticsProp.signupSource: source,
+          AnalyticsProp.signupGateSource: gateSource,
         });
       }
 
       await _analytics.setProfileProperties({
-        'platform': platform,
-        'app_version': packageInfo.version,
-        'sign_in_method': method,
-        'munros_logged': user?.munrosCompleted ?? 0,
-        if (user?.profileVisibility != null) 'profile_visibility': user!.profileVisibility,
+        AnalyticsProp.platform: _platform,
+        AnalyticsProp.appVersion: packageInfo.version,
+        AnalyticsProp.signInMethod: method,
+        AnalyticsProp.profileVisibility: user?.profileVisibility,
       });
     } catch (e, st) {
       _logger.error('Failed to sync analytics profile: $e', stackTrace: st);
     }
   }
 
+  void _trackAuthSuccess({
+    required String method,
+    required bool isNewUser,
+    AnalyticsSource? source,
+    String? gateSource,
+  }) {
+    _analytics.track(isNewUser ? AnalyticsEvent.signUp : AnalyticsEvent.signIn, props: {
+      AnalyticsProp.method: method,
+      if (isNewUser) AnalyticsProp.platform: _platform,
+      AnalyticsProp.source: source,
+      AnalyticsProp.gateSource: gateSource,
+    });
+  }
+
+  void _trackAuthFailed({
+    required String method,
+    required Object error,
+    AnalyticsSource? source,
+    String? gateSource,
+  }) {
+    _analytics.track(AnalyticsEvent.authFailed, props: {
+      AnalyticsProp.method: method,
+      AnalyticsProp.reason: switch (error) {
+        FirebaseAuthException e => e.code,
+        SignInWithAppleAuthorizationException e => e.code.name,
+        GoogleSignInException e => e.code.name,
+        _ => 'unknown',
+      },
+      AnalyticsProp.source: source,
+      AnalyticsProp.gateSource: gateSource,
+    });
+  }
+
   Future<AuthResult> registerWithEmail({
     required RegistrationData registrationData,
-    String? source,
+    AnalyticsSource? source,
     String? gateSource,
   }) async {
     _setLoading();
@@ -162,18 +196,13 @@ class AuthState extends ChangeNotifier {
 
       if (currentUserId != null) await _analytics.identify(currentUserId!);
 
-      _analytics.track(AnalyticsEvent.signUp, props: {
-        AnalyticsProp.method: 'email',
-        AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-        if (source != null) AnalyticsProp.source: source,
-        if (gateSource != null) AnalyticsProp.gateSource: gateSource,
-      });
+      _trackAuthSuccess(method: 'email', isNewUser: true, source: source, gateSource: gateSource);
 
       // Load essential user data after successful authentication
       if (currentUserId != null) {
         await _userState.readUser(uid: currentUserId);
         await _userState.loadBlockedUsers();
-        await _syncAnalyticsProfile(
+        await syncAnalyticsProfile(
           method: 'email',
           isNewUser: true,
           source: source,
@@ -188,6 +217,7 @@ class AuthState extends ChangeNotifier {
       return AuthResult(success: true, showOnboarding: showOnboarding, userId: currentUserId);
     } catch (e, st) {
       _logAuthError(e, st);
+      _trackAuthFailed(method: 'email', error: e, source: source, gateSource: gateSource);
       _setError(e.toString());
       return AuthResult(success: false, errorMessage: e.toString());
     }
@@ -196,7 +226,7 @@ class AuthState extends ChangeNotifier {
   Future<AuthResult> signInWithEmail({
     required String email,
     required String password,
-    String? source,
+    AnalyticsSource? source,
     String? gateSource,
   }) async {
     _setLoading();
@@ -209,14 +239,10 @@ class AuthState extends ChangeNotifier {
         await _analytics.identify(currentUserId!);
         await _userState.readUser(uid: currentUserId);
         await _userState.loadBlockedUsers();
-        await _syncAnalyticsProfile(method: 'email', isNewUser: false);
+        await syncAnalyticsProfile(method: 'email');
       }
 
-      _analytics.track(AnalyticsEvent.signIn, props: {
-        AnalyticsProp.method: 'email',
-        if (source != null) AnalyticsProp.source: source,
-        if (gateSource != null) AnalyticsProp.gateSource: gateSource,
-      });
+      _trackAuthSuccess(method: 'email', isNewUser: false, source: source, gateSource: gateSource);
 
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
 
@@ -224,12 +250,13 @@ class AuthState extends ChangeNotifier {
       return AuthResult(success: true, showOnboarding: showOnboarding, userId: currentUserId);
     } catch (e, st) {
       _logAuthError(e, st);
+      _trackAuthFailed(method: 'email', error: e, source: source, gateSource: gateSource);
       _setError(e.toString());
       return AuthResult(success: false, errorMessage: e.toString());
     }
   }
 
-  Future<AuthResult> signInWithApple({String? source, String? gateSource}) async {
+  Future<AuthResult> signInWithApple({AnalyticsSource? source, String? gateSource}) async {
     _setLoading();
     try {
       final result = await _authRepo.signInWithApple();
@@ -282,26 +309,13 @@ class AuthState extends ChangeNotifier {
 
       await _userState.createUser(appUser: appUser);
 
-      if (isNewUser) {
-        _analytics.track(AnalyticsEvent.signUp, props: {
-          AnalyticsProp.method: 'apple',
-          AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-          if (source != null) AnalyticsProp.source: source,
-          if (gateSource != null) AnalyticsProp.gateSource: gateSource,
-        });
-      } else {
-        _analytics.track(AnalyticsEvent.signIn, props: {
-          AnalyticsProp.method: 'apple',
-          if (source != null) AnalyticsProp.source: source,
-          if (gateSource != null) AnalyticsProp.gateSource: gateSource,
-        });
-      }
+      _trackAuthSuccess(method: 'apple', isNewUser: isNewUser, source: source, gateSource: gateSource);
 
       // Load essential user data after successful authentication
       if (currentUserId != null) {
         await _userState.readUser(uid: currentUserId);
         await _userState.loadBlockedUsers();
-        await _syncAnalyticsProfile(
+        await syncAnalyticsProfile(
           method: 'apple',
           isNewUser: isNewUser,
           source: source,
@@ -316,12 +330,14 @@ class AuthState extends ChangeNotifier {
     } on SignInWithAppleAuthorizationException catch (e, st) {
       if (e.code == AuthorizationErrorCode.canceled) {
         // The user dismissed the Apple sign-in sheet — expected, not an error.
+        _trackAuthFailed(method: 'apple', error: e, source: source, gateSource: gateSource);
         _status = AuthStatus.initial;
         notifyListeners();
         return AuthResult(success: false, canceled: true);
       }
 
       _logger.error(e.toString(), stackTrace: st);
+      _trackAuthFailed(method: 'apple', error: e, source: source, gateSource: gateSource);
       _setError(e.message);
       return AuthResult(
         success: false,
@@ -329,12 +345,13 @@ class AuthState extends ChangeNotifier {
       );
     } catch (e, st) {
       _logger.error(e.toString(), stackTrace: st);
+      _trackAuthFailed(method: 'apple', error: e, source: source, gateSource: gateSource);
       _setError(e.toString());
       return AuthResult(success: false, errorMessage: e.toString());
     }
   }
 
-  Future<AuthResult> signInWithGoogle({String? source, String? gateSource}) async {
+  Future<AuthResult> signInWithGoogle({AnalyticsSource? source, String? gateSource}) async {
     _setLoading();
     try {
       final cred = await _authRepo.signInWithGoogle();
@@ -376,26 +393,13 @@ class AuthState extends ChangeNotifier {
 
       await _userState.createUser(appUser: appUser);
 
-      if (isNewUser) {
-        _analytics.track(AnalyticsEvent.signUp, props: {
-          AnalyticsProp.method: 'google',
-          AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-          if (source != null) AnalyticsProp.source: source,
-          if (gateSource != null) AnalyticsProp.gateSource: gateSource,
-        });
-      } else {
-        _analytics.track(AnalyticsEvent.signIn, props: {
-          AnalyticsProp.method: 'google',
-          if (source != null) AnalyticsProp.source: source,
-          if (gateSource != null) AnalyticsProp.gateSource: gateSource,
-        });
-      }
+      _trackAuthSuccess(method: 'google', isNewUser: isNewUser, source: source, gateSource: gateSource);
 
       // Load essential user data after successful authentication
       if (currentUserId != null) {
         await _userState.readUser(uid: currentUserId);
         await _userState.loadBlockedUsers();
-        await _syncAnalyticsProfile(
+        await syncAnalyticsProfile(
           method: 'google',
           isNewUser: isNewUser,
           source: source,
@@ -410,12 +414,14 @@ class AuthState extends ChangeNotifier {
     } on GoogleSignInException catch (e, st) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         // The user dismissed the Google sign-in sheet — expected, not an error.
+        _trackAuthFailed(method: 'google', error: e, source: source, gateSource: gateSource);
         _status = AuthStatus.initial;
         notifyListeners();
         return AuthResult(success: false, canceled: true);
       }
 
       _logger.error("Google Sign In Error: $e", stackTrace: st);
+      _trackAuthFailed(method: 'google', error: e, source: source, gateSource: gateSource);
       _setError("There was an error signing in with Google.");
       return AuthResult(
         success: false,
@@ -423,6 +429,7 @@ class AuthState extends ChangeNotifier {
       );
     } catch (e, st) {
       _logger.error(e.toString(), stackTrace: st);
+      _trackAuthFailed(method: 'google', error: e, source: source, gateSource: gateSource);
       _setError(e.toString());
       return AuthResult(success: false, errorMessage: e.toString());
     }
@@ -456,7 +463,6 @@ class AuthState extends ChangeNotifier {
             userId: user.uid!,
             deviceId: deviceInfo.deviceId,
           );
-          await _analytics.reset();
         } catch (e, st) {
           // Log but don't fail sign-out if token deactivation fails
           _logger.error('Failed to deactivate FCM token', error: e, stackTrace: st);
@@ -464,6 +470,7 @@ class AuthState extends ChangeNotifier {
       }
 
       await _authRepo.signOut();
+      await _analytics.reset();
       _userState.reset();
 
       _status = AuthStatus.initial;

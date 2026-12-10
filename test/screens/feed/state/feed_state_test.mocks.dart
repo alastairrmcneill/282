@@ -566,14 +566,24 @@ class MockAnalytics extends _i1.Mock implements _i9.Analytics {
 
   @override
   _i4.Future<void> track(
-    String? name, {
-    Map<String, Object?>? props,
+    _i9.AnalyticsEvent? event, {
+    Map<_i9.AnalyticsProp, Object?>? props,
   }) =>
       (super.noSuchMethod(
         Invocation.method(
           #track,
-          [name],
+          [event],
           {#props: props},
+        ),
+        returnValue: _i4.Future<void>.value(),
+        returnValueForMissingStub: _i4.Future<void>.value(),
+      ) as _i4.Future<void>);
+
+  @override
+  _i4.Future<void> timeEvent(_i9.AnalyticsEvent? event) => (super.noSuchMethod(
+        Invocation.method(
+          #timeEvent,
+          [event],
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
@@ -600,24 +610,20 @@ class MockAnalytics extends _i1.Mock implements _i9.Analytics {
       ) as _i4.Future<void>);
 
   @override
-  _i4.Future<void> registerSuperProperty(
-    String? key,
-    Object? value,
-  ) =>
+  _i4.Future<void> registerSuperProperties(
+          Map<_i9.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
-          #registerSuperProperty,
-          [
-            key,
-            value,
-          ],
+          #registerSuperProperties,
+          [props],
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
       ) as _i4.Future<void>);
 
   @override
-  _i4.Future<void> setProfileProperties(Map<String, Object?>? props) =>
+  _i4.Future<void> setProfileProperties(
+          Map<_i9.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
           #setProfileProperties,
@@ -628,28 +634,12 @@ class MockAnalytics extends _i1.Mock implements _i9.Analytics {
       ) as _i4.Future<void>);
 
   @override
-  _i4.Future<void> setProfilePropertiesOnce(Map<String, Object?>? props) =>
+  _i4.Future<void> setProfilePropertiesOnce(
+          Map<_i9.AnalyticsProp, Object?>? props) =>
       (super.noSuchMethod(
         Invocation.method(
           #setProfilePropertiesOnce,
           [props],
-        ),
-        returnValue: _i4.Future<void>.value(),
-        returnValueForMissingStub: _i4.Future<void>.value(),
-      ) as _i4.Future<void>);
-
-  @override
-  _i4.Future<void> incrementProfileProperty(
-    String? prop,
-    double? by,
-  ) =>
-      (super.noSuchMethod(
-        Invocation.method(
-          #incrementProfileProperty,
-          [
-            prop,
-            by,
-          ],
         ),
         returnValue: _i4.Future<void>.value(),
         returnValueForMissingStub: _i4.Future<void>.value(),
