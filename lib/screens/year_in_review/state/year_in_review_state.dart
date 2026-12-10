@@ -22,21 +22,32 @@ class YearInReviewState extends ChangeNotifier {
     this._achievementState,
     this._analytics,
     this._logger,
-  );
+  ) {
+    _munroCompletionsState.addListener(_onCompletionsChanged);
+  }
 
   YearInReviewStatus _status = YearInReviewStatus.initial;
   Error _error = Error();
   YearInReview? _yearInReview;
+  int _year = 0;
 
   YearInReviewStatus get status => _status;
   Error get error => _error;
   YearInReview? get yearInReview => _yearInReview;
+  int get year => _year;
 
   Future<void> load(int year) async {
+    _year = year;
     _status = YearInReviewStatus.loading;
     notifyListeners();
 
     try {
+      if (!_hasClimbsIn(year)) {
+        _status = YearInReviewStatus.empty;
+        notifyListeners();
+        return;
+      }
+
       final community = await _loadCommunityStats(year);
 
       _yearInReview = YearInReviewCalculator.build(
@@ -61,6 +72,16 @@ class YearInReviewState extends ChangeNotifier {
       _logger.error('Error loading year in review', error: error, stackTrace: stackTrace);
       setError = Error(code: error.toString(), message: 'Error loading year in review');
     }
+  }
+
+  bool _hasClimbsIn(int year) {
+    final climbs = YearInReviewCalculator.toClimbs(_munroCompletionsState.munroCompletions, _munroState.munroList);
+    return YearInReviewCalculator.climbsInYear(climbs, year).isNotEmpty;
+  }
+
+  // Fills in the review once the user logs a climb from the empty state
+  void _onCompletionsChanged() {
+    if (_status == YearInReviewStatus.empty && _hasClimbsIn(_year)) load(_year);
   }
 
   // Community stats are non-essential; a failure here shouldn't block the rest of the review.
@@ -90,6 +111,12 @@ class YearInReviewState extends ChangeNotifier {
     _error = Error();
     notifyListeners();
   }
+
+  @override
+  void dispose() {
+    _munroCompletionsState.removeListener(_onCompletionsChanged);
+    super.dispose();
+  }
 }
 
-enum YearInReviewStatus { initial, loading, loaded, error }
+enum YearInReviewStatus { initial, loading, loaded, empty, error }

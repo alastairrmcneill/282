@@ -45,6 +45,17 @@ class NavigationIntentCoordinator extends StatelessWidget {
         navigatorKey.currentState!.pushNamed(MunroScreen.route, arguments: MunroScreenArgs(munro: munro));
         return;
 
+      case OpenYearInReviewIntent(:final year):
+        final achievementsState = context.read<AchievementsState>();
+
+        // The annual goal slide needs these, and a cold start can beat the home screen to them
+        if (achievementsState.achievements.isEmpty) {
+          await achievementsState.getUserAchievements();
+        }
+
+        navigatorKey.currentState!.pushNamed(YearInReviewScreen.route, arguments: YearInReviewScreenArgs(year: year));
+        return;
+
       case OpenNotificationsIntent():
         final userId = context.read<UserState>().currentUser?.uid;
         if (userId == null) return;

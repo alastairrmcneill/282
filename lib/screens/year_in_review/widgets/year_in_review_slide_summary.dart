@@ -49,7 +49,7 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
         await file.writeAsBytes(byteData.buffer.asUint8List(), flush: true);
 
         if (mounted) {
-          final link = await context.read<ShareState>().createAppLink();
+          final link = await context.read<ShareState>().createYearInReviewLink(year: year);
           final text = link == null ? 'My $year on the hills with 282' : 'My $year on the hills with 282 - $link';
           await SharePlus.instance.share(
             ShareParams(

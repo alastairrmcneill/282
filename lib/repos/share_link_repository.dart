@@ -24,6 +24,30 @@ class ShareLinkRepository {
     return res.result as String;
   }
 
+  Future<String> createYearInReviewLink(int year) async {
+    final buo = BranchUniversalObject(
+      canonicalIdentifier: 'year-in-review/$year',
+      title: 'Your $year on the hills',
+      contentDescription: 'See your Year in Review on 282.',
+      contentMetadata: BranchContentMetaData()..addCustomMetadata('year', year),
+      publiclyIndex: true,
+      locallyIndex: true,
+    );
+
+    final props = BranchLinkProperties(
+      channel: 'app',
+      feature: 'sharing',
+      stage: 'user_share',
+      tags: ['year_in_review'],
+    );
+
+    final res = await FlutterBranchSdk.getShortUrl(buo: buo, linkProperties: props);
+    if (!res.success || res.result == null) {
+      throw Exception('Branch link creation failed: ${res.errorMessage}');
+    }
+    return res.result as String;
+  }
+
   Future<String> createMunroLink(int munroId) async {
     final buo = BranchUniversalObject(
       canonicalIdentifier: 'munro/$munroId',

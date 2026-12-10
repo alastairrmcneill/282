@@ -424,6 +424,25 @@ class MockAppFlagsRepository extends _i1.Mock
       ) as _i5.Future<void>);
 
   @override
+  bool hasShownYearInReviewPrompt(int? year) => (super.noSuchMethod(
+        Invocation.method(
+          #hasShownYearInReviewPrompt,
+          [year],
+        ),
+        returnValue: false,
+      ) as bool);
+
+  @override
+  _i5.Future<void> setShownYearInReviewPrompt(int? year) => (super.noSuchMethod(
+        Invocation.method(
+          #setShownYearInReviewPrompt,
+          [year],
+        ),
+        returnValue: _i5.Future<void>.value(),
+        returnValueForMissingStub: _i5.Future<void>.value(),
+      ) as _i5.Future<void>);
+
+  @override
   bool hasShownAnnualChallengeDialog(String? key) => (super.noSuchMethod(
         Invocation.method(
           #hasShownAnnualChallengeDialog,

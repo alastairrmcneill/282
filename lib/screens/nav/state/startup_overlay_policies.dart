@@ -67,11 +67,11 @@ class StartupOverlayPolicies {
     }
   }
 
-  void maybeEnqueueYearInReview({String? userId, List<MunroCompletion>? munroCompletions}) {
+  void maybeEnqueueYearInReview({String? userId, List<MunroCompletion>? munroCompletions, DateTime? now}) {
     // Check date
     int year = _remoteConfig.config.yearInReviewYear;
 
-    DateTime now = DateTime.now();
+    now ??= DateTime.now();
     DateTime startDate = DateTime(year, 12, 1);
     DateTime endDate = DateTime(year + 1, 1, 31);
 

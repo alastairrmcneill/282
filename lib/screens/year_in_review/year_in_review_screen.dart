@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/widgets.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -117,6 +118,18 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
     );
   }
 
+  void _logPastMunros() {
+    if (context.read<AuthState>().currentUserId == null) {
+      Navigator.of(context).pushNamed(AuthHomeScreen.route);
+      return;
+    }
+
+    context.read<BulkMunroUpdateState>().setStartingBulkMunroUpdateList =
+        context.read<MunroCompletionState>().munroCompletions;
+    context.read<MunroState>().clearFilterAndSorting();
+    Navigator.of(context).pushNamed(BulkMunroUpdateScreen.route);
+  }
+
   Widget _buildError() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -200,6 +213,11 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
         ),
         child: switch (state.status) {
           YearInReviewStatus.error => _buildError(),
+          YearInReviewStatus.empty => YearInReviewEmpty(
+              year: state.year,
+              onClose: () => Navigator.of(context).pop(),
+              onLogPastMunros: _logPastMunros,
+            ),
           YearInReviewStatus.loaded when yearInReview != null => _buildLoaded(yearInReview, firstName),
           _ => LoadingWidget(text: null, color: context.colors.yearInReviewAccent),
         },

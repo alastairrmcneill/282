@@ -91,6 +91,7 @@ class AnalyticsEvent {
   static const searchNoResults = 'search_no_results';
   static const mapLoadFailed = 'map_load_failed';
   static const yearInReviewLoad = 'year_in_review_load';
+  static const yearInReviewShared = 'year_in_review_shared';
 }
 
 class AnalyticsProp {
