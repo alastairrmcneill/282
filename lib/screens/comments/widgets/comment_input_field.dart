@@ -68,7 +68,7 @@ class CommentInputField extends StatelessWidget {
 
                     commentsState.createComment();
                   },
-                  icon: const Icon(Icons.send_rounded),
+                  icon: const Icon(Icons.send_rounded, semanticLabel: 'Send comment'),
                 ),
               ],
             ),

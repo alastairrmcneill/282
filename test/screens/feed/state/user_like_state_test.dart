@@ -405,6 +405,44 @@ void main() {
         )).called(1);
       });
 
+      test('should only refresh the liked state of the posts it loads', () async {
+        // Arrange
+        when(mockLikesRepository.getLikedPostIds(
+          userId: anyNamed('userId'),
+          posts: [samplePosts[0]],
+        )).thenAnswer((_) async => {'post1'});
+        when(mockLikesRepository.getLikedPostIds(
+          userId: anyNamed('userId'),
+          posts: [samplePosts[1]],
+        )).thenAnswer((_) async => <String>{});
+
+        // Act
+        await userLikeState.getLikedPostIds(posts: [samplePosts[0]]);
+        await userLikeState.getLikedPostIds(posts: [samplePosts[1]]);
+
+        // Assert
+        expect(userLikeState.likedPosts, {'post1'});
+      });
+
+      test('should clear posts that are no longer liked when reloaded', () async {
+        // Arrange
+        when(mockLikesRepository.getLikedPostIds(
+          userId: anyNamed('userId'),
+          posts: anyNamed('posts'),
+        )).thenAnswer((_) async => {'post1', 'post2'});
+        await userLikeState.getLikedPostIds(posts: samplePosts);
+        when(mockLikesRepository.getLikedPostIds(
+          userId: anyNamed('userId'),
+          posts: anyNamed('posts'),
+        )).thenAnswer((_) async => {'post2'});
+
+        // Act
+        await userLikeState.getLikedPostIds(posts: samplePosts);
+
+        // Assert
+        expect(userLikeState.likedPosts, {'post2'});
+      });
+
       test('should handle empty posts list', () async {
         // Arrange
         when(mockLikesRepository.getLikedPostIds(

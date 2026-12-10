@@ -123,7 +123,7 @@ class _SavedListHeaderState extends State<SavedListHeader> {
                           ),
                         ),
                         IconButton(
-                          icon: Icon(PhosphorIconsRegular.check, color: Colors.green),
+                          icon: Icon(PhosphorIconsRegular.check, color: Colors.green, semanticLabel: 'Save name'),
                           padding: EdgeInsets.all(4),
                           constraints: BoxConstraints(),
                           onPressed: () {
@@ -133,7 +133,7 @@ class _SavedListHeaderState extends State<SavedListHeader> {
                           },
                         ),
                         IconButton(
-                          icon: Icon(PhosphorIconsRegular.x, color: Colors.red),
+                          icon: Icon(PhosphorIconsRegular.x, color: Colors.red, semanticLabel: 'Cancel rename'),
                           padding: EdgeInsets.all(4),
                           constraints: BoxConstraints(),
                           onPressed: _cancelEdit,
@@ -161,6 +161,7 @@ class _SavedListHeaderState extends State<SavedListHeader> {
                 icon: Icon(
                   PhosphorIconsBold.dotsThreeVertical,
                   color: context.colors.textMuted,
+                  semanticLabel: 'List options',
                 ),
                 onPressed: () => _showActionsDialog(context),
               ),

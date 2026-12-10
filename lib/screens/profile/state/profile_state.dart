@@ -112,14 +112,13 @@ class ProfileState extends ChangeNotifier {
       );
 
       // Check likes
-      _userLikeState.reset();
       _userLikeState.getLikedPostIds(posts: posts);
 
       _posts = posts;
       setStatus = ProfileStatus.loaded;
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
-      setError = Error(message: "There was an retreiving your posts. Please try again.");
+      setError = Error(message: "There was an issue retrieving your posts. Please try again.");
     }
   }
 

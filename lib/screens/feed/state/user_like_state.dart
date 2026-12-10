@@ -100,7 +100,10 @@ class UserLikeState extends ChangeNotifier {
         posts: posts,
       );
 
-      _likedPosts.addAll(likedPosts);
+      // Other screens' posts keep their liked state, only the posts just loaded are refreshed.
+      _likedPosts
+        ..removeAll(posts.map((post) => post.uid))
+        ..addAll(likedPosts);
       _status = UserLikeStatus.loaded;
       notifyListeners();
     } catch (error, stackTrace) {

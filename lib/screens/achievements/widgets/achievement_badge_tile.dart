@@ -13,6 +13,20 @@ class AchievementBadgeTile extends StatelessWidget {
     required this.onTap,
   });
 
+  static const double _verticalPadding = 4;
+  static const double _badgeSize = 64;
+  static const double _nameGap = 6;
+  static const double _nameFontSize = 10;
+  static const double _nameLineHeight = 1.2;
+  static const int _nameMaxLines = 2;
+
+  /// The height the tile needs for its badge and a two-line name at [textScaler].
+  static double heightFor(TextScaler textScaler) =>
+      _verticalPadding * 2 +
+      _badgeSize +
+      _nameGap +
+      textScaler.scale(_nameFontSize) * _nameLineHeight * _nameMaxLines;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -21,22 +35,26 @@ class AchievementBadgeTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: _verticalPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             isCompleted
-                ? AchievementBadgeIcon(achievement: achievement, containerSize: 64)
-                : Image.asset('assets/badges/lock.png', width: 64, height: 64, fit: BoxFit.contain),
-            const SizedBox(height: 6),
-            Text(
-              achievement.name,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w500,
-                height: 1.2,
-                color: isCompleted ? colors.accent : colors.textMuted,
+                ? AchievementBadgeIcon(achievement: achievement, containerSize: _badgeSize)
+                : Image.asset('assets/badges/lock.png', width: _badgeSize, height: _badgeSize, fit: BoxFit.contain),
+            const SizedBox(height: _nameGap),
+            Flexible(
+              child: Text(
+                achievement.name,
+                textAlign: TextAlign.center,
+                maxLines: _nameMaxLines,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: _nameFontSize,
+                  fontWeight: FontWeight.w500,
+                  height: _nameLineHeight,
+                  color: isCompleted ? colors.accent : colors.textMuted,
+                ),
               ),
             ),
           ],

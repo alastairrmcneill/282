@@ -57,21 +57,29 @@ class WeatherForecastPage extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              WeatherItemTile(
-                iconData: PhosphorIconsRegular.wind,
-                value: '${weather.windSpeed.round()} ${settingsState.metricTemperature ? 'km/h' : 'mph'}',
+              Flexible(
+                child: WeatherItemTile(
+                  iconData: PhosphorIconsRegular.wind,
+                  value: '${weather.windSpeed.round()} ${settingsState.metricTemperature ? 'km/h' : 'mph'}',
+                ),
               ),
-              WeatherItemTile(
-                iconData: PhosphorIconsRegular.drop,
-                value: '${(weather.rain * 100).round()}%',
+              Flexible(
+                child: WeatherItemTile(
+                  iconData: PhosphorIconsRegular.drop,
+                  value: '${(weather.rain * 100).round()}%',
+                ),
               ),
-              WeatherItemTile(
-                iconData: CupertinoIcons.sunrise,
-                value: DateFormat('hh:mm a').format(weather.sunrise).toLowerCase(),
+              Flexible(
+                child: WeatherItemTile(
+                  iconData: CupertinoIcons.sunrise,
+                  value: DateFormat('hh:mm a').format(weather.sunrise).toLowerCase(),
+                ),
               ),
-              WeatherItemTile(
-                iconData: CupertinoIcons.sunset,
-                value: DateFormat('hh:mm a').format(weather.sunset).toLowerCase(),
+              Flexible(
+                child: WeatherItemTile(
+                  iconData: CupertinoIcons.sunset,
+                  value: DateFormat('hh:mm a').format(weather.sunset).toLowerCase(),
+                ),
               ),
             ],
           ),

@@ -114,6 +114,24 @@ void main() {
     });
 
     group('createComment', () {
+      test('should put the new comment first, as comments are listed newest first', () async {
+        commentsState.setPostId = 'post123';
+        when(mockCommentsRepository.readPostComments(
+          postId: anyNamed('postId'),
+          excludedAuthorIds: anyNamed('excludedAuthorIds'),
+          offset: anyNamed('offset'),
+        )).thenAnswer((_) async => [...sampleComments]);
+        await commentsState.getPostComments();
+        commentsState.setCommentText = 'Newest comment';
+        when(mockCommentsRepository.create(comment: anyNamed('comment')))
+            .thenAnswer((invocation) async => invocation.namedArguments[#comment] as Comment);
+
+        await commentsState.createComment();
+
+        expect(commentsState.comments.length, sampleComments.length + 1);
+        expect(commentsState.comments.first.commentText, 'Newest comment');
+      });
+
       test('should create comment successfully', () async {
         // Arrange
         commentsState.setPostId = 'post123';
@@ -241,7 +259,7 @@ void main() {
 
         // Assert
         expect(commentsState.status, CommentsStatus.error);
-        expect(commentsState.error.message, 'There was an issue retreiving the comments. Please try again.');
+        expect(commentsState.error.message, 'There was an issue retrieving the comments. Please try again.');
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 
@@ -262,7 +280,7 @@ void main() {
 
         // Assert
         expect(commentsState.status, CommentsStatus.error);
-        expect(commentsState.error.message, 'There was an issue retreiving the comments. Please try again.');
+        expect(commentsState.error.message, 'There was an issue retrieving the comments. Please try again.');
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 
@@ -393,7 +411,7 @@ void main() {
 
         // Assert
         expect(commentsState.status, CommentsStatus.error);
-        expect(commentsState.error.message, 'There was an issue retreiving the comments. Please try again.');
+        expect(commentsState.error.message, 'There was an issue retrieving the comments. Please try again.');
         // Original comments should remain unchanged
         expect(commentsState.comments.length, initialCount);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);

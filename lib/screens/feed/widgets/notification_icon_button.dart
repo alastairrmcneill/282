@@ -18,7 +18,7 @@ class NotificationIconButton extends StatelessWidget {
       },
       icon: Stack(
         children: [
-          const Icon(PhosphorIconsRegular.bell, size: 22),
+          const Icon(PhosphorIconsRegular.bell, size: 22, semanticLabel: 'Notifications'),
           notificationsState.notifications.where((element) => !element.read).isEmpty
               ? const SizedBox()
               : Positioned(

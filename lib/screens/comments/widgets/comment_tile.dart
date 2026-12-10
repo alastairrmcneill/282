@@ -87,6 +87,7 @@ class CommentTile extends StatelessWidget {
               icon: Icon(
                 PhosphorIconsBold.dotsThreeVertical,
                 color: context.colors.textMuted,
+                semanticLabel: 'Comment options',
               ),
               onPressed: () => _showActionsDialog(context),
             ),

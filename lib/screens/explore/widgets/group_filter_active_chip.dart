@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
-import 'package:two_eight_two/app.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/screens/screens.dart';
 
 class GroupFilterActiveChip extends StatelessWidget {
   const GroupFilterActiveChip({super.key});
@@ -21,7 +21,7 @@ class GroupFilterActiveChip extends StatelessWidget {
       shadowColor: Colors.black26,
       child: InkWell(
         borderRadius: BorderRadius.circular(100),
-        onTap: () => homeScreenKey.currentState?.switchTab(2),
+        onTap: () => context.findAncestorStateOfType<HomeScreenState>()?.switchTab(2),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Row(

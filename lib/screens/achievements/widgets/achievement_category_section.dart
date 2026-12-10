@@ -50,11 +50,11 @@ class AchievementCategorySection extends StatelessWidget {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
             crossAxisSpacing: 10,
             mainAxisSpacing: 2,
-            childAspectRatio: 0.85,
+            mainAxisExtent: AchievementBadgeTile.heightFor(MediaQuery.textScalerOf(context)),
           ),
           itemCount: achievements.length,
           itemBuilder: (context, index) {

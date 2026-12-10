@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:two_eight_two/screens/onboarding/widgets/onboarding_buttons.dart';
+import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 
 class AchievementScreen extends StatefulWidget {
   final VoidCallback onNext;
@@ -119,8 +119,7 @@ class _AchievementScreenState extends State<AchievementScreen>
               bottom: false,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                child: OnboardingPageColumn(
                   children: [
                     // Icon
                     AnimatedBuilder(

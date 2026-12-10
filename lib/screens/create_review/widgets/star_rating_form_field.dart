@@ -20,7 +20,7 @@ class StarRatingFormField extends FormField<int> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                RatingBar(
+                RatingBar.builder(
                   initialRating: initialValue.toDouble(),
                   minRating: 1,
                   maxRating: 5,
@@ -30,11 +30,12 @@ class StarRatingFormField extends FormField<int> {
                     state.didChange(rating.toInt());
                     onChanged?.call(rating.toInt());
                   },
-                  ratingWidget: RatingWidget(
-                    full: Icon(CupertinoIcons.star_fill, color: activeColor),
-                    half: Icon(Icons.star, color: inactiveColor ?? Colors.grey),
-                    empty: Icon(CupertinoIcons.star_fill, color: inactiveColor ?? Colors.grey[200]),
+                  itemBuilder: (context, index) => Icon(
+                    CupertinoIcons.star_fill,
+                    color: activeColor,
+                    semanticLabel: '${index + 1} star${index == 0 ? '' : 's'}',
                   ),
+                  unratedColor: inactiveColor ?? Colors.grey[200],
                   allowHalfRating: false,
                 ),
                 if (state.hasError)

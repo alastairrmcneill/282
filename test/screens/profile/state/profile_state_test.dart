@@ -190,7 +190,7 @@ void main() {
         expect(profileState.posts, samplePosts);
         verify(mockProfileRepository.getProfileFromUserId(userId: 'user123')).called(1);
         verify(mockPostsRepository.readPostsFromUserId(userId: 'user123')).called(1);
-        verify(mockUserLikeState.reset()).called(1);
+        verifyNever(mockUserLikeState.reset());
         verify(mockUserLikeState.getLikedPostIds(posts: samplePosts)).called(1);
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
@@ -411,7 +411,7 @@ void main() {
         expect(profileState.status, ProfileStatus.loaded);
         expect(profileState.posts, samplePosts);
         verify(mockPostsRepository.readPostsFromUserId(userId: 'user123')).called(1);
-        verify(mockUserLikeState.reset()).called(1);
+        verifyNever(mockUserLikeState.reset());
         verify(mockUserLikeState.getLikedPostIds(posts: samplePosts)).called(1);
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
@@ -424,7 +424,7 @@ void main() {
         await profileState.getProfilePosts();
 
         // Assert
-        expect(profileState.error.message, 'There was an retreiving your posts. Please try again.');
+        expect(profileState.error.message, 'There was an issue retrieving your posts. Please try again.');
         verify(mockPostsRepository.readPostsFromUserId(userId: 'user123')).called(1);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });

@@ -12,14 +12,16 @@ import 'package:two_eight_two/widgets/widgets.dart';
 
 class FollowersFollowingScreenArgs {
   final String userId;
+  final bool showFollowers;
 
-  FollowersFollowingScreenArgs({required this.userId});
+  FollowersFollowingScreenArgs({required this.userId, this.showFollowers = false});
 }
 
 class FollowersFollowingScreen extends StatefulWidget {
   final String userId;
+  final bool showFollowers;
   static const String route = '/profile/followers';
-  const FollowersFollowingScreen({super.key, required this.userId});
+  const FollowersFollowingScreen({super.key, required this.userId, this.showFollowers = false});
 
   @override
   State<FollowersFollowingScreen> createState() => _FollowersFollowingScreenState();
@@ -36,7 +38,7 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> wit
 
     final followersListState = context.read<FollowersListState>();
 
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 2, vsync: this, initialIndex: widget.showFollowers ? 1 : 0);
     _tabController.addListener(() {
       if (_tabController.indexIsChanging) return;
       _logTabAnalytics(_tabController.index);

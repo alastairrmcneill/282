@@ -108,7 +108,7 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
         padding: const EdgeInsets.only(left: 16, top: 8, bottom: 8),
         child: SliverAppBarButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(PhosphorIconsRegular.caretLeft),
+          icon: const Icon(PhosphorIconsRegular.caretLeft, semanticLabel: 'Back'),
         ),
       ),
       actions: [
@@ -127,7 +127,7 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
                   await SaveMunroBottomSheet.show(context, munroId: widget.munro.id);
                 }
               },
-              icon: Icon(PhosphorIconsRegular.bookmarkSimple),
+              icon: Icon(PhosphorIconsRegular.bookmarkSimple, semanticLabel: 'Save to list'),
             ),
             SliverAppBarButtonItem(
               analyticsEvent: AnalyticsEvent.munroSharePressed,
@@ -144,7 +144,7 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
 
                 await SharePlus.instance.share(ShareParams(text: 'Check out ${widget.munro.name} - $link'));
               },
-              icon: Icon(PhosphorIconsRegular.shareNetwork),
+              icon: Icon(PhosphorIconsRegular.shareNetwork, semanticLabel: 'Share'),
             ),
             SliverAppBarButtonItem(
               analyticsEvent: AnalyticsEvent.munroMoreOptionsPressed,
@@ -152,7 +152,7 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
               onPressed: () async {
                 _showActionsDialog(context, munro: widget.munro);
               },
-              icon: Icon(PhosphorIconsBold.dotsThreeVertical),
+              icon: Icon(PhosphorIconsBold.dotsThreeVertical, semanticLabel: 'More options'),
             ),
           ],
         ),

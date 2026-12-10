@@ -71,7 +71,7 @@ class ExploreTabHeader extends StatelessWidget {
                         clipBehavior: Clip.none,
                         children: [
                           SliverAppBarButton(
-                            icon: Icon(PhosphorIconsRegular.magnifyingGlass),
+                            icon: Icon(PhosphorIconsRegular.magnifyingGlass, semanticLabel: 'Search'),
                             analyticsEvent: AnalyticsEvent.exploreSearchButtonTapped,
                             onPressed: onSearchTap,
                           ),

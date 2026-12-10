@@ -24,9 +24,9 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final createPostState = context.read<CreatePostState>();
+    final isSubmitting = context.select<CreatePostState, bool>((state) => state.status == CreatePostStatus.loading);
     return PopScope(
-      canPop: createPostState.status != CreatePostStatus.loading,
+      canPop: !isSubmitting,
       child: Consumer<CreatePostState>(
         builder: (context, createPostState, child) {
           switch (createPostState.status) {

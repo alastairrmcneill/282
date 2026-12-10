@@ -153,7 +153,7 @@ void main() {
         verify(mockPostsRepository.getFriendsFeed(
           excludedAuthorIds: [],
         )).called(1);
-        verify(mockUserLikeState.reset()).called(1);
+        verifyNever(mockUserLikeState.reset());
         verify(mockUserLikeState.getLikedPostIds(posts: sampleFriendsPosts)).called(1);
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
@@ -201,7 +201,7 @@ void main() {
 
         // Assert
         expect(feedState.friendsStatus, FeedStatus.error);
-        expect(feedState.friendsError.message, 'There was an issue retreiving your posts. Please try again.');
+        expect(feedState.friendsError.message, 'There was an issue retrieving your posts. Please try again.');
         verify(mockLogger.error(
           any,
           error: anyNamed('error'),
@@ -396,7 +396,7 @@ void main() {
         verify(mockPostsRepository.getGlobalFeed(
           excludedAuthorIds: [],
         )).called(1);
-        verify(mockUserLikeState.reset()).called(1);
+        verifyNever(mockUserLikeState.reset());
         verify(mockUserLikeState.getLikedPostIds(posts: sampleGlobalPosts)).called(1);
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
@@ -444,7 +444,7 @@ void main() {
 
         // Assert
         expect(feedState.globalStatus, FeedStatus.error);
-        expect(feedState.globalError.message, 'There was an issue retreiving your posts. Please try again.');
+        expect(feedState.globalError.message, 'There was an issue retrieving your posts. Please try again.');
         verify(mockLogger.error(
           any,
           error: anyNamed('error'),

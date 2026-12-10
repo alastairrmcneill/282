@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:two_eight_two/screens/onboarding/widgets/onboarding_buttons.dart';
+import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 
 class ProgressScreen extends StatefulWidget {
   final VoidCallback onNext;
@@ -103,8 +103,7 @@ class _ProgressScreenState extends State<ProgressScreen>
           bottom: false,
           child: Padding(
             padding: const EdgeInsets.only(left: 32, right: 32, bottom: 80),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
+            child: OnboardingPageColumn(
               children: [
                 // Progress circle
                 AnimatedBuilder(

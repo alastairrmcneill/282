@@ -47,7 +47,8 @@ class CommentsState extends ChangeNotifier {
         commentText: _commentText!,
       );
       final createdComment = await _commentsRepository.create(comment: comment);
-      _comments.add(createdComment);
+      // Comments are listed newest first.
+      _comments.insert(0, createdComment);
       _commentText = null;
       _status = CommentsStatus.loaded;
       notifyListeners();
@@ -86,7 +87,7 @@ class CommentsState extends ChangeNotifier {
       _logger.error(error.toString(), stackTrace: stackTrace);
       setError = Error(
         code: error.toString(),
-        message: "There was an issue retreiving the comments. Please try again.",
+        message: "There was an issue retrieving the comments. Please try again.",
       );
     }
   }
@@ -110,7 +111,7 @@ class CommentsState extends ChangeNotifier {
       _logger.error(error.toString(), stackTrace: stackTrace);
       setError = Error(
         code: error.toString(),
-        message: "There was an issue retreiving the comments. Please try again.",
+        message: "There was an issue retrieving the comments. Please try again.",
       );
     }
   }

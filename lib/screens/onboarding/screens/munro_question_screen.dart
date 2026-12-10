@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
+import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 
 class MunroQuestionScreen extends StatefulWidget {
   final VoidCallback onYes;
@@ -117,8 +118,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
           bottom: false,
           child: Padding(
             padding: const EdgeInsets.only(left: 32, right: 32, bottom: 80),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
+            child: OnboardingPageColumn(
               children: [
                 AnimatedBuilder(
                   animation: _iconAnimation,

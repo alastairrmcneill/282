@@ -51,7 +51,6 @@ class FeedState extends ChangeNotifier {
       );
 
       // Check likes
-      _userLikeState.reset();
       _userLikeState.getLikedPostIds(posts: posts);
 
       _friendsPosts = posts;
@@ -60,7 +59,7 @@ class FeedState extends ChangeNotifier {
       _logger.logPossibleNetworkError('Failed to fetch friends feed', error, stackTrace: stackTrace);
       setFriendsError = Error(
         code: error.toString(),
-        message: "There was an issue retreiving your posts. Please try again.",
+        message: "There was an issue retrieving your posts. Please try again.",
       );
     }
   }
@@ -118,7 +117,6 @@ class FeedState extends ChangeNotifier {
       );
 
       // Check likes
-      _userLikeState.reset();
       _userLikeState.getLikedPostIds(posts: posts);
 
       _globalPosts = posts;
@@ -127,7 +125,7 @@ class FeedState extends ChangeNotifier {
       _logger.logPossibleNetworkError('Failed to fetch global feed', error, stackTrace: stackTrace);
       setGlobalError = Error(
         code: error.toString(),
-        message: "There was an issue retreiving your posts. Please try again.",
+        message: "There was an issue retrieving your posts. Please try again.",
       );
     }
   }

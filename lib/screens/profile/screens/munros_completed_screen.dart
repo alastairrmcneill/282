@@ -56,7 +56,7 @@ class MunrosCompletedScreen extends StatelessWidget {
         ),
         centerTitle: false,
         leading: IconButton(
-          icon: Icon(PhosphorIconsRegular.caretLeft),
+          icon: Icon(PhosphorIconsRegular.caretLeft, semanticLabel: 'Back'),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),

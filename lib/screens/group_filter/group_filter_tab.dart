@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
-import 'package:two_eight_two/app.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 import 'package:two_eight_two/screens/group_filter/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
 import 'package:two_eight_two/widgets/pagination_loader.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -106,9 +106,10 @@ class _GroupFilterTabState extends State<GroupFilterTab> {
             onClear: state.clearSelection,
             onConfirm: state.selectedFriendsUids.isNotEmpty
                 ? () async {
+                    final home = context.findAncestorStateOfType<HomeScreenState>();
                     context.read<Analytics>().track(AnalyticsEvent.groupViewFilterApplied);
                     await state.filterMunrosBySelection();
-                    homeScreenKey.currentState?.switchTab(0);
+                    if (home != null && home.mounted) home.switchTab(0);
                   }
                 : null,
           );
