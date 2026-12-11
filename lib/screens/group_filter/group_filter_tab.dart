@@ -6,6 +6,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 import 'package:two_eight_two/screens/group_filter/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
 import 'package:two_eight_two/widgets/pagination_loader.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -188,6 +189,8 @@ class _FriendList extends StatelessWidget {
           friend: friend,
           isSelected: isSelected,
           onTap: () {
+            context.read<AppHaptics>().selection();
+
             if (isSelected) {
               groupFilterState.removeSelectedFriend(uid: friend.targetId);
             } else {

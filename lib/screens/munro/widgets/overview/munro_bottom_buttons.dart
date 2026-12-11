@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -21,6 +22,7 @@ class MunroBottomButtons extends StatelessWidget {
       children: [
         Expanded(
           child: CtaButton(
+            scale: 0.97,
             onPressed: () => navigateToLogClimb(context: context, munro: munro),
             child: Text(isBagged ? 'Log Another Climb' : 'Log A Climb'),
           ),
@@ -38,6 +40,7 @@ class MunroBottomButtons extends StatelessWidget {
               );
             } on Exception catch (error, stackTrace) {
               context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+              context.read<AppHaptics>().light();
               Clipboard.setData(ClipboardData(text: munro.link));
               showSnackBar(context, 'Copied link. Go to browser to open.');
             }
@@ -57,6 +60,7 @@ class MunroBottomButtons extends StatelessWidget {
               );
             } on Exception catch (error, stackTrace) {
               context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+              context.read<AppHaptics>().light();
               Clipboard.setData(ClipboardData(text: munro.startingPointURL));
               showSnackBar(context, 'Copied link. Go to browser to open.');
             }

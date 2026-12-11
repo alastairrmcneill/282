@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -63,7 +65,10 @@ class YearInReviewTopBar extends StatelessWidget {
           ),
           IconButton(
             icon: Icon(PhosphorIconsBold.x, color: colors.yearInReviewText),
-            onPressed: onClose,
+            onPressed: () {
+              context.read<AppHaptics>().success();
+              onClose();
+            },
           ),
         ],
       ),

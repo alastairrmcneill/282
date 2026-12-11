@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -58,7 +59,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      context.read<AppHaptics>().warning();
+      return;
+    }
+    context.read<AppHaptics>().medium();
     _formKey.currentState!.save();
 
     final data = RegistrationData()
@@ -75,6 +80,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
         );
 
     if (!mounted) return;
+    final haptics = context.read<AppHaptics>();
+    if (authResult.success) {
+      haptics.success();
+    } else {
+      haptics.error();
+    }
     if (authResult.success && widget.fromOnboarding) {
       await context.read<MunroCompletionState>().loadUserMunroCompletions();
       if (mounted) {
@@ -170,6 +181,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 CtaButton(
+                  haptic: false,
                   onPressed: _submit,
                   child: const Text('Create Account'),
                 ),

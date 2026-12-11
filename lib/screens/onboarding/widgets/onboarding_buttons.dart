@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +22,10 @@ class OnboardingPrimaryButton extends StatelessWidget {
       width: double.infinity,
       height: height,
       child: ElevatedButton(
-        onPressed: onPressed,
+        onPressed: () {
+          context.read<AppHaptics>().success();
+          onPressed();
+        },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color.fromRGBO(68, 186, 130, 1),
           shape: RoundedRectangleBorder(
@@ -78,7 +83,10 @@ class OnboardingBackButton extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
           child: OutlinedButton(
-            onPressed: onPressed,
+            onPressed: () {
+              context.read<AppHaptics>().success();
+              onPressed();
+            },
             style: OutlinedButton.styleFrom(
               backgroundColor: Colors.transparent,
               side: BorderSide(

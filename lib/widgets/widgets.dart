@@ -44,3 +44,4 @@ export 'app_cached_image.dart';
 export 'overlay_gradient.dart';
 export 'feature_highlight_card.dart';
 export 'pagination_loader.dart';
+export 'pressable_scale.dart';

@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -24,7 +26,10 @@ class ErrorDialog extends StatelessWidget {
       actions: [
         TextButton(
           child: const Text('Ok'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            context.read<AppHaptics>().success();
+            Navigator.of(context).pop();
+          },
         ),
       ],
     );
@@ -37,7 +42,10 @@ class ErrorDialog extends StatelessWidget {
       actions: [
         CupertinoDialogAction(
           child: const Text('Ok'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            context.read<AppHaptics>().success();
+            Navigator.of(context).pop();
+          },
         ),
       ],
     );

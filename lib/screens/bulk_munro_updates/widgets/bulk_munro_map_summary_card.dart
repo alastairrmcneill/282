@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -100,6 +101,7 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: () {
+                        context.read<AppHaptics>().success();
                         final DateTime now = DateTime.now();
                         bulkMunroUpdateState.addMunroCompleted(MunroCompletion(
                           userId: userState.currentUser?.uid ?? "",
@@ -119,7 +121,10 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                         side: BorderSide(color: context.colors.accent),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      onPressed: () => bulkMunroUpdateState.removeMunroCompletion(munroId),
+                      onPressed: () {
+                        context.read<AppHaptics>().success();
+                        bulkMunroUpdateState.removeMunroCompletion(munroId);
+                      },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

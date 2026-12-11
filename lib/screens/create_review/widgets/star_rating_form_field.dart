@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
@@ -27,6 +29,7 @@ class StarRatingFormField extends FormField<int> {
                   itemSize: itemSize,
                   itemPadding: EdgeInsets.only(right: spacing),
                   onRatingUpdate: (rating) {
+                    state.context.read<AppHaptics>().selection();
                     state.didChange(rating.toInt());
                     onChanged?.call(rating.toInt());
                   },

@@ -9,6 +9,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/settings/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/contact_support.dart';
 import 'package:two_eight_two/support/legal_urls.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -35,6 +36,8 @@ class SettingsScreen extends StatelessWidget {
             children: [
               ListTile(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   Navigator.of(context).pushNamed(EditProfileScreen.route);
                 },
                 title: const Text("Edit Profile"),
@@ -43,6 +46,8 @@ class SettingsScreen extends StatelessWidget {
               ),
               ListTile(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   Navigator.of(context).pushNamed(PrivacySettingsScreen.route);
                 },
                 title: const Text("Privacy"),
@@ -56,6 +61,8 @@ class SettingsScreen extends StatelessWidget {
             children: [
               ListTile(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   Navigator.of(context).pushNamed(NotificationSettingsScreen.route);
                 },
                 title: const Text("Push Notifications"),
@@ -64,6 +71,8 @@ class SettingsScreen extends StatelessWidget {
               ),
               ListTile(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   Navigator.of(context).pushNamed(UnitsSettingsScreen.route);
                 },
                 title: const Text("Units"),
@@ -72,6 +81,8 @@ class SettingsScreen extends StatelessWidget {
               ),
               ListTile(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   Navigator.of(context).pushNamed(AppearanceSettingsScreen.route);
                 },
                 title: const Text("Appearance"),
@@ -80,10 +91,22 @@ class SettingsScreen extends StatelessWidget {
               ),
               ListTile(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   Navigator.of(context).pushNamed(MapStyleSettingsScreen.route);
                 },
                 title: const Text("Map Style"),
                 leading: Icon(PhosphorIconsRegular.mapPin, color: context.colors.accent),
+                trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
+              ),
+              ListTile(
+                onTap: () {
+                  context.read<AppHaptics>().selection();
+
+                  Navigator.of(context).pushNamed(HapticsSettingsScreen.route);
+                },
+                title: const Text("Haptic Feedback"),
+                leading: Icon(PhosphorIconsRegular.vibrate, color: context.colors.accent),
                 trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
               ),
             ],
@@ -93,6 +116,8 @@ class SettingsScreen extends StatelessWidget {
             children: [
               ListTile(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   BulkMunroUpdateState bulkMunroUpdateState = context.read<BulkMunroUpdateState>();
                   MunroCompletionState munroCompletionState = context.read<MunroCompletionState>();
                   MunroState munroState = context.read<MunroState>();
@@ -112,13 +137,18 @@ class SettingsScreen extends StatelessWidget {
             title: 'Support',
             children: [
               ListTile(
-                onTap: () => openSupportEmail(context),
+                onTap: () {
+                  context.read<AppHaptics>().selection();
+                  openSupportEmail(context);
+                },
                 title: const Text("Email us"),
                 leading: Icon(PhosphorIconsRegular.envelopeSimple, color: context.colors.accent),
                 trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
               ),
               ListTile(
                 onTap: () async {
+                  context.read<AppHaptics>().selection();
+
                   String url = Platform.isIOS
                       ? "https://apps.apple.com/us/app/282/id6474512889"
                       : "https://play.google.com/store/apps/details?id=com.alastairrmcneill.TwoEightTwo";
@@ -129,6 +159,7 @@ class SettingsScreen extends StatelessWidget {
                     );
                   } on Exception catch (error, stackTrace) {
                     context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+                    context.read<AppHaptics>().light();
                     Clipboard.setData(ClipboardData(text: url));
                     showSnackBar(context, 'Copied link. Go to browser to open.');
                   }
@@ -147,6 +178,8 @@ class SettingsScreen extends StatelessWidget {
                 leading: Icon(PhosphorIconsRegular.fileText, color: context.colors.accent),
                 trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   openTermsUrl();
                 },
               ),
@@ -155,6 +188,7 @@ class SettingsScreen extends StatelessWidget {
                 leading: Icon(PhosphorIconsRegular.shield, color: context.colors.accent),
                 trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
                 onTap: () {
+                  context.read<AppHaptics>().selection();
                   openPrivacyPolicyUrl();
                 },
               ),
@@ -164,6 +198,7 @@ class SettingsScreen extends StatelessWidget {
             children: [
               ListTile(
                 onTap: () async {
+                  context.read<AppHaptics>().selection();
                   await context.read<AuthState>().signOut();
                   if (!context.mounted) return;
                   context.read<MunroCompletionState>().reset();
@@ -175,6 +210,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               ListTile(
                 onTap: () async {
+                  context.read<AppHaptics>().warning();
                   showConfirmationDialog(
                     context,
                     message: "Are you sure you want to delete account and all associated data?",

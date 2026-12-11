@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
@@ -21,6 +22,7 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   String? _munroError;
   bool _hasHandledLoaded = false;
+  bool _hasHandledError = false;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +37,7 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
                 _hasHandledLoaded = true;
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (!mounted) return;
+                  context.read<AppHaptics>().success();
                   if (createPostState.editingPost == null) {
                     final createReviewState = context.read<CreateReviewState>();
                     final munroState = context.read<MunroState>();
@@ -53,6 +56,16 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
               }
               return const SizedBox();
             default:
+              if (createPostState.status == CreatePostStatus.error) {
+                if (!_hasHandledError) {
+                  _hasHandledError = true;
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) context.read<AppHaptics>().error();
+                  });
+                }
+              } else {
+                _hasHandledError = false;
+              }
               return _buildScreen(context, createPostState);
           }
         },
@@ -125,13 +138,18 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
 
     // Validate munro selection
     if (createPostState.selectedMunroIds.isEmpty) {
+      context.read<AppHaptics>().warning();
       setState(() => _munroError = "Select at least one munro.");
       return;
     }
     setState(() => _munroError = null);
 
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      context.read<AppHaptics>().warning();
+      return;
+    }
     _formKey.currentState!.save();
+    context.read<AppHaptics>().medium();
 
     if (createPostState.status == CreatePostStatus.initial) {
       if (createPostState.editingPost == null) {
@@ -139,6 +157,7 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
       } else {
         final updated = await createPostState.editPost();
         if (updated != null) {
+          if (context.mounted) context.read<AppHaptics>().success();
           if (Navigator.of(context).canPop()) {
             Navigator.of(context).pop<Post>(updated);
           }
@@ -165,11 +184,17 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
                     content: Text(createPostState.error.message),
                     actions: [
                       TextButton(
-                        onPressed: () => _retrySubmit(createPostState),
+                        onPressed: () {
+                          context.read<AppHaptics>().medium();
+                          _retrySubmit(createPostState);
+                        },
                         child: const Text('Try Again'),
                       ),
                       TextButton(
-                        onPressed: () => createPostState.setStatus = CreatePostStatus.initial,
+                        onPressed: () {
+                          context.read<AppHaptics>().selection();
+                          createPostState.setStatus = CreatePostStatus.initial;
+                        },
                         child: const Text('Dismiss'),
                       ),
                     ],
@@ -325,6 +350,7 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
           ),
           bottomNavigationBar: BottomButtonBar(
             child: PrimaryButton(
+              haptic: false,
               analyticsEvent: AnalyticsEvent.createPostBagMunroButtonPressed,
               onPressed: createPostState.status == CreatePostStatus.initial
                   ? () => _submitPost(context, createPostState)

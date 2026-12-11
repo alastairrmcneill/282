@@ -10,6 +10,7 @@ import 'package:two_eight_two/helpers/helpers.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/explore/screens/map_shimmer_loader.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 
@@ -189,6 +190,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     _isHandlingTap = true;
     try {
       final mapStyle = context.read<SettingsState>().mapStyleSetting;
+      final haptics = context.read<AppHaptics>();
       const double threshold = 40.0;
 
       int? closestMunroId;
@@ -216,6 +218,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
         }
       }
 
+      if (closestAnnotation != null) haptics.selection();
       final previouslySelectedMunroId = munroState.selectedMunroId;
       await deselectAnnotation(munroState, munroCompletionState.munroCompletions, mapStyle);
       // Don't re-select if the user tapped the already-selected munro — just leave it deselected.

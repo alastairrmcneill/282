@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -106,17 +107,26 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ? null
           : IconButton(
               icon: Icon(PhosphorIconsRegular.caretLeft),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                Navigator.of(context).pop();
+              },
             ),
       actions: [
         profileState.isCurrentUser
             ? IconButton(
-                onPressed: () => Navigator.of(context).pushNamed(SettingsScreen.route),
+                onPressed: () {
+                  context.read<AppHaptics>().success();
+                  Navigator.of(context).pushNamed(SettingsScreen.route);
+                },
                 icon: Icon(PhosphorIconsRegular.gear),
               )
             : IconButton(
                 icon: Icon(PhosphorIconsBold.dotsThreeVertical, color: context.colors.textMuted),
-                onPressed: () => _showActionsDialog(context),
+                onPressed: () {
+                  context.read<AppHaptics>().success();
+                  _showActionsDialog(context);
+                },
               ),
       ],
     );
@@ -169,7 +179,10 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
     return Scaffold(
       appBar: _buildAppBar(context, profileState),
       body: RefreshIndicator(
-        onRefresh: () async => profileState.loadProfileFromUserId(userId: widget.userId),
+        onRefresh: () async {
+          context.read<AppHaptics>().light();
+          await profileState.loadProfileFromUserId(userId: widget.userId);
+        },
         child: NestedScrollView(
           controller: _outerScrollController,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -235,6 +248,7 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
       color: Theme.of(context).scaffoldBackgroundColor,
       child: TabBar(
         controller: tabController,
+        onTap: (_) => context.read<AppHaptics>().selection(),
         tabs: const [Tab(text: 'Posts'), Tab(text: 'Photos')],
       ),
     );

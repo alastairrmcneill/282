@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class CustomCheckbox extends StatelessWidget {
   const CustomCheckbox({
@@ -37,7 +39,10 @@ class CustomCheckbox extends StatelessWidget {
     final inactiveFill = inactiveFillColor ?? context.colors.surface;
     final inactiveBorder = inactiveBorderColor ?? context.colors.border;
     return InkResponse(
-      onTap: () => onChanged(!value),
+      onTap: () {
+        onChanged(!value);
+        context.read<AppHaptics>().light();
+      },
       highlightShape: BoxShape.circle,
       highlightColor: Colors.transparent,
       containedInkWell: false, // allow splash outside child

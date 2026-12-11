@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
@@ -28,6 +29,7 @@ class MunroSaveButton extends StatelessWidget {
           padding: const EdgeInsets.all(2), // Adjust padding to make it circular
         ),
         onPressed: () async {
+          context.read<AppHaptics>().success();
           context.read<Analytics>().track(AnalyticsEvent.munroSaveButtonClicked, props: {
             AnalyticsProp.surface: AnalyticsSurface.munroPage,
             AnalyticsProp.munroId: munro.id,

@@ -7,6 +7,7 @@ import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/profile/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/screens/user_search/widgets/widgets.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -154,6 +155,7 @@ class _UserSearchTile extends StatelessWidget {
 
     return InkWell(
       onTap: () {
+        context.read<AppHaptics>().selection();
         context.read<Analytics>().track(AnalyticsEvent.userSearchResultTapped);
         Navigator.of(context).pushNamed(
           ProfileScreen.route,

@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -27,7 +29,10 @@ class ConfirmationDialog extends StatelessWidget {
             'Cancel',
             style: TextStyle(decoration: TextDecoration.none),
           ),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            context.read<AppHaptics>().selection();
+            Navigator.of(context).pop();
+          },
         ),
         TextButton(
           child: const Text(
@@ -35,6 +40,7 @@ class ConfirmationDialog extends StatelessWidget {
             style: TextStyle(decoration: TextDecoration.none, color: Colors.red),
           ),
           onPressed: () async {
+            context.read<AppHaptics>().warning();
             await onConfirm();
             Navigator.of(context).pop();
           },
@@ -51,7 +57,10 @@ class ConfirmationDialog extends StatelessWidget {
           child: const Text(
             'Cancel',
           ),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            context.read<AppHaptics>().selection();
+            Navigator.of(context).pop();
+          },
         ),
         CupertinoDialogAction(
           child: const Text(
@@ -59,6 +68,7 @@ class ConfirmationDialog extends StatelessWidget {
             style: TextStyle(color: Colors.red),
           ),
           onPressed: () async {
+            context.read<AppHaptics>().warning();
             Navigator.of(context).pop();
             await onConfirm();
           },

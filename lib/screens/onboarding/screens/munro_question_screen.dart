@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -182,7 +183,10 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                     width: double.infinity,
                     height: 58,
                     child: FilledButton(
-                      onPressed: _handleYes,
+                      onPressed: () {
+                        context.read<AppHaptics>().success();
+                        _handleYes();
+                      },
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF10b981),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -216,7 +220,10 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                       child: BackdropFilter(
                         filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
                         child: OutlinedButton(
-                          onPressed: _handleNo,
+                          onPressed: () {
+                            context.read<AppHaptics>().success();
+                            _handleNo();
+                          },
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(color: Colors.white.withOpacity(0.5), width: 1.5),
                             backgroundColor: Colors.white.withOpacity(0.1),

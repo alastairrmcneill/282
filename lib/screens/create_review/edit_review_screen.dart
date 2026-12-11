@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import "package:material_ui/material_ui.dart";
 import "package:provider/provider.dart";
 import "package:two_eight_two/extensions/extensions.dart";
@@ -17,6 +18,7 @@ class EditReviewScreen extends StatefulWidget {
 class _EditReviewScreenState extends State<EditReviewScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   bool _hasHandledLoaded = false;
+  bool _hasHandledError = false;
   late int _rating;
 
   @override
@@ -31,6 +33,12 @@ class _EditReviewScreenState extends State<EditReviewScreen> {
       builder: (context, createReviewState, child) {
         switch (createReviewState.status) {
           case CreateReviewStatus.error:
+            if (!_hasHandledError) {
+              _hasHandledError = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) context.read<AppHaptics>().error();
+              });
+            }
             return Scaffold(
               appBar: AppBar(),
               body: SafeArea(
@@ -50,6 +58,7 @@ class _EditReviewScreenState extends State<EditReviewScreen> {
               _hasHandledLoaded = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!mounted) return;
+                context.read<AppHaptics>().success();
                 if (Navigator.of(context).canPop()) {
                   Navigator.of(context).pop();
                 }
@@ -163,11 +172,14 @@ class _EditReviewScreenState extends State<EditReviewScreen> {
             ),
             child: BottomButtonBar(
               child: CtaButton(
+                haptic: false,
                 disabled: isSubmitting || _rating < 1,
                 onPressed: () {
                   if (!_formKey.currentState!.validate()) {
+                    context.read<AppHaptics>().warning();
                     return;
                   }
+                  context.read<AppHaptics>().medium();
                   _formKey.currentState!.save();
                   createReviewState.editReview(
                     onReviewUpdated: (newReview) =>

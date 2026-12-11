@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -178,6 +180,7 @@ class _AppSearchBarState extends State<AppSearchBar> {
                     size: spec.iconSize,
                   ),
                   onPressed: () {
+                    context.read<AppHaptics>().success();
                     setState(() {
                       textEditingController.clear();
                     });

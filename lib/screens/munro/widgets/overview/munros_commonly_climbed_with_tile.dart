@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/app_cached_image.dart';
 import 'package:two_eight_two/widgets/overlay_gradient.dart';
 
@@ -21,6 +24,14 @@ class MunroClimbedWithTile extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
+        context.read<AppHaptics>().selection();
+        context.read<Analytics>().track(
+          AnalyticsEvent.munroClimbedWithTileTapped,
+          props: {
+            AnalyticsProp.currentMunroId: context.read<MunroState>().selectedMunroId,
+            AnalyticsProp.climbedWithMunroId: munro.id
+          },
+        );
         Navigator.of(context).pushNamed(MunroScreen.route, arguments: MunroScreenArgs(munro: munro));
       },
       child: ClipRRect(

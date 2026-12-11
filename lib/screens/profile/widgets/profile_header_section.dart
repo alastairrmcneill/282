@@ -4,6 +4,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/profile/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class ProfileHeaderSection extends StatelessWidget {
@@ -40,7 +41,10 @@ class ProfileHeaderSection extends StatelessWidget {
           const SizedBox(height: 16),
           if (profileState.isCurrentUser)
             OutlinedButton(
-              onPressed: () => Navigator.of(context).pushNamed(EditProfileScreen.route),
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                Navigator.of(context).pushNamed(EditProfileScreen.route);
+              },
               child: const Text('Edit Profile'),
             )
           else
@@ -72,10 +76,13 @@ class _FollowerStats extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         GestureDetector(
-          onTap: () => Navigator.of(context).pushNamed(
-            FollowersFollowingScreen.route,
-            arguments: FollowersFollowingScreenArgs(userId: userId),
-          ),
+          onTap: () {
+            context.read<AppHaptics>().selection();
+            Navigator.of(context).pushNamed(
+              FollowersFollowingScreen.route,
+              arguments: FollowersFollowingScreenArgs(userId: userId),
+            );
+          },
           child: RichText(
             text: TextSpan(
               children: [
@@ -96,10 +103,13 @@ class _FollowerStats extends StatelessWidget {
           child: Text('·', style: textTheme.bodyMedium?.copyWith(color: context.colors.border)),
         ),
         GestureDetector(
-          onTap: () => Navigator.of(context).pushNamed(
-            FollowersFollowingScreen.route,
-            arguments: FollowersFollowingScreenArgs(userId: userId),
-          ),
+          onTap: () {
+            context.read<AppHaptics>().selection();
+            Navigator.of(context).pushNamed(
+              FollowersFollowingScreen.route,
+              arguments: FollowersFollowingScreenArgs(userId: userId),
+            );
+          },
           child: RichText(
             text: TextSpan(
               children: [

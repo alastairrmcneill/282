@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -66,7 +67,10 @@ class SavedListMunroTile extends StatelessWidget {
               PhosphorIconsRegular.x,
               color: context.colors.textMuted,
             ),
-            onPressed: () => onDelete?.call(),
+            onPressed: () {
+              context.read<AppHaptics>().success();
+              onDelete?.call();
+            },
           )
         ],
       ),

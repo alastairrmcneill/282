@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/enums/sort_order.dart';
@@ -33,6 +34,7 @@ class _FilterScreenState extends State<FilterScreen> {
               padding: const EdgeInsets.only(right: 8),
               child: TextButton(
                 onPressed: () {
+                  context.read<AppHaptics>().success();
                   munroState.setFilterOptions = FilterOptions();
                   munroState.setSortOrder = SortOrder.alphabetical;
                   setState(() {});

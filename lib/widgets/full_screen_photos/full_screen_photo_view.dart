@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -136,7 +137,10 @@ class _FullScreenPhotoViewerState extends State<FullScreenPhotoViewer> {
             left: 20,
             child: IconButton(
               icon: const Icon(PhosphorIconsBold.x, color: Colors.white),
-              onPressed: () => Navigator.pop(context),
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                Navigator.pop(context);
+              },
             ),
           ),
           if (isLoading) LoadingWidget(size: 32),

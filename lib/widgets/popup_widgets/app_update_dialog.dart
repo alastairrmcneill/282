@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +93,7 @@ class SoftUpdateDialog extends StatelessWidget {
                   await launchUrl(Uri.parse(url));
                 } on Exception catch (error, stackTrace) {
                   logger.error(error.toString(), stackTrace: stackTrace);
+                  context.read<AppHaptics>().light();
                   Clipboard.setData(ClipboardData(text: url));
                   if (context.mounted) showSnackBar(context, 'Copied link. Go to browser to open.');
                 }

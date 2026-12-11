@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/screens/notifications/widgets/widgets.dart';
@@ -77,6 +78,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ),
         body: RefreshIndicator(
           onRefresh: () async {
+            context.read<AppHaptics>().light();
             notificationsState.getUserNotifications();
           },
           child: notificationsState.notifications.isEmpty

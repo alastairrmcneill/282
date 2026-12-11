@@ -7,6 +7,7 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/achievements/widgets/achievement_badge_icon.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class ProfileAchievementsCard extends StatelessWidget {
   const ProfileAchievementsCard({super.key});
@@ -29,7 +30,10 @@ class ProfileAchievementsCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).pushNamed(AchievementListScreen.route),
+        onTap: () {
+          context.read<AppHaptics>().selection();
+          Navigator.of(context).pushNamed(AchievementListScreen.route);
+        },
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -123,6 +127,7 @@ class _AchievementTile extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () {
+        context.read<AppHaptics>().selection();
         context.read<Analytics>().track(
           AnalyticsEvent.achievementTapped,
           props: {

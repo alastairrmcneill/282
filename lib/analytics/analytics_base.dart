@@ -95,6 +95,7 @@ class AnalyticsEvent {
   static const yearInReviewSlideViewed = 'year_in_review_slide_viewed';
   static const yearInReviewClosed = 'year_in_review_closed';
   static const yearInReviewLogMunrosTapped = 'year_in_review_log_munros_tapped';
+  static const munroClimbedWithTileTapped = 'munro_climbed_with_tile_tapped';
 }
 
 class AnalyticsProp {
@@ -169,6 +170,9 @@ class AnalyticsProp {
   static const durationMs = "duration_ms";
   static const newMunrosThisYear = "new_munros_this_year";
   static const uniqueMunrosTotal = "unique_munros_total";
+
+  static const currentMunroId = 'current_munro_id';
+  static const climbedWithMunroId = 'climbed_with_munro_id';
 }
 
 class AnalyticsDialog {

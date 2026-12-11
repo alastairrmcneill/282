@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -23,6 +24,7 @@ class FollowingButton extends StatelessWidget {
     if (profile == null) return const SizedBox();
 
     void onPressed() {
+      context.read<AppHaptics>().light();
       if (loggedInUser == null) {
         Navigator.of(context).pushNamed(
           AuthHomeScreen.route,
@@ -42,6 +44,7 @@ class FollowingButton extends StatelessWidget {
 
     if (isFollowing) {
       return SecondaryButton(
+        haptic: false,
         onPressed: onPressed,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -55,6 +58,7 @@ class FollowingButton extends StatelessWidget {
     }
 
     return PrimaryButton(
+      haptic: false,
       onPressed: onPressed,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

@@ -5,6 +5,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 // Reusable Munro Card Component
@@ -33,7 +34,11 @@ class TestMunroCard extends StatelessWidget {
             : colors.border;
 
     return InkWell(
-      onTap: onTap,
+      onTap: () {
+        if (onTap == null) return;
+        onTap!();
+        context.read<AppHaptics>().selection();
+      },
       borderRadius: BorderRadius.circular(8),
       child: Ink(
         height: 70,
@@ -183,6 +188,7 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
                     munro: munro,
                     isSelected: selected,
                     onTap: () {
+                      context.read<AppHaptics>().selection();
                       if (selected) {
                         createPostState.removeMunro(munro.id);
                       } else {
@@ -205,7 +211,10 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
                   children: [
                     const SectionHeader(text: 'Other Munros'),
                     GestureDetector(
-                      onTap: () => setState(() => _expanded = false),
+                      onTap: () {
+                        context.read<AppHaptics>().selection();
+                        setState(() => _expanded = false);
+                      },
                       child: Text(
                         'Hide',
                         style: TextStyle(
@@ -226,6 +235,7 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
                     munro: munro,
                     isSelected: selected,
                     onTap: () {
+                      context.read<AppHaptics>().selection();
                       if (selected) {
                         createPostState.removeMunro(munro.id);
                       } else {
@@ -237,7 +247,10 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
               }),
             ] else
               InkWell(
-                onTap: () => setState(() => _expanded = true),
+                onTap: () {
+                  context.read<AppHaptics>().selection();
+                  setState(() => _expanded = true);
+                },
                 borderRadius: BorderRadius.circular(8),
                 child: Ink(
                   height: 48,
@@ -282,6 +295,7 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
             height: 48,
             child: FilledButton(
               onPressed: () {
+                context.read<AppHaptics>().success();
                 context.read<Analytics>().track(AnalyticsEvent.createPostMunrosSelected, props: {
                   AnalyticsProp.munroId: widget.mainMunro.id,
                   AnalyticsProp.commonlyClimbedWithCount: commonlyClimbedWith.length,

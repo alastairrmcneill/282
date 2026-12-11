@@ -721,3 +721,14 @@ class MyDarkColors extends AppColors {
   //       colors: [Colors.transparent, Color(0xCC000000)],
   //     );
 }
+
+class AppMotion {
+  static Duration get fast => const Duration(milliseconds: 100);
+  static Duration get base => const Duration(milliseconds: 200);
+  static Duration get slow => const Duration(milliseconds: 320);
+  static Duration get celebrate => const Duration(milliseconds: 600);
+
+  static Curve get standard => Curves.easeOutCubic;
+  static Curve get emphasised => Curves.easeOutBack;
+  static Curve get exit => Curves.easeInCubic;
+}

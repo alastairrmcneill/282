@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class ProfileChallengeCard extends StatelessWidget {
   const ProfileChallengeCard({super.key});
@@ -24,7 +25,10 @@ class ProfileChallengeCard extends StatelessWidget {
       return Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).pushNamed(MunroChallengeDetailScreen.route),
+          onTap: () {
+            context.read<AppHaptics>().selection();
+            Navigator.of(context).pushNamed(MunroChallengeDetailScreen.route);
+          },
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -65,6 +69,8 @@ class ProfileChallengeCard extends StatelessWidget {
       child: InkWell(
         onTap: isCurrentUser
             ? () {
+                context.read<AppHaptics>().selection();
+
                 final match = achievementsState.achievements.where((a) => a.achievementId == annualGoalId);
                 if (match.isNotEmpty) {
                   achievementsState.reset();

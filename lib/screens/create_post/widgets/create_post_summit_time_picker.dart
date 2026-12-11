@@ -3,6 +3,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class CreatePostSummitTimePicker extends StatelessWidget {
@@ -33,6 +34,8 @@ class CreatePostSummitTimePicker extends StatelessWidget {
           ),
           readOnly: true,
           onTap: () async {
+            context.read<AppHaptics>().selection();
+
             pickedStartTime = await showTimePicker(
               initialEntryMode: TimePickerEntryMode.input,
               context: context,

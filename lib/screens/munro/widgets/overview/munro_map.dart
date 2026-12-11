@@ -8,6 +8,7 @@ import 'package:two_eight_two/helpers/helpers.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class MunroMapWidget extends StatefulWidget {
   final Munro munro;
@@ -100,7 +101,10 @@ class _MunroMapWidgetState extends State<MunroMapWidget> {
                 zoom: 9,
               ),
               onMapCreated: _onMapCreated,
-              onTapListener: (_) => _openFullMap(),
+              onTapListener: (_) {
+                context.read<AppHaptics>().selection();
+                _openFullMap();
+              },
             ),
           ),
         ),
@@ -109,7 +113,10 @@ class _MunroMapWidgetState extends State<MunroMapWidget> {
             top: 10,
             right: 10,
             child: InkWell(
-              onTap: _openFullMap,
+              onTap: () {
+                context.read<AppHaptics>().selection();
+                _openFullMap();
+              },
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(

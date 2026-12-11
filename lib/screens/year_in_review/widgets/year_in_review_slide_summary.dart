@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 import 'dart:ui';
 
@@ -125,7 +126,10 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
           ),
           const SizedBox(height: 10),
           TextButton(
-            onPressed: widget.onWatchAgain,
+            onPressed: () {
+              context.read<AppHaptics>().success();
+              widget.onWatchAgain();
+            },
             style: TextButton.styleFrom(foregroundColor: context.colors.yearInReviewText),
             child: const Text('Watch again'),
           ),

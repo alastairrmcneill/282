@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -27,7 +28,10 @@ class _SavedTabState extends State<SavedTab> {
         title: const Text('My Munros'),
       ),
       body: RefreshIndicator(
-        onRefresh: () => context.read<SavedListState>().readUserSavedLists(),
+        onRefresh: () {
+          context.read<AppHaptics>().light();
+          return context.read<SavedListState>().readUserSavedLists();
+        },
         child: Consumer<SavedListState>(
           builder: (context, savedListState, child) {
             switch (savedListState.status) {
