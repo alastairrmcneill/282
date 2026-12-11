@@ -7,6 +7,7 @@ import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/legal_urls.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -64,6 +65,7 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                               constraints: const BoxConstraints(),
                               padding: const EdgeInsets.all(2),
                               onPressed: () {
+                                context.read<AppHaptics>().success();
                                 context.read<Analytics>().track(AnalyticsEvent.authHomeCloseButtonTapped);
                                 Navigator.of(context).pop();
                               },

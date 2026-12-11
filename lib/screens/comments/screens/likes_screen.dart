@@ -1,9 +1,9 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/comments/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/widgets/pagination_loader.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class LikesScreenArgs {
@@ -79,6 +79,7 @@ class _LikesScreenState extends State<LikesScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async {
+            context.read<AppHaptics>().light();
             likesState.getPostLikes(postId: widget.postId);
           },
           child: ListView(

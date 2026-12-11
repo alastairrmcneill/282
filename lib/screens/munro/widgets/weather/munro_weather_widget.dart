@@ -5,6 +5,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/munro/widgets/weather/weather_forecast_page.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class MunroWeatherWidget extends StatefulWidget {
@@ -95,6 +96,8 @@ class _MunroWeatherWidgetState extends State<MunroWeatherWidget> {
             return Expanded(
               child: GestureDetector(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   setState(() {
                     selectedIndex = index;
                     _pageController.animateToPage(index,

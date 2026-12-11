@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class PostSocialRow extends StatelessWidget {
   final Post post;
@@ -20,7 +21,7 @@ class PostSocialRow extends StatelessWidget {
       children: [
         GestureDetector(
           onTap: () {
-            HapticFeedback.lightImpact();
+            context.read<AppHaptics>().light();
             onLikeTap();
           },
           child: Container(
@@ -46,6 +47,7 @@ class PostSocialRow extends StatelessWidget {
         ),
         GestureDetector(
           onTap: () {
+            context.read<AppHaptics>().selection();
             commentsState.reset();
             commentsState.setPostId = post.uid;
             commentsState.getPostComments();

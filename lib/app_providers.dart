@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/push/push.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
@@ -209,6 +210,9 @@ List<SingleChildWidget> buildGlobalStates(AppEnvironment environment) => [
           ctx.read<Analytics>(),
           ctx.read<Logger>(),
         ),
+      ),
+      Provider<AppHaptics>(
+        create: (ctx) => AppHaptics(settingsState: ctx.read<SettingsState>()),
       ),
       ChangeNotifierProvider<FlavorState>(
         create: (_) => FlavorState(environment),

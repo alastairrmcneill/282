@@ -7,6 +7,7 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/screens/year_in_review/widgets/widgets.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class YearInReviewScreenArgs {
@@ -178,7 +179,11 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
                 child: PageView.builder(
                   controller: _pageController,
                   itemCount: slides.length,
-                  onPageChanged: _onPageChanged,
+                  onPageChanged: (index) {
+                    context.read<AppHaptics>().selection();
+
+                    _onPageChanged(index);
+                  },
                   itemBuilder: (context, index) => slides[index],
                 ),
               ),

@@ -4,6 +4,7 @@ import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/theme.dart';
 
 class ProfileYearInReviewCard extends StatelessWidget {
@@ -17,6 +18,8 @@ class ProfileYearInReviewCard extends StatelessWidget {
 
     return InkWell(
       onTap: () {
+        context.read<AppHaptics>().selection();
+
         Navigator.of(context).pushNamed(
           YearInReviewScreen.route,
           arguments: YearInReviewScreenArgs(year: year, source: AnalyticsSource.profileCard),
@@ -54,7 +57,7 @@ class ProfileYearInReviewCard extends StatelessWidget {
                     Text('$year', style: AppTextStyles.yearInReviewDisplay.copyWith(fontSize: 72)),
                     const SizedBox(height: 12),
                     Text(
-                      'Your year on the hills is ready',
+                      'Your year in the hills is ready',
                       style: AppTextStyles.yearInReviewSubtitle.copyWith(color: colors.yearInReviewTextMuted),
                     ),
                   ],

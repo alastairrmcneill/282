@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/support/theme.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class SliverAppBarButtonItem {
   final Widget icon;
@@ -57,6 +58,8 @@ class SliverAppBarMultiButton extends StatelessWidget {
                     onTap: button.onPressed == null
                         ? null
                         : () {
+                            context.read<AppHaptics>().selection();
+
                             button.onPressed?.call();
                             if (button.analyticsEvent != null) {
                               analytics.track(

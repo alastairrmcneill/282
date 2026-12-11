@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class SaveMunroBottomSheetTile extends StatelessWidget {
   final SavedListState savedListState;
@@ -34,6 +36,8 @@ class SaveMunroBottomSheetTile extends StatelessWidget {
         margin: EdgeInsets.zero,
         child: InkWell(
           onTap: () async {
+            context.read<AppHaptics>().light();
+
             if (isSaved) {
               await savedListState.removeMunroFromSavedList(
                 savedList: savedList,

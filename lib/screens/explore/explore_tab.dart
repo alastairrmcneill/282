@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
@@ -75,6 +76,8 @@ class _ExploreTabState extends State<ExploreTab> {
             header: const SlidingPanelHeader(),
             borderRadius: borderRadius,
             collapsed: SlidingPanelCollapsed(panelController: panelController),
+            onPanelOpened: () => context.read<AppHaptics>().selection(),
+            onPanelClosed: () => context.read<AppHaptics>().selection(),
             onPanelSlide: (position) => setState(() {
               if (position > 0.95 && !_hasLoggedPanelOpen) {
                 _hasLoggedPanelOpen = true;

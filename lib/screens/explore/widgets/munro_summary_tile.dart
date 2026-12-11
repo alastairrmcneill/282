@@ -7,6 +7,7 @@ import 'package:two_eight_two/screens/munro/helpers/log_climb_navigation.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/saved/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/app_cached_image.dart';
 
 class MunroSummaryTile extends StatelessWidget {
@@ -35,6 +36,8 @@ class MunroSummaryTile extends StatelessWidget {
         height: 100,
         child: InkWell(
           onTap: () {
+            context.read<AppHaptics>().selection();
+
             Navigator.of(context).pushNamed(MunroScreen.route, arguments: MunroScreenArgs(munro: munro));
           },
           child: Card(
@@ -120,6 +123,8 @@ class MunroSummaryTile extends StatelessWidget {
                       padding: const EdgeInsets.all(8.0),
                       child: InkWell(
                         onTap: () async {
+                          context.read<AppHaptics>().selection();
+
                           context.read<Analytics>().track(AnalyticsEvent.munroSaveButtonClicked, props: {
                             AnalyticsProp.surface: AnalyticsSurface.munroSummaryTile,
                             AnalyticsProp.munroId: (munro.id).toString(),
@@ -142,6 +147,8 @@ class MunroSummaryTile extends StatelessWidget {
                       padding: const EdgeInsets.all(8),
                       child: InkWell(
                         onTap: () async {
+                          context.read<AppHaptics>().selection();
+
                           if (userId == null) {
                             Navigator.pushNamed(
                               context,

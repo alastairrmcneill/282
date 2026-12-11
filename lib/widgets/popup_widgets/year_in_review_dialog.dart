@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -66,7 +68,7 @@ class YearInReviewDialog extends StatelessWidget {
                     ),
                     Text('$year', style: AppTextStyles.yearInReviewDisplay),
                     const SizedBox(height: 16),
-                    Text('Your year on the hills is ready', style: AppTextStyles.yearInReviewHeadline),
+                    Text('Your year in the hills is ready', style: AppTextStyles.yearInReviewHeadline),
                     const SizedBox(height: 8),
                     Text(
                       'Your summits, biggest days and favourite areas from $year, all in one place.',
@@ -84,7 +86,10 @@ class YearInReviewDialog extends StatelessWidget {
                     SizedBox(
                       height: 48,
                       child: TextButton(
-                        onPressed: () => Navigator.of(context).pop(false),
+                        onPressed: () {
+                          context.read<AppHaptics>().success();
+                          Navigator.of(context).pop(false);
+                        },
                         style: TextButton.styleFrom(foregroundColor: colors.yearInReviewTextMuted),
                         child: const Text('Maybe later'),
                       ),
@@ -96,7 +101,10 @@ class YearInReviewDialog extends StatelessWidget {
                 top: 12,
                 right: 12,
                 child: IconButton(
-                  onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: () {
+                    context.read<AppHaptics>().success();
+                    Navigator.of(context).pop(false);
+                  },
                   tooltip: 'Close',
                   iconSize: 20,
                   color: colors.yearInReviewText,

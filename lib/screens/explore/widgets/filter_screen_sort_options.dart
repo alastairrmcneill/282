@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/enums/enums.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class FilterScreenSortOptions extends StatefulWidget {
   const FilterScreenSortOptions({super.key});
@@ -35,7 +36,10 @@ class _FilterScreenSortOptionsState extends State<FilterScreenSortOptions> {
             child: _FilterOptionTile(
               label: option.label,
               isSelected: isSelected,
-              onTap: () => setState(() => munroState.setSortOrder = option.value),
+              onTap: () {
+                setState(() => munroState.setSortOrder = option.value);
+                context.read<AppHaptics>().selection();
+              },
             ),
           );
         }),

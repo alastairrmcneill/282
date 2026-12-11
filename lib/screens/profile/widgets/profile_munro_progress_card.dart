@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class ProfileMunroProgressCard extends StatelessWidget {
   const ProfileMunroProgressCard({super.key});
@@ -22,6 +23,8 @@ class ProfileMunroProgressCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () async {
+          context.read<AppHaptics>().selection();
+
           await profileState.getProfileMunroCompletions();
           if (context.mounted) {
             Navigator.of(context).pushNamed(

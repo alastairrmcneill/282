@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -26,6 +28,20 @@ class _ChallengeGoalSelectorState extends State<ChallengeGoalSelector> {
     if (widget.goal <= 52) return 'Epic! You\'ll be busy this year!';
     if (widget.goal <= 100) return 'Legendary status incoming!';
     return 'The ultimate Munroist! A truly monumental challenge!';
+  }
+
+  static int _tier(int goal) => goal <= 12 ? 0 : (goal <= 24 ? 1 : (goal <= 52 ? 2 : (goal <= 100 ? 3 : 4)));
+
+  void _step(int delta) {
+    final next = widget.goal + delta;
+    final haptics = context.read<AppHaptics>();
+    if (_tier(widget.goal) != _tier(next)) {
+      haptics.medium();
+    } else {
+      haptics.selection();
+    }
+    widget.onChanged(next);
+    _controller.text = '$next';
   }
 
   @override
@@ -93,13 +109,7 @@ class _ChallengeGoalSelectorState extends State<ChallengeGoalSelector> {
                 children: [
                   _StepButton(
                     label: '−',
-                    onPressed: widget.goal > 1
-                        ? () {
-                            final next = widget.goal - 1;
-                            widget.onChanged(next);
-                            _controller.text = '$next';
-                          }
-                        : null,
+                    onPressed: widget.goal > 1 ? () => _step(-1) : null,
                   ),
                   const SizedBox(width: 24),
                   Column(
@@ -134,13 +144,7 @@ class _ChallengeGoalSelectorState extends State<ChallengeGoalSelector> {
                   const SizedBox(width: 24),
                   _StepButton(
                     label: '+',
-                    onPressed: widget.goal < 282
-                        ? () {
-                            final next = widget.goal + 1;
-                            widget.onChanged(next);
-                            _controller.text = '$next';
-                          }
-                        : null,
+                    onPressed: widget.goal < 282 ? () => _step(1) : null,
                   ),
                 ],
               ),

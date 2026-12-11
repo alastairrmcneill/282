@@ -6,6 +6,7 @@ class AppSettings {
   final bool metricTemperature;
   final String defaultPostVisibility;
   final String themeMode;
+  final bool hapticsEnabled;
   final String mapStyle;
 
   AppSettings({
@@ -13,6 +14,7 @@ class AppSettings {
     required this.metricHeight,
     required this.metricTemperature,
     required this.defaultPostVisibility,
+    required this.hapticsEnabled,
     required this.themeMode,
     required this.mapStyle,
   });
@@ -21,6 +23,7 @@ class AppSettings {
         pushNotifications: true,
         metricHeight: false,
         metricTemperature: true,
+        hapticsEnabled: true,
         defaultPostVisibility: Privacy.public,
         themeMode: ThemeModeOption.system,
         mapStyle: MapStyleOption.regions,
@@ -31,6 +34,7 @@ class AppSettings {
       SettingsFields.pushNotifications: pushNotifications,
       SettingsFields.metricHeight: metricHeight,
       SettingsFields.metricTemperature: metricTemperature,
+      SettingsFields.hapticsEnabled: hapticsEnabled,
       SettingsFields.defaultPostVisibility: defaultPostVisibility,
       SettingsFields.themeMode: themeMode,
       SettingsFields.mapStyle: mapStyle,
@@ -42,6 +46,7 @@ class AppSettings {
       pushNotifications: json[SettingsFields.pushNotifications] as bool? ?? true,
       metricHeight: json[SettingsFields.metricHeight] as bool? ?? false,
       metricTemperature: json[SettingsFields.metricTemperature] as bool? ?? true,
+      hapticsEnabled: json[SettingsFields.hapticsEnabled] as bool? ?? true,
       defaultPostVisibility: json[SettingsFields.defaultPostVisibility] as String? ?? Privacy.public,
       themeMode: json[SettingsFields.themeMode] as String? ?? ThemeModeOption.system,
       mapStyle: json[SettingsFields.mapStyle] as String? ?? MapStyleOption.regions,
@@ -52,6 +57,7 @@ class AppSettings {
     bool? pushNotifications,
     bool? metricHeight,
     bool? metricTemperature,
+    bool? hapticsEnabled,
     String? defaultPostVisibility,
     String? themeMode,
     String? mapStyle,
@@ -60,6 +66,7 @@ class AppSettings {
       pushNotifications: pushNotifications ?? this.pushNotifications,
       metricHeight: metricHeight ?? this.metricHeight,
       metricTemperature: metricTemperature ?? this.metricTemperature,
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       defaultPostVisibility: defaultPostVisibility ?? this.defaultPostVisibility,
       themeMode: themeMode ?? this.themeMode,
       mapStyle: mapStyle ?? this.mapStyle,
@@ -71,6 +78,7 @@ class AppSettings {
     return """AppSettings: ${SettingsFields.pushNotifications}: $pushNotifications,
       ${SettingsFields.metricHeight}: $metricHeight,
       ${SettingsFields.metricTemperature}: $metricTemperature,
+      ${SettingsFields.hapticsEnabled}: $hapticsEnabled,
       ${SettingsFields.defaultPostVisibility}: $defaultPostVisibility,
       ${SettingsFields.themeMode}: $themeMode,
       ${SettingsFields.mapStyle}: $mapStyle""";
@@ -82,6 +90,7 @@ class SettingsFields {
   static String metricHeight = "metric_height";
   static String metricTemperature = "metric_temperature";
   static String defaultPostVisibility = "default_post_visibility";
+  static String hapticsEnabled = "haptics_enabled";
   static String themeMode = "theme_mode";
   static String mapStyle = "map_style";
 }

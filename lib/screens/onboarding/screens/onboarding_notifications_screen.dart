@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:provider/provider.dart';
@@ -157,6 +158,7 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
                         onPressed: _isSaving
                             ? null
                             : () {
+                                context.read<AppHaptics>().success();
                                 context.read<Analytics>().track(
                                   AnalyticsEvent.onboardingBackTapped,
                                   props: {
@@ -201,7 +203,12 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
                             backgroundColor: const Color(0xFF10b981),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
                           ),
-                          onPressed: _isSaving ? null : () => _complete(enableNotifications: true),
+                          onPressed: _isSaving
+                              ? null
+                              : () {
+                                  context.read<AppHaptics>().success();
+                                  _complete(enableNotifications: true);
+                                },
                           child: const Text(
                             'Enable Notifications',
                             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
@@ -211,7 +218,12 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
                       const SizedBox(height: 12),
                       Center(
                         child: TextButton(
-                          onPressed: _isSaving ? null : () => _complete(enableNotifications: false),
+                          onPressed: _isSaving
+                              ? null
+                              : () {
+                                  context.read<AppHaptics>().success();
+                                  _complete(enableNotifications: false);
+                                },
                           child: Text(
                             'Skip for now',
                             style: TextStyle(color: Colors.grey[500], fontSize: 16),

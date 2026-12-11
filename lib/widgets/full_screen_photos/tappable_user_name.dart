@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class TappableUserName extends StatelessWidget {
   final String userId;
@@ -10,6 +12,8 @@ class TappableUserName extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
+        context.read<AppHaptics>().selection();
+
         Navigator.pushNamed(
           context,
           ProfileScreen.route,

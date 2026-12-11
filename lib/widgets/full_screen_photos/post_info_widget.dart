@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:ui' as ui;
 
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -66,7 +68,10 @@ class PostInfoWidget extends StatelessWidget {
                         gradient: LinearGradient(colors: [Colors.transparent, Colors.black]),
                       )),
                   GestureDetector(
-                    onTap: onMoreTapped,
+                    onTap: () {
+                      context.read<AppHaptics>().selection();
+                      onMoreTapped?.call();
+                    },
                     child: Text(' more', style: style.copyWith(fontWeight: FontWeight.bold)),
                   ),
                 ]),

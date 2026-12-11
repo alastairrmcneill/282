@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
@@ -74,6 +75,7 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
           } on Exception catch (error, stackTrace) {
             if (!context.mounted) return;
             context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+            context.read<AppHaptics>().light();
             Clipboard.setData(ClipboardData(text: "alastair.r.mcneill@gmail.com"));
             showSnackBar(context, 'Copied email address. Go to email app to send.');
           }

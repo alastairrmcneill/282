@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 import 'dart:ui';
 
@@ -59,7 +60,7 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
 
         if (mounted) {
           final link = await context.read<ShareState>().createYearInReviewLink(year: year);
-          final text = link == null ? 'My $year on the hills with 282' : 'My $year on the hills with 282 - $link';
+          final text = link == null ? 'My $year in the hills with 282' : 'My $year in the hills with 282 - $link';
           final result = await SharePlus.instance.share(
             ShareParams(
               files: [XFile(file.path, mimeType: 'image/png')],
@@ -125,7 +126,10 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
           ),
           const SizedBox(height: 10),
           TextButton(
-            onPressed: widget.onWatchAgain,
+            onPressed: () {
+              context.read<AppHaptics>().success();
+              widget.onWatchAgain();
+            },
             style: TextButton.styleFrom(foregroundColor: context.colors.yearInReviewText),
             child: const Text('Watch again'),
           ),

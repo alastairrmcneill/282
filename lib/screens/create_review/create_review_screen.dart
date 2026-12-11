@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -19,6 +20,7 @@ class _CreateReviewsScreenState extends State<CreateReviewsScreen> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final Map<int, int> _ratings = {};
   bool _hasHandledLoaded = false;
+  bool _hasHandledError = false;
 
   void _goHome(BuildContext context) {
     context.read<MunroState>().clearFilterAndSorting();
@@ -35,6 +37,12 @@ class _CreateReviewsScreenState extends State<CreateReviewsScreen> {
       builder: (context, createReviewState, child) {
         switch (createReviewState.status) {
           case CreateReviewStatus.error:
+            if (!_hasHandledError) {
+              _hasHandledError = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) context.read<AppHaptics>().error();
+              });
+            }
             return SafeArea(
               child: Column(
                 children: [
@@ -51,6 +59,7 @@ class _CreateReviewsScreenState extends State<CreateReviewsScreen> {
               _hasHandledLoaded = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (!mounted) return;
+                context.read<AppHaptics>().success();
                 context.read<OverlayIntentState>().enqueue(const ReviewPromptIntent());
                 _goHome(context);
               });
@@ -78,7 +87,12 @@ class _CreateReviewsScreenState extends State<CreateReviewsScreen> {
         children: [
           Scaffold(
             appBar: AppBar(
-              leading: BackButton(onPressed: () => _goHome(context)),
+              leading: BackButton(
+                onPressed: () {
+                  context.read<AppHaptics>().success();
+                  _goHome(context);
+                },
+              ),
               title: Text('Rate Your Climb', style: textTheme.headlineSmall),
               centerTitle: false,
             ),
@@ -167,11 +181,14 @@ class _CreateReviewsScreenState extends State<CreateReviewsScreen> {
               ),
               child: BottomButtonBar(
                 child: CtaButton(
+                  haptic: false,
                   disabled: isSubmitting || !allRated,
                   onPressed: () {
                     if (!_formKey.currentState!.validate()) {
+                      context.read<AppHaptics>().warning();
                       return;
                     }
+                    context.read<AppHaptics>().medium();
                     _formKey.currentState!.save();
                     createReviewState.createReview();
                   },

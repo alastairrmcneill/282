@@ -6,6 +6,7 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -73,6 +74,7 @@ class HomeScreenState extends State<HomeScreen> {
                   CenterText(text: userState.error.message),
                   ElevatedButton(
                     onPressed: () async {
+                      context.read<AppHaptics>().success();
                       await context.read<AuthState>().signOut().then((_) {
                         context.read<MunroCompletionState>().reset();
                       });
@@ -114,6 +116,7 @@ class HomeScreenState extends State<HomeScreen> {
         key: _bottomNavigationKey,
         onTap: (value) {
           final userId = context.read<AuthRepository>().currentUserId;
+          context.read<AppHaptics>().selection();
 
           if (value != 0) {
             if (userId == null) {

@@ -7,6 +7,7 @@ import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/bulk_munro_updates/widgets/widgets.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 enum MunroListViewMode { list, map }
 
@@ -105,11 +106,21 @@ class _BulkMunroUpdateScreenState extends State<BulkMunroUpdateScreen> {
                   foregroundColor: WidgetStateProperty.all(Colors.white),
                 ),
                 onPressed: () {
+                  final haptics = context.read<AppHaptics>()..medium();
+                  final countBefore = munroCompletionState.munroCompletions.length;
                   Navigator.pop(context);
 
-                  munroCompletionState.addBulkCompletions(
+                  munroCompletionState
+                      .addBulkCompletions(
                     munroCompletions: bulkMunroUpdateState.addedMunroCompletions,
-                  );
+                  )
+                      .then((_) {
+                    if (munroCompletionState.munroCompletions.length > countBefore) {
+                      haptics.success();
+                    } else {
+                      haptics.error();
+                    }
+                  });
                 },
                 child: Text("Add (${bulkMunroUpdateState.addedMunroCompletions.length})"),
               ),

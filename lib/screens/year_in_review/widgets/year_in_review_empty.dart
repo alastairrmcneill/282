@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
@@ -88,7 +90,10 @@ class YearInReviewEmpty extends StatelessWidget {
           right: 12,
           child: SafeArea(
             child: IconButton(
-              onPressed: onClose,
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                onClose();
+              },
               tooltip: 'Close',
               color: colors.yearInReviewText,
               icon: const Icon(PhosphorIconsBold.x),

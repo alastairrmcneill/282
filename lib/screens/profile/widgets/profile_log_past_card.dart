@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class ProfileLogPastCard extends StatelessWidget {
   const ProfileLogPastCard({super.key});
@@ -14,6 +15,8 @@ class ProfileLogPastCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () {
+          context.read<AppHaptics>().selection();
+
           final bulkState = context.read<BulkMunroUpdateState>();
           final munroCompletionState = context.read<MunroCompletionState>();
           final munroState = context.read<MunroState>();

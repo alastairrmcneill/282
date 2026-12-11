@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -13,6 +14,7 @@ class NotificationIconButton extends StatelessWidget {
     final notificationsState = context.watch<NotificationsState>();
     return IconButton(
       onPressed: () {
+        context.read<AppHaptics>().success();
         notificationsState.getUserNotifications();
         Navigator.of(context).pushNamed(NotificationsScreen.route);
       },

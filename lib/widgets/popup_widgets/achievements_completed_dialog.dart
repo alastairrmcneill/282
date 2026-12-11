@@ -6,6 +6,7 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/achievements/state/achievements_state.dart';
 import 'package:two_eight_two/screens/achievements/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class AchievementsCompletedDialog extends StatefulWidget {
   final List<Achievement> recentlyCompletedAchievements;
@@ -27,7 +28,13 @@ class _AchievementsCompletedDialogState extends State<AchievementsCompletedDialo
     super.initState();
     _confettiController = ConfettiController(duration: const Duration(seconds: 1));
     _pageController = PageController(viewportFraction: _multiple ? 0.85 : 1.0);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _confettiController.play());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<AppHaptics>().heavy();
+      _confettiController.play();
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (mounted) context.read<AppHaptics>().success();
+      });
+    });
   }
 
   @override
@@ -38,6 +45,7 @@ class _AchievementsCompletedDialogState extends State<AchievementsCompletedDialo
   }
 
   void _acknowledgeAndPop() {
+    context.read<AppHaptics>().selection();
     final achievementsState = context.read<AchievementsState>();
     for (final achievement in widget.recentlyCompletedAchievements) {
       achievementsState.acknowledgeAchievement(achievement: achievement);
@@ -175,7 +183,10 @@ class _AchievementsCompletedDialogState extends State<AchievementsCompletedDialo
         mainAxisSize: MainAxisSize.min,
         children: [
           GestureDetector(
-            onTap: _navigateToAchievements,
+            onTap: () {
+              context.read<AppHaptics>().selection();
+              _navigateToAchievements();
+            },
             child: AchievementBadgeIcon(
               achievement: achievement,
               containerSize: 120,

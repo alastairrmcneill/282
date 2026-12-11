@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/screens/munro_challenge/widgets/widgets.dart';
@@ -28,8 +29,15 @@ class _CreateMunroChallengeScreenState
   }
 
   void _save(AchievementsState achievementsState) {
+    final haptics = context.read<AppHaptics>();
     achievementsState.setAchievementFormCount = _goal;
-    achievementsState.setMunroChallenge();
+    achievementsState.setMunroChallenge().then((_) {
+      if (achievementsState.status == AchievementsStatus.error) {
+        haptics.error();
+      } else {
+        haptics.success();
+      }
+    });
     Navigator.of(context).pop();
   }
 
@@ -77,6 +85,7 @@ class _CreateMunroChallengeScreenState
                 ),
                 child: BottomButtonBar(
                   child: PrimaryButton(
+                    haptic: false,
                     onPressed: () => _save(achievementsState),
                     child: const Text('Save Goal'),
                   ),

@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -27,12 +29,16 @@ class GroupFilterBottomBar extends StatelessWidget {
         child: Row(
           children: [
             TextButton(
-              onPressed: onClear,
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                onClear();
+              },
               child: const Text("Clear"),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: PrimaryButton(
+                scale: 0.94,
                 onPressed: onConfirm,
                 child: Text(
                   "View Munros ($selectedCount ${selectedCount == 1 ? 'friend' : 'friends'})",

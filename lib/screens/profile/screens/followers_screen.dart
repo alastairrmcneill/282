@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/profile/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -84,11 +85,15 @@ class _FollowersFollowingScreenState extends State<FollowersFollowingScreen> wit
       actions: [
         IconButton(
           icon: const Icon(PhosphorIconsRegular.magnifyingGlass),
-          onPressed: () => Navigator.of(context).pushNamed(UserSearchScreen.route),
+          onPressed: () {
+            context.read<AppHaptics>().success();
+            Navigator.of(context).pushNamed(UserSearchScreen.route);
+          },
         ),
       ],
       bottom: TabBar(
         controller: _tabController,
+        onTap: (_) => context.read<AppHaptics>().selection(),
         tabs: const [
           Tab(text: "Following"),
           Tab(text: "Followers"),
@@ -224,10 +229,13 @@ class _UserTile extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return InkWell(
-      onTap: () => Navigator.of(context).pushNamed(
-        ProfileScreen.route,
-        arguments: ProfileScreenArgs(userId: userId),
-      ),
+      onTap: () {
+        context.read<AppHaptics>().selection();
+        Navigator.of(context).pushNamed(
+          ProfileScreen.route,
+          arguments: ProfileScreenArgs(userId: userId),
+        );
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Row(

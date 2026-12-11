@@ -6,6 +6,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/app_cached_image.dart';
 
 class MunroCompletedTile extends StatelessWidget {
@@ -35,10 +36,13 @@ class MunroCompletedTile extends StatelessWidget {
     );
 
     return InkWell(
-      onTap: () => Navigator.of(context).pushNamed(
-        MunroScreen.route,
-        arguments: MunroScreenArgs(munro: munro),
-      ),
+      onTap: () {
+        context.read<AppHaptics>().selection();
+        Navigator.of(context).pushNamed(
+          MunroScreen.route,
+          arguments: MunroScreenArgs(munro: munro),
+        );
+      },
       child: Card(
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(

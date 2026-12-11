@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
@@ -26,6 +27,7 @@ class GoogleSignInButton extends StatelessWidget {
           ),
         ),
         onPressed: () async {
+          context.read<AppHaptics>().success();
           final authResult = await context.read<AuthState>().signInWithGoogle(
               source: gateSource != null ? AnalyticsSource.inAppOnboarding : null, gateSource: gateSource);
           if (authResult.success && authResult.showOnboarding && authResult.userId != null) {

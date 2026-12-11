@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/create_post/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class CreatePostDurationPicker extends StatelessWidget {
@@ -33,6 +34,8 @@ class CreatePostDurationPicker extends StatelessWidget {
           ),
           readOnly: true,
           onTap: () async {
+            context.read<AppHaptics>().selection();
+
             final Duration? duration = await showDialog<Duration>(
               context: context,
               builder: (context) => DurationPickerDialog(initialDuration: pickedDuration),

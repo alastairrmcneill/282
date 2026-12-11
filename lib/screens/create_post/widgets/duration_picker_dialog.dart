@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 
@@ -70,6 +72,7 @@ class _DurationPickerDialogState extends State<DurationPickerDialog> {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
+                    context.read<AppHaptics>().success();
                     final duration = Duration(
                       hours: _hours,
                       minutes: _minutes,

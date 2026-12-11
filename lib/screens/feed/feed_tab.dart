@@ -5,6 +5,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/feed/screens/feed_list_view.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/feed/widgets/widgets.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
 
 class FeedTab extends StatefulWidget {
@@ -62,6 +63,7 @@ class _FeedTabState extends State<FeedTab> with SingleTickerProviderStateMixin {
               children: [
                 TabBar(
                   controller: _tabController,
+                  onTap: (_) => context.read<AppHaptics>().selection(),
                   isScrollable: true,
                   dividerColor: context.colors.divider,
                   tabAlignment: TabAlignment.start,
