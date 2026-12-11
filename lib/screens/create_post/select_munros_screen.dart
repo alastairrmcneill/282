@@ -291,24 +291,21 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
           ),
         ),
         child: BottomButtonBar(
-          child: SizedBox(
-            height: 48,
-            child: FilledButton(
-              onPressed: () {
-                context.read<AppHaptics>().success();
-                context.read<Analytics>().track(AnalyticsEvent.createPostMunrosSelected, props: {
-                  AnalyticsProp.munroId: widget.mainMunro.id,
-                  AnalyticsProp.commonlyClimbedWithCount: commonlyClimbedWith.length,
-                  AnalyticsProp.selectedMunroCount: createPostState.selectedMunroIds.length,
-                });
-                Navigator.of(context).pushNamed(CreatePostScreen.route);
-              },
-              child: const Text(
-                'Continue',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
+          child: PrimaryButton(
+            onPressed: () {
+              context.read<AppHaptics>().success();
+              context.read<Analytics>().track(AnalyticsEvent.createPostMunrosSelected, props: {
+                AnalyticsProp.munroId: widget.mainMunro.id,
+                AnalyticsProp.commonlyClimbedWithCount: commonlyClimbedWith.length,
+                AnalyticsProp.selectedMunroCount: createPostState.selectedMunroIds.length,
+              });
+              Navigator.of(context).pushNamed(CreatePostScreen.route);
+            },
+            child: const Text(
+              'Continue',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),

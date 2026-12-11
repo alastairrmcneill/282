@@ -31,7 +31,7 @@ class _PressableScaleState extends State<PressableScale> {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration = _down ? AppMotion.fast : AppMotion.base;
+    final duration = _down ? context.motion.fast : context.motion.base;
 
     return Listener(
       onPointerDown: (event) {
@@ -49,11 +49,11 @@ class _PressableScaleState extends State<PressableScale> {
       child: AnimatedOpacity(
         opacity: _down ? widget.pressedOpacity : 1,
         duration: duration,
-        curve: AppMotion.standard,
+        curve: context.motion.standard,
         child: AnimatedScale(
           scale: _down && !reduceMotion ? widget.scale : 1,
           duration: duration,
-          curve: _down ? AppMotion.standard : AppMotion.emphasised,
+          curve: _down ? context.motion.standard : context.motion.emphasised,
           child: widget.child,
         ),
       ),

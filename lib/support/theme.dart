@@ -1,9 +1,19 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:two_eight_two/support/row_highlight_splash.dart';
+
+final _noPressedTint = WidgetStateProperty.resolveWith<Color?>(
+  (states) => states.contains(WidgetState.pressed) ? Colors.transparent : null,
+);
 
 class MyTheme {
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
+      splashFactory: Platform.isIOS ? RowHighlightSplash.splashFactory : null,
+      splashColor: Platform.isIOS ? AppColors.light.textPrimary.withValues(alpha: 0.12) : null,
+      highlightColor: Platform.isIOS ? Colors.transparent : null,
       primaryColor: Colors.green,
       colorScheme: const ColorScheme.light().copyWith(
         primary: const Color.fromARGB(255, 43, 128, 46),
@@ -20,6 +30,7 @@ class MyTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           backgroundColor: AppColors.light.accent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
@@ -28,10 +39,11 @@ class MyTheme {
           iconColor: Colors.white,
           foregroundColor: Colors.white,
           elevation: 1,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           backgroundColor: AppColors.light.accent,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
@@ -39,10 +51,11 @@ class MyTheme {
           ),
           textStyle: textTheme.labelLarge,
           elevation: 0,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           foregroundColor: AppColors.light.textPrimary,
           backgroundColor: AppColors.light.surface,
           shape: RoundedRectangleBorder(
@@ -51,7 +64,7 @@ class MyTheme {
           side: BorderSide(color: AppColors.light.border, width: 0.65),
           textStyle: textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w500),
           elevation: 0,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -289,6 +302,9 @@ class MyTheme {
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
+      splashFactory: Platform.isIOS ? RowHighlightSplash.splashFactory : null,
+      splashColor: Platform.isIOS ? AppColors.dark.textPrimary.withValues(alpha: 0.12) : null,
+      highlightColor: Platform.isIOS ? Colors.transparent : null,
       primaryColor: Colors.green,
       colorScheme: const ColorScheme.dark().copyWith(
         primary: AppColors.dark.accent,
@@ -305,6 +321,7 @@ class MyTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           backgroundColor: AppColors.dark.accent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
@@ -313,10 +330,11 @@ class MyTheme {
           iconColor: Colors.white,
           foregroundColor: Colors.white,
           elevation: 1,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           backgroundColor: AppColors.dark.accent,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
@@ -324,10 +342,11 @@ class MyTheme {
           ),
           textStyle: textTheme.labelLarge,
           elevation: 0,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           foregroundColor: AppColors.dark.textPrimary,
           backgroundColor: AppColors.dark.surface,
           shape: RoundedRectangleBorder(
@@ -336,7 +355,7 @@ class MyTheme {
           side: BorderSide(color: AppColors.dark.border, width: 0.65),
           textStyle: textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w500),
           elevation: 0,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -723,12 +742,26 @@ class MyDarkColors extends AppColors {
 }
 
 class AppMotion {
-  static Duration get fast => const Duration(milliseconds: 100);
-  static Duration get base => const Duration(milliseconds: 200);
-  static Duration get slow => const Duration(milliseconds: 320);
-  static Duration get celebrate => const Duration(milliseconds: 600);
+  final bool isReduced;
+  const AppMotion._(this.isReduced);
 
-  static Curve get standard => Curves.easeOutCubic;
-  static Curve get emphasised => Curves.easeOutBack;
-  static Curve get exit => Curves.easeInCubic;
+  static const AppMotion reduced = AppMotion._(true);
+  static const AppMotion normal = AppMotion._(false);
+
+  Duration get fast => _duration(100);
+  Duration get base => _duration(200);
+  Duration get slow => _duration(320);
+  Duration get celebrate => _duration(600);
+
+  Curve get standard => Curves.easeOutCubic;
+  Curve get emphasised => Curves.easeOutBack;
+  Curve get exit => Curves.easeInCubic;
+
+  Duration _duration(int milliseconds) {
+    return isReduced ? Duration.zero : Duration(milliseconds: milliseconds);
+  }
+}
+
+extension AppMotionExtension on BuildContext {
+  AppMotion get motion => MediaQuery.disableAnimationsOf(this) ? AppMotion.reduced : AppMotion.normal;
 }
