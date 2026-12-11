@@ -57,7 +57,7 @@ class ProfileYearInReviewCard extends StatelessWidget {
                     Text('$year', style: AppTextStyles.yearInReviewDisplay.copyWith(fontSize: 72)),
                     const SizedBox(height: 12),
                     Text(
-                      'Your year on the hills is ready',
+                      'Your year in the hills is ready',
                       style: AppTextStyles.yearInReviewSubtitle.copyWith(color: colors.yearInReviewTextMuted),
                     ),
                   ],

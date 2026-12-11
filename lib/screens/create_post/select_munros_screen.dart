@@ -188,7 +188,6 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
                     munro: munro,
                     isSelected: selected,
                     onTap: () {
-                      context.read<AppHaptics>().selection();
                       if (selected) {
                         createPostState.removeMunro(munro.id);
                       } else {
@@ -235,7 +234,6 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
                     munro: munro,
                     isSelected: selected,
                     onTap: () {
-                      context.read<AppHaptics>().selection();
                       if (selected) {
                         createPostState.removeMunro(munro.id);
                       } else {
@@ -293,7 +291,6 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
         child: BottomButtonBar(
           child: PrimaryButton(
             onPressed: () {
-              context.read<AppHaptics>().success();
               context.read<Analytics>().track(AnalyticsEvent.createPostMunrosSelected, props: {
                 AnalyticsProp.munroId: widget.mainMunro.id,
                 AnalyticsProp.commonlyClimbedWithCount: commonlyClimbedWith.length,

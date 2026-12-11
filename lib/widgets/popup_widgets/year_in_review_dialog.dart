@@ -68,7 +68,7 @@ class YearInReviewDialog extends StatelessWidget {
                     ),
                     Text('$year', style: AppTextStyles.yearInReviewDisplay),
                     const SizedBox(height: 16),
-                    Text('Your year on the hills is ready', style: AppTextStyles.yearInReviewHeadline),
+                    Text('Your year in the hills is ready', style: AppTextStyles.yearInReviewHeadline),
                     const SizedBox(height: 8),
                     Text(
                       'Your summits, biggest days and favourite areas from $year, all in one place.',

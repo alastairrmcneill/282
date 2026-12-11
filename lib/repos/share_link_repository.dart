@@ -27,7 +27,7 @@ class ShareLinkRepository {
   Future<String> createYearInReviewLink(int year) async {
     final buo = BranchUniversalObject(
       canonicalIdentifier: 'year-in-review/$year',
-      title: 'Your $year on the hills',
+      title: 'Your $year in the hills',
       contentDescription: 'See your Year in Review on 282.',
       contentMetadata: BranchContentMetaData()..addCustomMetadata('year', year),
       publiclyIndex: true,

@@ -60,7 +60,7 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
 
         if (mounted) {
           final link = await context.read<ShareState>().createYearInReviewLink(year: year);
-          final text = link == null ? 'My $year on the hills with 282' : 'My $year on the hills with 282 - $link';
+          final text = link == null ? 'My $year in the hills with 282' : 'My $year in the hills with 282 - $link';
           final result = await SharePlus.instance.share(
             ShareParams(
               files: [XFile(file.path, mimeType: 'image/png')],

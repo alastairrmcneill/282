@@ -412,6 +412,12 @@ class AppRouter {
           settings: settings,
         );
 
+      case HapticsSettingsScreen.route:
+        return MaterialPageRoute(
+          builder: (_) => const HapticsSettingsScreen(),
+          settings: settings,
+        );
+
       default:
         return MaterialPageRoute(
           builder: (_) => HomeScreen(startingIndex: 0),
