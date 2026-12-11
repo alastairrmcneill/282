@@ -53,6 +53,21 @@ class MockShareLinkRepository extends _i1.Mock
       ) as _i3.Future<String>);
 
   @override
+  _i3.Future<String> createYearInReviewLink(int? year) => (super.noSuchMethod(
+        Invocation.method(
+          #createYearInReviewLink,
+          [year],
+        ),
+        returnValue: _i3.Future<String>.value(_i4.dummyValue<String>(
+          this,
+          Invocation.method(
+            #createYearInReviewLink,
+            [year],
+          ),
+        )),
+      ) as _i3.Future<String>);
+
+  @override
   _i3.Future<String> createMunroLink(int? munroId) => (super.noSuchMethod(
         Invocation.method(
           #createMunroLink,

@@ -12,6 +12,14 @@ final class OpenMunroIntent extends NavigationIntent {
   String get dedupeKey => 'open_munro:$munroId';
 }
 
+final class OpenYearInReviewIntent extends NavigationIntent {
+  final int year;
+  const OpenYearInReviewIntent({required this.year});
+
+  @override
+  String get dedupeKey => 'open_year_in_review:$year';
+}
+
 final class RefreshHomeIntent extends NavigationIntent {
   const RefreshHomeIntent();
 

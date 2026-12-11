@@ -67,6 +67,27 @@ class StartupOverlayPolicies {
     }
   }
 
+  void maybeEnqueueYearInReview({String? userId, List<MunroCompletion>? munroCompletions, DateTime? now}) {
+    // Check date
+    int year = _remoteConfig.config.yearInReviewYear;
+
+    now ??= DateTime.now();
+    DateTime startDate = DateTime(year, 12, 1);
+    DateTime endDate = DateTime(year + 1, 1, 31);
+
+    if (_appFlagsRepository.hasShownYearInReviewPrompt(year)) return;
+    if (now.isBefore(startDate) || now.isAfter(endDate)) return;
+
+    // Checked logged in user
+    if (userId == null) return;
+
+    // Check number of munros done this year
+    if (munroCompletions == null) return;
+    if (munroCompletions.where((e) => e.dateTimeCompleted.year == year).length < 2) return;
+
+    _overlayIntentState.enqueue(YearInReviewOverlayIntent(year: year));
+  }
+
   static const int _kFeedbackSurveyMinOpens = 3;
 
   void maybeEnqueueAppSurvey() {

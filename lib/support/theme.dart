@@ -568,6 +568,68 @@ final textTheme = TextTheme(
   labelSmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, height: 1.33),
 );
 
+abstract class AppTextStyles {
+  // Year in review styles carry no colour; the screen sets white as the default text colour.
+  static const TextStyle yearInReviewHero = TextStyle(
+    fontSize: 132,
+    fontWeight: FontWeight.w800,
+    height: 0.95,
+    letterSpacing: -6,
+  );
+  static const TextStyle yearInReviewDisplay = TextStyle(
+    fontSize: 96,
+    fontWeight: FontWeight.w800,
+    height: 0.95,
+    letterSpacing: -4,
+  );
+  static const TextStyle yearInReviewHeadlineLarge = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    height: 1.25,
+  );
+  static const TextStyle yearInReviewHeadline = TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    height: 1.33,
+  );
+  static const TextStyle yearInReviewStat = TextStyle(
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 1,
+  );
+  static const TextStyle yearInReviewTitle = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+  );
+  static const TextStyle yearInReviewSubtitle = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    height: 1.5,
+  );
+  static const TextStyle yearInReviewBody = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+  );
+  static const TextStyle yearInReviewBodySmall = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.43,
+  );
+  static const TextStyle yearInReviewCaption = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.33,
+  );
+  static const TextStyle yearInReviewEyebrow = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    height: 1.33,
+    letterSpacing: 2,
+  );
+}
+
 abstract class AppColors {
   const AppColors();
 
@@ -584,10 +646,21 @@ abstract class AppColors {
   Color get border;
   Color get divider;
   Color get starColor;
-  // LinearGradient get overlayGradient;
+
+  // Year in review has its own palette that is the same in light and dark mode.
+  Color get yearInReviewAccent => const Color(0xFF6EE7B7); // emerald-300
+  Color get yearInReviewAccentMuted => const Color(0x736EE7B7); // emerald-300 at 45% opacity
+  Color get yearInReviewAccentFaint => const Color(0x146EE7B7); // emerald-300 at 8% opacity
+  Color get yearInReviewDeep => const Color(0xFF064E3B); // emerald-900
+  Color get yearInReviewGradientStart => const Color(0xFF065F46); // emerald-800
+  Color get yearInReviewGradientEnd => const Color(0xFF0F172A); // slate-900
+  Color get yearInReviewShadow => const Color(0xFF020617); // slate-950
+  Color get yearInReviewText => const Color(0xFFFFFFFF); // white
+  Color get yearInReviewTextMuted => const Color(0xB3FFFFFF); // white at 70% opacity
+  Color get yearInReviewSurface => const Color(0x1FFFFFFF); // white at 12% opacity
 }
 
-class MyLightColors implements AppColors {
+class MyLightColors extends AppColors {
   const MyLightColors();
 
   @override
@@ -618,7 +691,7 @@ class MyLightColors implements AppColors {
   //     );
 }
 
-class MyDarkColors implements AppColors {
+class MyDarkColors extends AppColors {
   const MyDarkColors();
 
   @override

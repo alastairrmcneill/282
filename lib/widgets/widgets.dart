@@ -10,6 +10,8 @@ export 'popup_widgets/achievements_completed_dialog.dart';
 export 'popup_widgets/annual_munro_challenge_dialog.dart';
 export 'popup_widgets/blocking_loading_overlay.dart';
 export 'popup_widgets/review_sentiment_dialog.dart';
+export 'popup_widgets/year_in_review_dialog.dart';
+export 'year_in_review_ridge.dart';
 export 'loading_widget.dart';
 export 'centered_text.dart';
 export 'circle_profile_piucture.dart';

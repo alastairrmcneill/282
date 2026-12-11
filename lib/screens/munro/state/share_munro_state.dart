@@ -31,6 +31,15 @@ class ShareState extends ChangeNotifier {
     }
   }
 
+  Future<String?> createYearInReviewLink({required int year}) async {
+    try {
+      return await _shareLinkRepository.createYearInReviewLink(year);
+    } catch (error, stackTrace) {
+      _logger.error('Failed to create share link', error: error, stackTrace: stackTrace);
+      return null;
+    }
+  }
+
   Future<String?> createMunroLink({required int munroId, required String munroName}) async {
     try {
       _analytics.track(AnalyticsEvent.munroShared, props: {

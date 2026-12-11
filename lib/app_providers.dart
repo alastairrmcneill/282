@@ -49,6 +49,7 @@ List<SingleChildWidget> buildRepositories(
       Provider(create: (_) => UserAchievementsRepository(client)),
       Provider(create: (_) => GlobalCompletionCountRepository(client)),
       Provider(create: (_) => OnboardingRepository(client)),
+      Provider(create: (_) => YearInReviewRepository(client)),
       Provider(create: (_) => SettingsRepository(sharedPreferences)),
       Provider(create: (_) => AppFlagsRepository(sharedPreferences)),
       Provider(create: (_) => LocalStorageRepository(sharedPreferences)),
