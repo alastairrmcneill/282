@@ -114,12 +114,17 @@ class _MunroWeatherWidgetState extends State<MunroWeatherWidget> {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(7),
+                    padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
                     child: Column(
                       children: [
-                        Text(
-                          weather.date.dayOfWeekShort(),
-                          style: Theme.of(context).textTheme.labelLarge!,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            weather.date.dayOfWeekShort(),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: Theme.of(context).textTheme.labelLarge!,
+                          ),
                         ),
                         const SizedBox(height: 5),
                         Text(

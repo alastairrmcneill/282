@@ -11,7 +11,7 @@ class AchievementBadgeIcon extends StatelessWidget {
   const AchievementBadgeIcon({
     super.key,
     required this.achievement,
-    this.containerSize = 52,
+    this.containerSize = 60,
     this.iconSize = 24,
   });
 
@@ -20,11 +20,11 @@ class AchievementBadgeIcon extends StatelessWidget {
     final colors = context.colors;
     final isCompleted = achievement.completed;
 
-    final badgeImage = Image.asset(
-      'assets/badges/${achievement.achievementId}.png',
+    return Image.asset(
+      'assets/badges/${isCompleted ? achievement.achievementId : 'lock'}.png',
       width: containerSize,
       height: containerSize,
-      fit: BoxFit.cover,
+      fit: BoxFit.fitHeight,
       alignment: Alignment.center,
       // Falls back to the generic type icon if achievementId has no matching PNG in assets/badges/.
       errorBuilder: (context, error, stackTrace) => Icon(
@@ -33,12 +33,5 @@ class AchievementBadgeIcon extends StatelessWidget {
         color: isCompleted ? colors.accent : colors.middleGrey,
       ),
     );
-
-    return isCompleted
-        ? badgeImage
-        : ColorFiltered(
-            colorFilter: const ColorFilter.mode(Colors.grey, BlendMode.saturation),
-            child: badgeImage,
-          );
   }
 }

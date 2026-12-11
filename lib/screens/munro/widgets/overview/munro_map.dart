@@ -9,6 +9,7 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class MunroMapWidget extends StatefulWidget {
   final Munro munro;
@@ -92,19 +93,21 @@ class _MunroMapWidgetState extends State<MunroMapWidget> {
           child: SizedBox(
             height: 150,
             width: double.infinity,
-            child: MapWidget(
-              onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.munroOverviewMap, data),
-              key: const ValueKey("munroMapWidget"),
-              styleUri: _activeStyleUri(context),
-              cameraOptions: CameraOptions(
-                center: Point(coordinates: Position(widget.munro.lng, widget.munro.lat)),
-                zoom: 9,
+            child: HideWhenCovered(
+              child: MapWidget(
+                onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.munroOverviewMap, data),
+                key: const ValueKey("munroMapWidget"),
+                styleUri: _activeStyleUri(context),
+                cameraOptions: CameraOptions(
+                  center: Point(coordinates: Position(widget.munro.lng, widget.munro.lat)),
+                  zoom: 9,
+                ),
+                onMapCreated: _onMapCreated,
+                onTapListener: (_) {
+                  context.read<AppHaptics>().selection();
+                  _openFullMap();
+                },
               ),
-              onMapCreated: _onMapCreated,
-              onTapListener: (_) {
-                context.read<AppHaptics>().selection();
-                _openFullMap();
-              },
             ),
           ),
         ),

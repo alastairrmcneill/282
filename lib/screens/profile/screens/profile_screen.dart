@@ -190,7 +190,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
             const SliverToBoxAdapter(child: ProfileHeaderSection()),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Column(
                   children: [
                     if (canViewYearInReview) const ProfileYearInReviewCard(),
@@ -300,38 +300,41 @@ class _PostsTab extends StatelessWidget {
             delegate: SliverChildBuilderDelegate(
               (context, index) {
                 final post = profileState.posts[index];
-                return PostWidget(
-                  post: post,
-                  inFeed: false,
-                  onEdit: () async {
-                    final createPostState = context.read<CreatePostState>();
-                    final settingsState = context.read<SettingsState>();
-                    createPostState.reset();
-                    createPostState.loadPost = post;
-                    createPostState.setPostPrivacy = settingsState.defaultPostVisibility;
-                    final result = await Navigator.of(context).pushNamed(CreatePostScreen.route);
-                    if (result is Post) {
-                      context.read<ProfileState>().updatePost(result);
-                    }
-                  },
-                  onDelete: () async {
-                    final createPostState = context.read<CreatePostState>();
-                    await createPostState.deletePost(post: post);
-                    context.read<ProfileState>().removePost(post);
-                  },
-                  onLikeTap: () async {
-                    if (userLikeState.likedPosts.contains(post.uid)) {
-                      userLikeState.unLikePost(
-                        post: post,
-                        onPostUpdated: context.read<ProfileState>().updatePost,
-                      );
-                    } else {
-                      userLikeState.likePost(
-                        post: post,
-                        onPostUpdated: context.read<ProfileState>().updatePost,
-                      );
-                    }
-                  },
+                return Padding(
+                  padding: EdgeInsets.only(top: index == 0 ? 16 : 0),
+                  child: PostWidget(
+                    post: post,
+                    inFeed: false,
+                    onEdit: () async {
+                      final createPostState = context.read<CreatePostState>();
+                      final settingsState = context.read<SettingsState>();
+                      createPostState.reset();
+                      createPostState.loadPost = post;
+                      createPostState.setPostPrivacy = settingsState.defaultPostVisibility;
+                      final result = await Navigator.of(context).pushNamed(CreatePostScreen.route);
+                      if (result is Post) {
+                        context.read<ProfileState>().updatePost(result);
+                      }
+                    },
+                    onDelete: () async {
+                      final createPostState = context.read<CreatePostState>();
+                      await createPostState.deletePost(post: post);
+                      context.read<ProfileState>().removePost(post);
+                    },
+                    onLikeTap: () async {
+                      if (userLikeState.likedPosts.contains(post.uid)) {
+                        userLikeState.unLikePost(
+                          post: post,
+                          onPostUpdated: context.read<ProfileState>().updatePost,
+                        );
+                      } else {
+                        userLikeState.likePost(
+                          post: post,
+                          onPostUpdated: context.read<ProfileState>().updatePost,
+                        );
+                      }
+                    },
+                  ),
                 );
               },
               childCount: profileState.posts.length,

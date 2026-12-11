@@ -13,6 +13,7 @@ import 'package:two_eight_two/screens/explore/screens/map_shimmer_loader.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class MapboxMapScreen extends StatefulWidget {
   final FocusNode searchFocusNode;
@@ -345,24 +346,26 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
 
                 return Stack(
                   children: [
-                    MapWidget(
-                      onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.exploreMap, data),
-                      key: const ValueKey("mapWidget"),
-                      onMapCreated: (MapboxMap mapboxMap) => _onMapCreated(
-                        mapboxMap,
-                        munroState,
-                        munroCompletionState,
-                      ),
-                      styleUri: _activeStyleUri(context),
-                      cameraOptions: startingCamera,
-                      onTapListener: (context) {
-                        widget.searchFocusNode.unfocus();
-                        handleMapTap(
-                          context.touchPosition,
+                    HideWhenCovered(
+                      child: MapWidget(
+                        onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.exploreMap, data),
+                        key: const ValueKey("mapWidget"),
+                        onMapCreated: (MapboxMap mapboxMap) => _onMapCreated(
+                          mapboxMap,
                           munroState,
                           munroCompletionState,
-                        );
-                      },
+                        ),
+                        styleUri: _activeStyleUri(context),
+                        cameraOptions: startingCamera,
+                        onTapListener: (context) {
+                          widget.searchFocusNode.unfocus();
+                          handleMapTap(
+                            context.touchPosition,
+                            munroState,
+                            munroCompletionState,
+                          );
+                        },
+                      ),
                     ),
                     Align(
                       alignment: Alignment.bottomCenter,

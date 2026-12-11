@@ -64,7 +64,7 @@ class AchievementProgressCard extends StatelessWidget {
                   textAlign: TextAlign.end,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: isCompleted ? colors.accent : colors.textMuted,
+                    color: colors.accent,
                   ),
                 ),
               ),
@@ -77,9 +77,9 @@ class AchievementProgressCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: progressPct,
                 minHeight: 10,
-                backgroundColor: colors.border.withValues(alpha: 0.5),
+                backgroundColor: context.colors.border,
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  isCompleted ? colors.accent : colors.middleGrey,
+                  colors.accent,
                 ),
               ),
             ),
@@ -95,9 +95,7 @@ class AchievementProgressCard extends StatelessWidget {
           if (criteriaCount == 0 && !isMonthly) ...[
             const SizedBox(height: 4),
             Text(
-              isCompleted
-                  ? 'Achievement earned — well done.'
-                  : 'Keep climbing to unlock this badge.',
+              isCompleted ? 'Achievement earned — well done.' : 'Keep climbing to unlock this badge.',
               style: textTheme.bodySmall?.copyWith(color: colors.middleGrey),
             ),
           ],
