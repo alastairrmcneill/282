@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
@@ -11,8 +10,6 @@ class YearInReviewState extends ChangeNotifier {
   final MunroCompletionState _munroCompletionsState;
   final MunroState _munroState;
   final AchievementsState _achievementState;
-
-  final Analytics _analytics;
   final Logger _logger;
 
   YearInReviewState(
@@ -20,7 +17,6 @@ class YearInReviewState extends ChangeNotifier {
     this._munroCompletionsState,
     this._munroState,
     this._achievementState,
-    this._analytics,
     this._logger,
   ) {
     _munroCompletionsState.addListener(_onCompletionsChanged);
@@ -56,14 +52,6 @@ class YearInReviewState extends ChangeNotifier {
         completions: _munroCompletionsState.munroCompletions,
         achievements: _achievementState.achievements,
         community: community,
-      );
-
-      _analytics.track(
-        AnalyticsEvent.yearInReviewLoad,
-        props: {
-          AnalyticsProp.year: year,
-          AnalyticsProp.munrosClimbedThisYear: _yearInReview!.munrosClimbedThisYear,
-        },
       );
 
       _status = YearInReviewStatus.loaded;

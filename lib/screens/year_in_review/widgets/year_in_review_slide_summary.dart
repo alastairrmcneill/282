@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:js_interop';
 import 'dart:ui';
 
 import 'package:flutter/rendering.dart';
@@ -7,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
@@ -32,10 +34,18 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
   GlobalKey _cardKey = GlobalKey();
   bool _sharing = false;
 
+  void _trackShared(Analytics analytics, String status) {
+    analytics.track(
+      AnalyticsEvent.yearInReviewShared,
+      props: widget.yearInReview.toJson(),
+    );
+  }
+
   void share() async {
     if (_sharing) return;
     setState(() => _sharing = true);
     int year = widget.yearInReview.year;
+    final analytics = context.read<Analytics>();
 
     try {
       final boundary = _cardKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
@@ -51,15 +61,17 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
         if (mounted) {
           final link = await context.read<ShareState>().createYearInReviewLink(year: year);
           final text = link == null ? 'My $year on the hills with 282' : 'My $year on the hills with 282 - $link';
-          await SharePlus.instance.share(
+          final result = await SharePlus.instance.share(
             ShareParams(
               files: [XFile(file.path, mimeType: 'image/png')],
               text: text,
             ),
           );
+          _trackShared(analytics, result.status.name);
         }
       }
     } catch (error, stackTrace) {
+      _trackShared(analytics, AnalyticsShareStatus.failed);
       if (!mounted) return;
       context.read<Logger>().error('Error sharing Year in Review', error: error, stackTrace: stackTrace);
       showSnackBar(context, 'Error sharing Year in Review');

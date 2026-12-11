@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -10,12 +11,14 @@ import 'package:two_eight_two/widgets/widgets.dart';
 
 class YearInReviewScreenArgs {
   final int year;
-  YearInReviewScreenArgs({required this.year});
+  final String source;
+  YearInReviewScreenArgs({required this.year, required this.source});
 }
 
 class YearInReviewScreen extends StatefulWidget {
   static const String route = '/year-in-review';
-  const YearInReviewScreen({super.key});
+  final String source;
+  const YearInReviewScreen({super.key, required this.source});
 
   @override
   State<YearInReviewScreen> createState() => _YearInReviewScreenState();
@@ -26,28 +29,56 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
 
   final PageController _pageController = PageController();
   late final AnimationController _timer = AnimationController(vsync: this, duration: _slideDuration);
+  late final YearInReviewState _state;
+  late final Analytics _analytics;
   int currentIndex = 0;
-  int _slideCount = 0;
+  List<YearInReviewSlide> _slideIds = [];
   bool _timerStarted = false;
+  int? _navigationTarget;
+  DateTime _slideShownAt = DateTime.now();
+  String _closeMethod = AnalyticsNavigation.systemBack;
 
   @override
   void initState() {
     super.initState();
+    _state = context.read<YearInReviewState>();
+    _analytics = context.read<Analytics>();
+    _analytics.track(
+      AnalyticsEvent.yearInReviewOpened,
+      props: {AnalyticsProp.year: _state.year, AnalyticsProp.source: widget.source},
+    );
     _timer.addStatusListener((status) {
-      if (status == AnimationStatus.completed && currentIndex < _slideCount - 1) {
-        _goToPage(currentIndex + 1);
+      if (status == AnimationStatus.completed && currentIndex < _slideIds.length - 1) {
+        _goToPage(currentIndex + 1, AnalyticsNavigation.autoAdvance);
       }
     });
   }
 
   @override
   void dispose() {
+    if (_slideIds.isNotEmpty) _trackSlideViewed(_closeMethod);
+    _analytics.track(
+      AnalyticsEvent.yearInReviewClosed,
+      props: {
+        ..._analyticsProps,
+        AnalyticsProp.source: widget.source,
+        AnalyticsProp.status: _state.status.name,
+        AnalyticsProp.method: _closeMethod,
+        if (_slideIds.isNotEmpty) ...{
+          AnalyticsProp.stepName: _slideIds[currentIndex].name,
+          AnalyticsProp.stepNumber: currentIndex + 1,
+          AnalyticsProp.slideCount: _slideIds.length,
+        },
+      },
+    );
     _timer.dispose();
     _pageController.dispose();
     super.dispose();
   }
 
-  void _goToPage(int index) {
+  void _goToPage(int index, String method) {
+    _trackSlideViewed(method);
+    _navigationTarget = index;
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 300),
@@ -55,8 +86,52 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
     );
   }
 
+  void _onPageChanged(int index) {
+    if (_navigationTarget == null) {
+      _trackSlideViewed(index > currentIndex ? AnalyticsNavigation.swipeForward : AnalyticsNavigation.swipeBack);
+    }
+    // Jumping several slides via the progress bar passes through the slides in between
+    if (_navigationTarget == null || index == _navigationTarget) {
+      _navigationTarget = null;
+      _slideShownAt = DateTime.now();
+    }
+
+    setState(() {
+      currentIndex = index;
+    });
+    _restartTimer();
+  }
+
+  // Sent as the user leaves a slide, so it carries how long they spent on it and how they moved on
+  void _trackSlideViewed(String method) {
+    _analytics.track(
+      AnalyticsEvent.yearInReviewSlideViewed,
+      props: {
+        ..._analyticsProps,
+        AnalyticsProp.stepName: _slideIds[currentIndex].name,
+        AnalyticsProp.stepNumber: currentIndex + 1,
+        AnalyticsProp.slideCount: _slideIds.length,
+        AnalyticsProp.method: method,
+        AnalyticsProp.durationMs: DateTime.now().difference(_slideShownAt).inMilliseconds,
+      },
+    );
+  }
+
+  Map<String, Object?> get _analyticsProps {
+    final yearInReview = _state.yearInReview;
+    return {
+      AnalyticsProp.year: _state.year,
+      if (yearInReview != null) ...yearInReview.toJson(),
+    };
+  }
+
+  void _close() {
+    _closeMethod = AnalyticsNavigation.closeButton;
+    Navigator.of(context).pop();
+  }
+
   void _restartTimer() {
-    if (currentIndex >= _slideCount - 1) {
+    if (currentIndex >= _slideIds.length - 1) {
       _timer.stop();
       _timer.value = 1;
     } else {
@@ -77,10 +152,8 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
                 index: currentIndex,
                 progress: _timer.value,
                 slideCount: slides.length,
-                onClose: () {
-                  Navigator.of(context).pop();
-                },
-                onItemTapped: _goToPage,
+                onClose: _close,
+                onItemTapped: (index) => _goToPage(index, AnalyticsNavigation.progressBar),
               ),
             ),
             Expanded(
@@ -91,7 +164,10 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
                   if (currentIndex == 0 && !rightSide) return;
                   if (currentIndex == slides.length - 1 && rightSide) return;
 
-                  _goToPage(rightSide ? currentIndex + 1 : currentIndex - 1);
+                  _goToPage(
+                    rightSide ? currentIndex + 1 : currentIndex - 1,
+                    rightSide ? AnalyticsNavigation.tapForward : AnalyticsNavigation.tapBack,
+                  );
                 },
                 onLongPressDown: (details) {
                   _timer.stop();
@@ -102,12 +178,7 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
                 child: PageView.builder(
                   controller: _pageController,
                   itemCount: slides.length,
-                  onPageChanged: (index) {
-                    setState(() {
-                      currentIndex = index;
-                    });
-                    _restartTimer();
-                  },
+                  onPageChanged: _onPageChanged,
                   itemBuilder: (context, index) => slides[index],
                 ),
               ),
@@ -147,10 +218,8 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 32),
             child: PrimaryButton(
+              onPressed: _close,
               child: Text('Exit'),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
             ),
           )
         ],
@@ -158,38 +227,46 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
     );
   }
 
-  List<Widget> _buildSlides(YearInReview yearInReview, String firstName) {
+  List<(YearInReviewSlide, Widget)> _buildSlides(YearInReview yearInReview, String firstName) {
     return [
-      YearInReviewSlideIntro(
-        name: firstName,
-        year: yearInReview.year,
-        onContinue: () => _goToPage(currentIndex + 1),
+      (
+        YearInReviewSlide.intro,
+        YearInReviewSlideIntro(
+          name: firstName,
+          year: yearInReview.year,
+          onContinue: () => _goToPage(currentIndex + 1, AnalyticsNavigation.tapToContinue),
+        ),
       ),
-      YearInReviewSlideSummits(yearInReview: yearInReview),
-      YearInReviewSlideHeight(yearInReview: yearInReview),
-      YearInReviewSlideMonths(yearInReview: yearInReview),
-      YearInReviewSlideAreas(yearInReview: yearInReview),
-      YearInReviewSlideHighlights(yearInReview: yearInReview),
+      (YearInReviewSlide.summits, YearInReviewSlideSummits(yearInReview: yearInReview)),
+      (YearInReviewSlide.height, YearInReviewSlideHeight(yearInReview: yearInReview)),
+      (YearInReviewSlide.months, YearInReviewSlideMonths(yearInReview: yearInReview)),
+      (YearInReviewSlide.areas, YearInReviewSlideAreas(yearInReview: yearInReview)),
+      (YearInReviewSlide.highlights, YearInReviewSlideHighlights(yearInReview: yearInReview)),
       if (yearInReview.annualGoal != null && yearInReview.annualGoal! > 0)
-        YearInReviewSlideChallenge(yearInReview: yearInReview),
-      YearInReviewSlideCommunity(yearInReview: yearInReview),
-      YearInReviewSlideSummary(
-        yearInReview: yearInReview,
-        onWatchAgain: () => _goToPage(0),
+        (YearInReviewSlide.challenge, YearInReviewSlideChallenge(yearInReview: yearInReview)),
+      (YearInReviewSlide.community, YearInReviewSlideCommunity(yearInReview: yearInReview)),
+      (
+        YearInReviewSlide.summary,
+        YearInReviewSlideSummary(
+          yearInReview: yearInReview,
+          onWatchAgain: () => _goToPage(0, AnalyticsNavigation.watchAgain),
+        ),
       ),
     ];
   }
 
   Widget _buildLoaded(YearInReview yearInReview, String firstName) {
     final slides = _buildSlides(yearInReview, firstName);
-    _slideCount = slides.length;
+    _slideIds = slides.map((slide) => slide.$1).toList();
     if (!_timerStarted) {
       _timerStarted = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _restartTimer();
+        if (!mounted) return;
+        _slideShownAt = DateTime.now();
+        _restartTimer();
       });
     }
-    return _buildPageView(slides);
+    return _buildPageView(slides.map((slide) => slide.$2).toList());
   }
 
   @override
@@ -215,7 +292,7 @@ class _YearInReviewScreenState extends State<YearInReviewScreen> with SingleTick
           YearInReviewStatus.error => _buildError(),
           YearInReviewStatus.empty => YearInReviewEmpty(
               year: state.year,
-              onClose: () => Navigator.of(context).pop(),
+              onClose: _close,
               onLogPastMunros: _logPastMunros,
             ),
           YearInReviewStatus.loaded when yearInReview != null => _buildLoaded(yearInReview, firstName),

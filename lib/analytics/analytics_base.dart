@@ -90,8 +90,11 @@ class AnalyticsEvent {
   static const photoUploadFailed = 'photo_upload_failed';
   static const searchNoResults = 'search_no_results';
   static const mapLoadFailed = 'map_load_failed';
-  static const yearInReviewLoad = 'year_in_review_load';
   static const yearInReviewShared = 'year_in_review_shared';
+  static const yearInReviewOpened = 'year_in_review_opened';
+  static const yearInReviewSlideViewed = 'year_in_review_slide_viewed';
+  static const yearInReviewClosed = 'year_in_review_closed';
+  static const yearInReviewLogMunrosTapped = 'year_in_review_log_munros_tapped';
 }
 
 class AnalyticsProp {
@@ -162,6 +165,10 @@ class AnalyticsProp {
 
   static const year = "year";
   static const munrosClimbedThisYear = "munros_climbed_this_year";
+  static const slideCount = "slide_count";
+  static const durationMs = "duration_ms";
+  static const newMunrosThisYear = "new_munros_this_year";
+  static const uniqueMunrosTotal = "unique_munros_total";
 }
 
 class AnalyticsDialog {
@@ -193,6 +200,29 @@ class AnalyticsSurface {
 class AnalyticsSource {
   static const firstRunOnboarding = 'first_run_onboarding';
   static const inAppOnboarding = 'in_app_onboarding';
+  static const dialog = 'dialog';
+  static const profileCard = 'profile_card';
+  static const shareLink = 'share_link';
+}
+
+class AnalyticsNavigation {
+  static const autoAdvance = 'auto_advance';
+  static const tapForward = 'tap_forward';
+  static const tapBack = 'tap_back';
+  static const swipeForward = 'swipe_forward';
+  static const swipeBack = 'swipe_back';
+  static const progressBar = 'progress_bar';
+  static const tapToContinue = 'tap_to_continue';
+  static const watchAgain = 'watch_again';
+  static const closeButton = 'close_button';
+  static const systemBack = 'system_back';
+}
+
+class AnalyticsShareStatus {
+  static const success = 'success';
+  static const dismissed = 'dismissed';
+  static const unavailable = 'unavailable';
+  static const failed = 'failed';
 }
 
 class AnalyticsResponse {

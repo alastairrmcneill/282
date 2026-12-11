@@ -404,10 +404,9 @@ class AppRouter {
                 ctx.read<MunroCompletionState>(),
                 ctx.read<MunroState>(),
                 ctx.read<AchievementsState>(),
-                ctx.read<Analytics>(),
                 ctx.read<Logger>(),
               )..load(args.year),
-              child: YearInReviewScreen(),
+              child: YearInReviewScreen(source: args.source),
             );
           },
           settings: settings,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -67,6 +68,8 @@ class YearInReviewEmpty extends StatelessWidget {
                   backgroundColor: colors.yearInReviewAccent,
                   foregroundColor: colors.yearInReviewDeep,
                   onPressed: onLogPastMunros,
+                  analyticsEvent: AnalyticsEvent.yearInReviewLogMunrosTapped,
+                  analyticsProperties: {AnalyticsProp.year: year},
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     spacing: 10,

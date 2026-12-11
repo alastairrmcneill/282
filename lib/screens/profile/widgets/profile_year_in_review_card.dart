@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -18,7 +19,7 @@ class ProfileYearInReviewCard extends StatelessWidget {
       onTap: () {
         Navigator.of(context).pushNamed(
           YearInReviewScreen.route,
-          arguments: YearInReviewScreenArgs(year: year),
+          arguments: YearInReviewScreenArgs(year: year, source: AnalyticsSource.profileCard),
         );
       },
       child: Container(

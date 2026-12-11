@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
-import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
@@ -15,7 +14,6 @@ import 'year_in_review_state_test.mocks.dart';
   MunroCompletionState,
   MunroState,
   AchievementsState,
-  Analytics,
   Logger,
 ])
 void main() {
@@ -23,7 +21,6 @@ void main() {
   late MockMunroCompletionState mockMunroCompletionState;
   late MockMunroState mockMunroState;
   late MockAchievementsState mockAchievementsState;
-  late MockAnalytics mockAnalytics;
   late MockLogger mockLogger;
   late YearInReviewState yearInReviewState;
 
@@ -32,6 +29,7 @@ void main() {
   late YearInReviewCommunity sampleCommunity;
 
   const year = 2026;
+
 
   Munro buildMunro(int id, String name, {required String area, required int meters}) => Munro(
         id: id,
@@ -79,14 +77,12 @@ void main() {
     mockMunroCompletionState = MockMunroCompletionState();
     mockMunroState = MockMunroState();
     mockAchievementsState = MockAchievementsState();
-    mockAnalytics = MockAnalytics();
     mockLogger = MockLogger();
     yearInReviewState = YearInReviewState(
       mockYearInReviewRepository,
       mockMunroCompletionState,
       mockMunroState,
       mockAchievementsState,
-      mockAnalytics,
       mockLogger,
     );
 
@@ -130,23 +126,6 @@ void main() {
         expect(yearInReviewState.yearInReview!.communityMostClimbedMunro?.name, 'Ben Nevis');
         verify(mockYearInReviewRepository.getCommunityStats(year)).called(1);
         verifyNever(mockLogger.error(any, error: anyNamed('error'), stackTrace: anyNamed('stackTrace')));
-      });
-
-      test('should track analytics event on successful load', () async {
-        // Arrange
-        when(mockYearInReviewRepository.getCommunityStats(any)).thenAnswer((_) async => sampleCommunity);
-
-        // Act
-        await yearInReviewState.load(year);
-
-        // Assert
-        verify(mockAnalytics.track(
-          AnalyticsEvent.yearInReviewLoad,
-          props: {
-            AnalyticsProp.year: year,
-            AnalyticsProp.munrosClimbedThisYear: 3,
-          },
-        )).called(1);
       });
 
       test('should include annual goal from achievements', () async {
@@ -223,7 +202,6 @@ void main() {
         expect(yearInReviewState.year, year);
         expect(yearInReviewState.yearInReview, isNull);
         verifyNever(mockYearInReviewRepository.getCommunityStats(any));
-        verifyNever(mockAnalytics.track(any, props: anyNamed('props')));
         verifyNever(mockLogger.error(any, error: anyNamed('error'), stackTrace: anyNamed('stackTrace')));
       });
 
@@ -244,7 +222,6 @@ void main() {
           error: anyNamed('error'),
           stackTrace: anyNamed('stackTrace'),
         )).called(1);
-        verifyNever(mockAnalytics.track(any, props: anyNamed('props')));
       });
 
       test('should set status to loading during async operation', () async {
@@ -283,7 +260,8 @@ void main() {
 
         // Act
         onCompletionsChanged();
-        await untilCalled(mockAnalytics.track(any, props: anyNamed('props')));
+        await untilCalled(mockYearInReviewRepository.getCommunityStats(any));
+        await Future<void>.delayed(Duration.zero);
 
         // Assert
         expect(yearInReviewState.status, YearInReviewStatus.loaded);

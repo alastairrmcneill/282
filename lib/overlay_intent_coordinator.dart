@@ -226,7 +226,7 @@ class OverlayIntentCoordinator extends StatelessWidget {
         if (go == true) {
           Navigator.of(navCtx).pushNamed(
             YearInReviewScreen.route,
-            arguments: YearInReviewScreenArgs(year: year),
+            arguments: YearInReviewScreenArgs(year: year, source: AnalyticsSource.dialog),
           );
         }
         return;

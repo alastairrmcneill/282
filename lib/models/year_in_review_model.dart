@@ -51,6 +51,32 @@ class YearInReview {
     required this.milestonesReached,
     required this.annualGoal,
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      YearInReviewFields.year: year,
+      YearInReviewFields.munrosClimbedThisYear: munrosClimbedThisYear,
+      YearInReviewFields.munrosClimbedTotal: munrosClimbedTotal,
+      YearInReviewFields.uniqueMunrosClimbedThisYear: uniqueMunrosClimbedThisYear,
+      YearInReviewFields.uniqueMunrosClimbedTotal: uniqueMunrosClimbedTotal,
+      YearInReviewFields.newMunrosThisYear: newMunrosThisYear,
+      YearInReviewFields.totalHeightMeters: totalHeightMeters,
+      YearInReviewFields.totalHeightFeet: totalHeightFeet,
+      YearInReviewFields.daysInTheHills: daysInTheHills,
+      YearInReviewFields.timeOnTheHill: timeOnTheHill.inSeconds,
+      YearInReviewFields.monthlyMunros: monthlyMunros,
+      YearInReviewFields.highestMunroThisYear: highestMunroThisYear.id,
+      YearInReviewFields.lowestMunroThisYear: lowestMunroThisYear.id,
+      YearInReviewFields.firstDayInTheHills: firstDayInTheHills.toJson(),
+      YearInReviewFields.lastDayInTheHills: lastDayInTheHills?.toJson(),
+      YearInReviewFields.biggestDayInTheHills: biggestDayInTheHills?.toJson(),
+      YearInReviewFields.community: community.toJson(),
+      YearInReviewFields.communityMostClimbedMunro: communityMostClimbedMunro?.id,
+      YearInReviewFields.areas: areas.map((area) => area.toJson()).toList(),
+      YearInReviewFields.milestonesReached: milestonesReached,
+      YearInReviewFields.annualGoal: annualGoal,
+    };
+  }
 }
 
 class YearInReviewArea {
@@ -68,6 +94,16 @@ class YearInReviewArea {
     required this.areaTotal,
   });
 
+  Map<String, dynamic> toJson() {
+    return {
+      YearInReviewAreaFields.name: name,
+      YearInReviewAreaFields.munrosClimbedThisYear: munrosClimbedThisYear,
+      YearInReviewAreaFields.newMunrosThisYear: newMunrosThisYear,
+      YearInReviewAreaFields.munrosClimbedTotal: munrosClimbedTotal,
+      YearInReviewAreaFields.areaTotal: areaTotal,
+    };
+  }
+
   int get munrosClimbedBefore => munrosClimbedTotal - newMunrosThisYear;
   bool get completedThisYear => newMunrosThisYear > 0 && munrosClimbedTotal >= areaTotal;
 }
@@ -80,6 +116,13 @@ class YearInReviewDay {
     required this.date,
     required this.munrosClimbed,
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      YearInReviewDayFields.date: date.toIso8601String(),
+      YearInReviewDayFields.munrosClimbed: munrosClimbed.map((munro) => munro.id).toList(),
+    };
+  }
 }
 
 class YearInReviewCommunity {
@@ -103,6 +146,52 @@ class YearInReviewCommunity {
       mostClimbedMunroId: json[YearInReviewCommunityFields.mostClimbedMunroId] as int?,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      YearInReviewCommunityFields.totalMunrosClimbed: totalMunrosClimbed,
+      YearInReviewCommunityFields.percentile: percentile,
+      YearInReviewCommunityFields.climberCount: climberCount,
+      YearInReviewCommunityFields.mostClimbedMunroId: mostClimbedMunroId,
+    };
+  }
+}
+
+class YearInReviewFields {
+  static const String year = 'year';
+  static const String munrosClimbedThisYear = 'munrosClimbedThisYear';
+  static const String munrosClimbedTotal = 'munrosClimbedTotal';
+  static const String uniqueMunrosClimbedThisYear = 'uniqueMunrosClimbedThisYear';
+  static const String uniqueMunrosClimbedTotal = 'uniqueMunrosClimbedTotal';
+  static const String newMunrosThisYear = 'newMunrosThisYear';
+  static const String totalHeightMeters = 'totalHeightMeters';
+  static const String totalHeightFeet = 'totalHeightFeet';
+  static const String daysInTheHills = 'daysInTheHills';
+  static const String timeOnTheHill = 'timeOnTheHill';
+  static const String monthlyMunros = 'monthlyMunros';
+  static const String highestMunroThisYear = 'highestMunroThisYear';
+  static const String lowestMunroThisYear = 'lowestMunroThisYear';
+  static const String firstDayInTheHills = 'firstDayInTheHills';
+  static const String lastDayInTheHills = 'lastDayInTheHills';
+  static const String biggestDayInTheHills = 'biggestDayInTheHills';
+  static const String community = 'community';
+  static const String communityMostClimbedMunro = 'communityMostClimbedMunro';
+  static const String areas = 'areas';
+  static const String milestonesReached = 'milestonesReached';
+  static const String annualGoal = 'annualGoal';
+}
+
+class YearInReviewAreaFields {
+  static const String name = 'name';
+  static const String munrosClimbedThisYear = 'munrosClimbedThisYear';
+  static const String newMunrosThisYear = 'newMunrosThisYear';
+  static const String munrosClimbedTotal = 'munrosClimbedTotal';
+  static const String areaTotal = 'areaTotal';
+}
+
+class YearInReviewDayFields {
+  static const String date = 'date';
+  static const String munrosClimbed = 'munrosClimbed';
 }
 
 class YearInReviewCommunityFields {
@@ -110,4 +199,16 @@ class YearInReviewCommunityFields {
   static const String percentile = 'percentile';
   static const String climberCount = 'climber_count';
   static const String mostClimbedMunroId = 'most_climbed_munro_id';
+}
+
+enum YearInReviewSlide {
+  intro,
+  summits,
+  height,
+  months,
+  areas,
+  highlights,
+  challenge,
+  community,
+  summary,
 }
