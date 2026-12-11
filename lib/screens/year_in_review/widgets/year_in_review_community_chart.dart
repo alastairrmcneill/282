@@ -14,6 +14,8 @@ class YearInReviewCommunityChart extends StatelessWidget {
   static const double _chartHeight = 120;
   static const double _markerLineHeight = 68;
   static const double _markerHalfWidth = 44;
+  static const Duration _growDuration = Duration(milliseconds: 1400);
+  static const Duration _markerDelay = Duration(milliseconds: 1000);
 
   // Stylised long-tail shape: decorative, not real distribution data.
   static double _barHeight(int index) => math.max(6.0, 100 * math.exp(-index / 5.5));
@@ -50,11 +52,21 @@ class YearInReviewCommunityChart extends StatelessWidget {
                       children: List.generate(
                         _barCount,
                         (i) => Expanded(
-                          child: Container(
-                            height: _barHeight(i),
-                            decoration: BoxDecoration(
-                              color: i < youIndex ? colors.yearInReviewAccent : colors.yearInReviewAccentMuted,
-                              borderRadius: BorderRadius.circular(3),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: 1),
+                            duration: _growDuration,
+                            curve: Interval(i * 0.025, 0.4 + i * 0.025, curve: Curves.easeOutCubic),
+                            builder: (context, scale, child) => Transform.scale(
+                              scaleY: scale,
+                              alignment: Alignment.bottomCenter,
+                              child: child,
+                            ),
+                            child: Container(
+                              height: _barHeight(i),
+                              decoration: BoxDecoration(
+                                color: i < youIndex ? colors.yearInReviewAccent : colors.yearInReviewAccentMuted,
+                                borderRadius: BorderRadius.circular(3),
+                              ),
                             ),
                           ),
                         ),
@@ -63,17 +75,25 @@ class YearInReviewCommunityChart extends StatelessWidget {
                     Positioned(
                       left: markerX - 1,
                       top: 14,
-                      child: Container(width: 2, height: _markerLineHeight, color: colors.yearInReviewText),
+                      child: YearInReviewEntrance(
+                        delay: _markerDelay,
+                        offset: const Offset(0, -0.3),
+                        child: Container(width: 2, height: _markerLineHeight, color: colors.yearInReviewText),
+                      ),
                     ),
                     Positioned(
                       left: pillCenter - _markerHalfWidth,
                       width: _markerHalfWidth * 2,
                       top: -6,
-                      child: Center(
-                        child: YearInReviewPill(
-                          label: 'You · $munrosClimbed',
-                          backgroundColor: colors.yearInReviewText,
-                          foregroundColor: colors.yearInReviewDeep,
+                      child: YearInReviewEntrance(
+                        delay: _markerDelay,
+                        offset: const Offset(0, -1),
+                        child: Center(
+                          child: YearInReviewPill(
+                            label: 'You · $munrosClimbed',
+                            backgroundColor: colors.yearInReviewText,
+                            foregroundColor: colors.yearInReviewDeep,
+                          ),
                         ),
                       ),
                     ),

@@ -11,6 +11,8 @@ class YearInReviewGoalRing extends StatelessWidget {
   const YearInReviewGoalRing({super.key, required this.done, required this.target});
 
   static const double _size = 260;
+  static const Duration _fillDuration = Duration(milliseconds: 1400);
+  static const Duration _badgePopDuration = Duration(milliseconds: 700);
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +25,16 @@ class YearInReviewGoalRing extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: CustomPaint(
-              painter: _RingPainter(
-                progress: progress,
-                trackColor: context.colors.yearInReviewSurface,
-                progressColor: context.colors.yearInReviewAccent,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progress),
+              duration: _fillDuration,
+              curve: Curves.easeOutCubic,
+              builder: (context, animatedProgress, _) => CustomPaint(
+                painter: _RingPainter(
+                  progress: animatedProgress,
+                  trackColor: context.colors.yearInReviewSurface,
+                  progressColor: context.colors.yearInReviewAccent,
+                ),
               ),
             ),
           ),
@@ -36,7 +43,7 @@ class YearInReviewGoalRing extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 6,
               children: [
-                Text('$done', style: AppTextStyles.yearInReviewDisplay),
+                YearInReviewCountUp(value: done, style: AppTextStyles.yearInReviewDisplay),
                 Text(
                   'of $target',
                   style: AppTextStyles.yearInReviewBody.copyWith(
@@ -47,7 +54,22 @@ class YearInReviewGoalRing extends StatelessWidget {
               ],
             ),
           ),
-          if (completed) const Positioned(right: 12, top: 18, child: YearInReviewCheckBadge()),
+          if (completed)
+            Positioned(
+              right: 12,
+              top: 18,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: _fillDuration + _badgePopDuration,
+                curve: Interval(
+                  _fillDuration.inMilliseconds / (_fillDuration + _badgePopDuration).inMilliseconds,
+                  1,
+                  curve: Curves.elasticOut,
+                ),
+                builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+                child: const YearInReviewCheckBadge(),
+              ),
+            ),
         ],
       ),
     );

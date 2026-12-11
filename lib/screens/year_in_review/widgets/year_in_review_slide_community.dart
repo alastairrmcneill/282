@@ -24,8 +24,11 @@ class YearInReviewSlideCommunity extends StatelessWidget {
         ),
         if (percentile != null) ...[
           const SizedBox(height: 6),
-          YearInReviewHeroNumber(
-              value: '${(100 - percentile).clamp(1, 100)}%', style: AppTextStyles.yearInReviewDisplay),
+          YearInReviewHeroNumber.count(
+            count: (100 - percentile).clamp(1, 100),
+            format: (value) => '$value%',
+            style: AppTextStyles.yearInReviewDisplay,
+          ),
           const SizedBox(height: 14),
           Text(
             'You logged more summits than $percentile% of the ${numberFormat.format(community.climberCount)} '

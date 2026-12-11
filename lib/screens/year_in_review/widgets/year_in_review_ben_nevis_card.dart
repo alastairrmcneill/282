@@ -13,6 +13,7 @@ class YearInReviewBenNevisCard extends StatelessWidget {
 
   static const int _columns = 13;
   static const int _maxRows = 10;
+  static const Duration _popDuration = Duration(milliseconds: 1600);
 
   @override
   Widget build(BuildContext context) {
@@ -47,9 +48,19 @@ class YearInReviewBenNevisCard extends StatelessWidget {
             Row(
               spacing: 2,
               children: List.generate(_columns, (column) {
-                final fill = (iconCount - (row * _columns + column)).clamp(0, 1).toDouble();
+                final index = row * _columns + column;
+                final fill = (iconCount - index).clamp(0, 1).toDouble();
+                final start = index / iconCount.ceil() * 0.7;
                 return Expanded(
-                  child: fill > 0 ? YearInReviewPeakIcon(fill: fill) : const SizedBox(height: 18),
+                  child: fill > 0
+                      ? TweenAnimationBuilder<double>(
+                          tween: Tween(begin: 0, end: 1),
+                          duration: _popDuration,
+                          curve: Interval(start, start + 0.3, curve: Curves.easeOutBack),
+                          builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+                          child: YearInReviewPeakIcon(fill: fill),
+                        )
+                      : const SizedBox(height: 18),
                 );
               }),
             ),

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:js_interop';
 import 'dart:ui';
 
 import 'package:flutter/rendering.dart';
@@ -86,33 +85,42 @@ class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
       child: Column(
         children: [
-          Text(
-            'That\'s a wrap on ${widget.yearInReview.year}',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.yearInReviewHeadline,
+          YearInReviewEntrance(
+            child: Text(
+              'That\'s a wrap on ${widget.yearInReview.year}',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.yearInReviewHeadline,
+            ),
           ),
           const SizedBox(height: 20),
           Expanded(
             child: SingleChildScrollView(
-              child: RepaintBoundary(
-                key: _cardKey,
-                child: YearInReviewSummaryCard(yearInReview: widget.yearInReview),
+              child: YearInReviewEntrance(
+                delay: const Duration(milliseconds: 150),
+                offset: const Offset(0, 0.08),
+                child: RepaintBoundary(
+                  key: _cardKey,
+                  child: YearInReviewSummaryCard(yearInReview: widget.yearInReview),
+                ),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          PrimaryButton(
-            onPressed: _sharing ? null : share,
-            foregroundColor: context.colors.yearInReviewDeep,
-            backgroundColor: context.colors.yearInReviewAccent,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 10,
-              children: [
-                const Icon(PhosphorIconsBold.shareNetwork, size: 20),
-                const Text('Share my year'),
-              ],
+          YearInReviewEntrance(
+            delay: const Duration(milliseconds: 900),
+            child: PrimaryButton(
+              onPressed: _sharing ? null : share,
+              foregroundColor: context.colors.yearInReviewDeep,
+              backgroundColor: context.colors.yearInReviewAccent,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 10,
+                children: [
+                  const Icon(PhosphorIconsBold.shareNetwork, size: 20),
+                  const Text('Share my year'),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 10),

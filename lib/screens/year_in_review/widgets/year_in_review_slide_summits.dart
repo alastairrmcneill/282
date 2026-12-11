@@ -25,7 +25,7 @@ class YearInReviewSlideSummits extends StatelessWidget {
       children: [
         const YearInReviewSlideHeader(eyebrow: 'Your summits', title: 'You stood on top of'),
         const SizedBox(height: 16),
-        YearInReviewHeroNumber(value: '${yearInReview.munrosClimbedThisYear}', unit: 'munros'),
+        YearInReviewHeroNumber.count(count: yearInReview.munrosClimbedThisYear, unit: 'munros'),
         const SizedBox(height: 12),
         Text(
           '${yearInReview.munrosClimbedThisYear} summits across ${yearInReview.daysInTheHills} days in the hills',

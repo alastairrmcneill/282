@@ -17,7 +17,7 @@ class YearInReviewSlideAreas extends StatelessWidget {
       children: [
         const YearInReviewSlideHeader(eyebrow: 'Where you went', title: 'Your top areas'),
         const SizedBox(height: 16),
-        YearInReviewHeroNumber(value: '$areaCount', unit: areaWord, style: AppTextStyles.yearInReviewDisplay),
+        YearInReviewHeroNumber.count(count: areaCount, unit: areaWord, style: AppTextStyles.yearInReviewDisplay),
         const SizedBox(height: 12),
         Text(
           'You climbed in $areaCount $areaWord this year.',

@@ -10,6 +10,7 @@ class YearInReviewSlideHighlights extends StatelessWidget {
   const YearInReviewSlideHighlights({super.key, required this.yearInReview});
 
   static const int _maxChips = 3;
+  static const Duration _itemStagger = Duration(milliseconds: 220);
 
   @override
   Widget build(BuildContext context) {
@@ -70,9 +71,28 @@ class YearInReviewSlideHighlights extends StatelessWidget {
                 left: 21,
                 top: 30,
                 bottom: 30,
-                child: Container(width: 2, color: context.colors.yearInReviewAccentMuted),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: _itemStagger * items.length,
+                  builder: (context, scale, child) => Transform.scale(
+                    scaleY: scale,
+                    alignment: Alignment.topCenter,
+                    child: child,
+                  ),
+                  child: Container(width: 2, color: context.colors.yearInReviewAccentMuted),
+                ),
               ),
-            Column(spacing: 14, children: items),
+            Column(
+              spacing: 14,
+              children: [
+                for (final (index, item) in items.indexed)
+                  YearInReviewEntrance(
+                    delay: _itemStagger * index,
+                    offset: const Offset(0.2, 0),
+                    child: item,
+                  ),
+              ],
+            ),
           ],
         ),
       ],

@@ -53,7 +53,11 @@ class YearInReviewSlideHeight extends StatelessWidget {
           children: [
             const YearInReviewSlideHeader(eyebrow: 'Height', title: 'Your summits added up to'),
             const SizedBox(height: 16),
-            YearInReviewHeroNumber(value: totalHeight.thousandsSeparator(), unit: unit),
+            YearInReviewHeroNumber.count(
+              count: totalHeight,
+              format: (value) => value.thousandsSeparator(),
+              unit: unit,
+            ),
             const SizedBox(height: 12),
             Text(
               'That is ${(yearInReview.totalHeightMeters / _everestMeters).toStringAsFixed(1)}× the height of Mt. Everest',

@@ -16,6 +16,7 @@ class YearInReviewMonthBars extends StatelessWidget {
 
   static const List<String> _monthInitials = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   static const double _emptyBarHeight = 3;
+  static const Duration _growDuration = Duration(milliseconds: 1400);
 
   @override
   Widget build(BuildContext context) {
@@ -42,15 +43,25 @@ class YearInReviewMonthBars extends StatelessWidget {
                     color: isBusiest ? colors.yearInReviewAccent : colors.yearInReviewTextMuted,
                   ),
                 ),
-              Container(
-                height: count == 0 ? _emptyBarHeight : count / busiest * maxBarHeight,
-                decoration: BoxDecoration(
-                  color: count == 0
-                      ? colors.yearInReviewSurface
-                      : isBusiest
-                          ? colors.yearInReviewAccent
-                          : colors.yearInReviewAccentMuted,
-                  borderRadius: BorderRadius.circular(4),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: _growDuration,
+                curve: Interval(month * 0.04, 0.5 + month * 0.04, curve: Curves.easeOutCubic),
+                builder: (context, scale, child) => Transform.scale(
+                  scaleY: scale,
+                  alignment: Alignment.bottomCenter,
+                  child: child,
+                ),
+                child: Container(
+                  height: count == 0 ? _emptyBarHeight : count / busiest * maxBarHeight,
+                  decoration: BoxDecoration(
+                    color: count == 0
+                        ? colors.yearInReviewSurface
+                        : isBusiest
+                            ? colors.yearInReviewAccent
+                            : colors.yearInReviewAccentMuted,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
                 ),
               ),
               Text(

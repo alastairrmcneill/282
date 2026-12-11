@@ -46,22 +46,30 @@ class YearInReviewSlideIntro extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: 0,
-          child: YearInReviewRidge(
-            points: _backRidge,
-            artboardWidth: 390,
-            artboardHeight: 220,
-            color: context.colors.yearInReviewAccentFaint,
+          child: YearInReviewEntrance(
+            delay: Duration.zero,
+            offset: const Offset(0, 0.4),
+            child: YearInReviewRidge(
+              points: _backRidge,
+              artboardWidth: 390,
+              artboardHeight: 220,
+              color: context.colors.yearInReviewAccentFaint,
+            ),
           ),
         ),
         Positioned(
           left: 0,
           right: 0,
           bottom: 0,
-          child: YearInReviewRidge(
-            points: _frontRidge,
-            artboardWidth: 390,
-            artboardHeight: 220,
-            color: context.colors.yearInReviewShadow,
+          child: YearInReviewEntrance(
+            delay: const Duration(milliseconds: 150),
+            offset: const Offset(0, 0.4),
+            child: YearInReviewRidge(
+              points: _frontRidge,
+              artboardWidth: 390,
+              artboardHeight: 220,
+              color: context.colors.yearInReviewShadow,
+            ),
           ),
         ),
         Positioned.fill(
@@ -74,7 +82,10 @@ class YearInReviewSlideIntro extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: 44,
-          child: YearInReviewTapToContinue(onContinue: onContinue),
+          child: YearInReviewEntrance(
+            delay: const Duration(milliseconds: 1200),
+            child: YearInReviewTapToContinue(onContinue: onContinue),
+          ),
         ),
       ],
     );

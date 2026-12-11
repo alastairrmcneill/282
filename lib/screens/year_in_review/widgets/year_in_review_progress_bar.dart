@@ -24,12 +24,27 @@ class YearInReviewProgressBar extends StatelessWidget {
       child: Container(
         height: height,
         color: context.colors.yearInReviewSurface,
-        child: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            children: [
-              Container(width: constraints.maxWidth * beforeFraction, color: context.colors.yearInReviewAccentMuted),
-              Container(width: constraints.maxWidth * addedFraction, color: context.colors.yearInReviewAccent),
-            ],
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 1000),
+          builder: (context, progress, _) => LayoutBuilder(
+            builder: (context, constraints) {
+              // Fill past progress first, then this year's on top, each with its own ease
+              final beforeProgress = Curves.easeOutQuad.transform((progress * 2).clamp(0.0, 1.0));
+              final addedProgress = Curves.easeOutQuad.transform((progress * 2 - 1).clamp(0.0, 1.0));
+              return Row(
+                children: [
+                  Container(
+                    width: constraints.maxWidth * beforeFraction * beforeProgress,
+                    color: context.colors.yearInReviewAccentMuted,
+                  ),
+                  Container(
+                    width: constraints.maxWidth * addedFraction * addedProgress,
+                    color: context.colors.yearInReviewAccent,
+                  ),
+                ],
+              );
+            },
           ),
         ),
       ),
