@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:two_eight_two/support/theme.dart';
 
 class CustomCheckbox extends StatelessWidget {
   const CustomCheckbox({
@@ -63,16 +63,48 @@ class CustomCheckbox extends StatelessWidget {
               ),
               color: value ? activeColor : inactiveFill,
             ),
-            child: value
-                ? Icon(
-                    PhosphorIconsBold.check,
-                    size: size - 4,
-                    color: checkColor,
-                  )
-                : null,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: value ? 1 : 0),
+              duration: context.motion.base,
+              curve: Curves.easeOut,
+              builder: (context, progress, _) => CustomPaint(
+                painter: _CheckMarkPainter(progress: progress, color: checkColor),
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _CheckMarkPainter extends CustomPainter {
+  final double progress;
+  final Color color;
+
+  _CheckMarkPainter({required this.progress, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0) return;
+
+    final path = Path()
+      ..moveTo(size.width * 0.24, size.height * 0.52)
+      ..lineTo(size.width * 0.43, size.height * 0.70)
+      ..lineTo(size.width * 0.77, size.height * 0.32);
+
+    final metric = path.computeMetrics().first;
+    canvas.drawPath(
+      metric.extractPath(0, metric.length * progress),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = size.width * 0.13
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CheckMarkPainter old) => old.progress != progress || old.color != color;
 }

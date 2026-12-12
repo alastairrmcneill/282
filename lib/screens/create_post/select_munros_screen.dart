@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/screens/create_post/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
@@ -33,61 +34,63 @@ class TestMunroCard extends StatelessWidget {
             ? colors.accent.withValues(alpha: 0.6)
             : colors.border;
 
-    return InkWell(
-      onTap: onTap == null
-          ? null
-          : () {
-              onTap!();
-              context.read<AppHaptics>().selection();
-            },
-      borderRadius: BorderRadius.circular(8),
-      child: Ink(
-        height: 70,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          border: Border.all(color: borderColor, width: 1),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        padding: const EdgeInsets.only(left: 16, right: 4, top: 0, bottom: 0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    munro.name,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                      color: colors.textPrimary,
+    return Material(
+      color: backgroundColor,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap == null
+            ? null
+            : () {
+                onTap!();
+                context.read<AppHaptics>().selection();
+              },
+        child: Container(
+          height: 70,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      munro.name,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: colors.textPrimary,
+                      ),
                     ),
-                  ),
-                  Text(
-                    "${munro.area} - ${munro.meters}m",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: colors.textMuted,
+                    Text(
+                      "${munro.area} - ${munro.meters}m",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: colors.textMuted,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            if (isMain)
-              IgnorePointer(
-                child: CustomCheckbox(value: true, onChanged: (_) {}),
-              )
-            else
-              CustomCheckbox(
-                value: isSelected,
-                onChanged: (value) {
-                  if (onTap != null) onTap!();
-                },
-              ),
-          ],
+              const SizedBox(width: 12),
+              if (isMain)
+                IgnorePointer(
+                  child: CustomCheckbox(value: true, onChanged: (_) {}),
+                )
+              else
+                CustomCheckbox(
+                  value: isSelected,
+                  onChanged: (value) {
+                    if (onTap != null) onTap!();
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -130,6 +133,7 @@ class SelectMunrosScreen extends StatefulWidget {
 
 class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
   bool _expanded = false;
+  bool _hiding = false;
 
   @override
   Widget build(BuildContext context) {
@@ -156,133 +160,109 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
         ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Select any munros you climbed with ${widget.mainMunro.name}',
-              style: textTheme.titleSmall?.copyWith(color: context.colors.textSubtitle),
-            ),
-            const SizedBox(height: 16),
-
-            // Main Munro Card
-            TestMunroCard(
-              munro: widget.mainMunro,
-              isMain: true,
-            ),
-            const SizedBox(height: 24),
-
-            // Often Climbed Together Section
-            if (commonlyClimbedWith.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: SectionHeader(text: 'Often Climbed Together'),
-              ),
-              ...commonlyClimbedWith.map((munro) {
-                bool selected = selectedMunroIds.contains(munro.id);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: TestMunroCard(
-                    munro: munro,
-                    isSelected: selected,
-                    onTap: () {
-                      if (selected) {
-                        createPostState.removeMunro(munro.id);
-                      } else {
-                        createPostState.addMunro(munro.id);
-                      }
-                    },
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, _expanded ? 0 : 16),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Select any munros you climbed with ${widget.mainMunro.name}',
+                    style: textTheme.titleSmall?.copyWith(color: context.colors.textSubtitle),
                   ),
-                );
-              }),
-              const SizedBox(height: 12),
-            ],
+                  const SizedBox(height: 16),
 
-            // Other Munros Section
-            if (_expanded) ...[
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const SectionHeader(text: 'Other Munros'),
-                    GestureDetector(
-                      onTap: () {
-                        context.read<AppHaptics>().selection();
-                        setState(() => _expanded = false);
-                      },
-                      child: Text(
-                        'Hide',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: context.colors.accent,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
+                  // Main Munro Card
+                  TestMunroCard(
+                    munro: widget.mainMunro,
+                    isMain: true,
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Often Climbed Together Section
+                  if (commonlyClimbedWith.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: SectionHeader(text: 'Often Climbed Together'),
                     ),
+                    ...commonlyClimbedWith.map((munro) {
+                      bool selected = selectedMunroIds.contains(munro.id);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: TestMunroCard(
+                          munro: munro,
+                          isSelected: selected,
+                          onTap: () {
+                            if (selected) {
+                              createPostState.removeMunro(munro.id);
+                            } else {
+                              createPostState.addMunro(munro.id);
+                            }
+                          },
+                        ),
+                      );
+                    }),
+                    const SizedBox(height: 12),
                   ],
-                ),
-              ),
-              ...otherMunros.map((munro) {
-                bool selected = selectedMunroIds.contains(munro.id);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: TestMunroCard(
-                    munro: munro,
-                    isSelected: selected,
-                    onTap: () {
-                      if (selected) {
-                        createPostState.removeMunro(munro.id);
-                      } else {
-                        createPostState.addMunro(munro.id);
-                      }
+
+                  OtherMunrosToggle(
+                    expanded: _expanded && !_hiding,
+                    onExpand: () {
+                      context.read<AppHaptics>().selection();
+                      setState(() => _expanded = true);
+                    },
+                    onHide: () {
+                      context.read<AppHaptics>().selection();
+                      setState(() => _hiding = true);
                     },
                   ),
-                );
-              }),
-            ] else
-              InkWell(
-                onTap: () {
-                  context.read<AppHaptics>().selection();
-                  setState(() => _expanded = true);
+                ],
+              ),
+            ),
+          ),
+          if (_expanded)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              sliver: SliverAnimatedOpacity(
+                opacity: _hiding ? 0 : 1,
+                duration: const Duration(milliseconds: 200),
+                onEnd: () {
+                  if (_hiding) {
+                    setState(() {
+                      _hiding = false;
+                      _expanded = false;
+                    });
+                  }
                 },
-                borderRadius: BorderRadius.circular(8),
-                child: Ink(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    border: Border.all(color: context.colors.border, width: 1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Other Munros',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
-                          color: context.colors.textPrimary,
+                sliver: SliverList.builder(
+                  itemCount: otherMunros.length,
+                  itemBuilder: (context, index) {
+                    final munro = otherMunros[index];
+                    bool selected = selectedMunroIds.contains(munro.id);
+                    return StaggeredEntrance(
+                      index: index,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: TestMunroCard(
+                          munro: munro,
+                          isSelected: selected,
+                          onTap: () {
+                            if (selected) {
+                              createPostState.removeMunro(munro.id);
+                            } else {
+                              createPostState.addMunro(munro.id);
+                            }
+                          },
                         ),
                       ),
-                      SizedBox(
-                        width: 24,
-                        child: Icon(
-                          Icons.chevron_right,
-                          size: 20,
-                          color: context.colors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
