@@ -115,7 +115,7 @@ class AppRouter {
                 )..loadInitital(),
               ),
             ],
-            child: MunroScreen(),
+            child: MunroScreen(heroTag: args.heroTag),
           ),
           settings: settings,
         );

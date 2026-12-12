@@ -42,6 +42,8 @@ export 'sliver_app_bar_button.dart';
 export 'sliver_app_bar_multi_button.dart';
 export 'app_cached_image.dart';
 export 'overlay_gradient.dart';
+export 'munro_hero_image.dart';
+export 'munro_hero_content.dart';
 export 'feature_highlight_card.dart';
 export 'pagination_loader.dart';
 export 'pressable_scale.dart';

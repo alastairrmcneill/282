@@ -10,12 +10,14 @@ import 'package:two_eight_two/support/review_prompt.dart';
 
 class MunroScreenArgs {
   final Munro munro;
-  MunroScreenArgs({required this.munro});
+  final String? heroTag;
+  MunroScreenArgs({required this.munro, this.heroTag});
 }
 
 class MunroScreen extends StatefulWidget {
   static const String route = "/munro";
-  const MunroScreen({super.key});
+  final String? heroTag;
+  const MunroScreen({super.key, this.heroTag});
 
   @override
   State<MunroScreen> createState() => _MunroScreenState();
@@ -70,7 +72,7 @@ class _MunroScreenState extends State<MunroScreen> {
             controller: _scrollController,
             // physics: const ClampingScrollPhysics(),
             slivers: [
-              MunroSliverAppBar(munro: munro),
+              MunroSliverAppBar(munro: munro, heroTag: widget.heroTag),
               SliverToBoxAdapter(
                 child: Column(
                   children: [

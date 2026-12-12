@@ -239,6 +239,7 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
                               padding: const EdgeInsets.only(bottom: 8),
                               child: SavedListMunroTile(
                                 munro: munro,
+                                heroTag: 'munro_${munro.id}-post',
                                 onDelete: () async {
                                   createPostState.removeMunro(munro.id);
                                   setState(() {});

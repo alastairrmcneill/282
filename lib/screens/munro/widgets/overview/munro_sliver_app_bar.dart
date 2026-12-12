@@ -21,7 +21,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 class MunroSliverAppBar extends StatefulWidget {
   final Munro munro;
-  const MunroSliverAppBar({super.key, required this.munro});
+  final String? heroTag;
+  const MunroSliverAppBar({super.key, required this.munro, this.heroTag});
 
   @override
   State<MunroSliverAppBar> createState() => _MunroSliverAppBarState();
@@ -174,17 +175,13 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
           }
           return FlexibleSpaceBar(
             collapseMode: CollapseMode.pin,
-            background: Stack(
-              fit: StackFit.expand,
-              children: [
-                AppCachedImage(imageUrl: widget.munro.pictureURL),
-                OverlayGradient(),
-                Positioned(
-                  left: 16,
-                  bottom: 24,
-                  child: MunroTitle(munro: widget.munro),
-                ),
-              ],
+            background: MunroHeroImage(
+              tag: widget.heroTag ?? 'munro_${widget.munro.id}-detail',
+              content: MunroHeroContent(
+                imageUrl: widget.munro.pictureURL,
+                titleBottom: 24,
+                title: MunroTitle(munro: widget.munro),
+              ),
             ),
           );
         },

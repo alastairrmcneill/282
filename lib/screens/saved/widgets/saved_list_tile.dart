@@ -35,6 +35,8 @@ class SavedListTile extends StatelessWidget {
                       final Munro munro = munroState.munroList.firstWhere((m) => m.id == munroId);
                       return SavedListMunroTile(
                         munro: munro,
+                        // The same munro can sit in several lists, and hero tags must be unique per screen
+                        heroTag: 'munro_${munro.id}-saved-${savedList.uid}',
                         onDelete: () async {
                           await context
                               .read<SavedListState>()

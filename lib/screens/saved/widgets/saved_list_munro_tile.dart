@@ -10,8 +10,9 @@ import 'package:two_eight_two/widgets/widgets.dart';
 
 class SavedListMunroTile extends StatelessWidget {
   final Munro munro;
+  final String heroTag;
   final Future<void> Function()? onDelete;
-  const SavedListMunroTile({super.key, required this.munro, this.onDelete});
+  const SavedListMunroTile({super.key, required this.munro, required this.heroTag, this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +25,7 @@ class SavedListMunroTile extends StatelessWidget {
           context.read<AppHaptics>().selection();
           Navigator.of(context).pushNamed(
             MunroScreen.route,
-            arguments: MunroScreenArgs(munro: munro),
+            arguments: MunroScreenArgs(munro: munro, heroTag: heroTag),
           );
         },
         child: Card(
@@ -42,7 +43,11 @@ class SavedListMunroTile extends StatelessWidget {
                   child: SizedBox(
                     width: 60,
                     height: 60,
-                    child: AppCachedImage(imageUrl: munro.pictureURL),
+                    child: MunroHeroImage(
+                      tag: heroTag,
+                      listRadius: BorderRadius.circular(8),
+                      content: MunroHeroContent(imageUrl: munro.pictureURL),
+                    ),
                   ),
                 ),
               ),
