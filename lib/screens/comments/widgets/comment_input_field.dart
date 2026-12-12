@@ -1,3 +1,4 @@
+import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -58,6 +59,7 @@ class CommentInputField extends StatelessWidget {
                         onSaved: (value) {
                           commentsState.setCommentText = value!.trim();
                         },
+                        fillColor: context.colors.background,
                       ),
                     ),
                   ),

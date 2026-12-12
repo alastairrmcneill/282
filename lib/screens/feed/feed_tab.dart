@@ -65,7 +65,7 @@ class _FeedTabState extends State<FeedTab> with SingleTickerProviderStateMixin {
                   controller: _tabController,
                   onTap: (_) => context.read<AppHaptics>().selection(),
                   isScrollable: true,
-                  dividerColor: context.colors.divider,
+                  dividerColor: Colors.transparent,
                   tabAlignment: TabAlignment.start,
                   labelColor: context.colors.accent,
                   unselectedLabelColor: context.colors.textMuted,
@@ -110,24 +110,31 @@ class _FeedTabState extends State<FeedTab> with SingleTickerProviderStateMixin {
             ),
           ),
         ),
-        body: TabBarView(
-          controller: _tabController,
+        body: Column(
           children: [
-            FeedListView(
-              posts: feedState.globalPosts,
-              status: feedState.globalStatus,
-              error: feedState.globalError,
-              paginate: () => feedState.paginateGlobalFeed(),
-              refreshPosts: () => feedState.getGlobalFeed(),
-              headerWidget: const SizedBox(height: 10),
-            ),
-            FeedListView(
-              posts: feedState.friendsPosts,
-              status: feedState.friendsStatus,
-              error: feedState.friendsError,
-              paginate: () => feedState.paginateFriendsFeed(),
-              refreshPosts: () => feedState.getFriendsFeed(),
-              emptyList: const EmptyFriendsFeed(),
+            Divider(height: 1, thickness: 1, color: context.colors.divider),
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  FeedListView(
+                    posts: feedState.globalPosts,
+                    status: feedState.globalStatus,
+                    error: feedState.globalError,
+                    paginate: () => feedState.paginateGlobalFeed(),
+                    refreshPosts: () => feedState.getGlobalFeed(),
+                    headerWidget: const SizedBox(height: 10),
+                  ),
+                  FeedListView(
+                    posts: feedState.friendsPosts,
+                    status: feedState.friendsStatus,
+                    error: feedState.friendsError,
+                    paginate: () => feedState.paginateFriendsFeed(),
+                    refreshPosts: () => feedState.getFriendsFeed(),
+                    emptyList: const EmptyFriendsFeed(),
+                  ),
+                ],
+              ),
             ),
           ],
         ),

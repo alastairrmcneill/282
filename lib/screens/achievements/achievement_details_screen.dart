@@ -76,7 +76,7 @@ class _StatusPill extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: isCompleted ? colors.accent : colors.textMuted,
+          color: isCompleted ? colors.accent : colors.textPrimary,
         ),
       ),
     );

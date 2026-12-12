@@ -34,11 +34,12 @@ class TestMunroCard extends StatelessWidget {
             : colors.border;
 
     return InkWell(
-      onTap: () {
-        if (onTap == null) return;
-        onTap!();
-        context.read<AppHaptics>().selection();
-      },
+      onTap: onTap == null
+          ? null
+          : () {
+              onTap!();
+              context.read<AppHaptics>().selection();
+            },
       borderRadius: BorderRadius.circular(8),
       child: Ink(
         height: 70,
@@ -47,22 +48,9 @@ class TestMunroCard extends StatelessWidget {
           border: Border.all(color: borderColor, width: 1),
           borderRadius: BorderRadius.circular(8),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+        padding: const EdgeInsets.only(left: 16, right: 4, top: 0, bottom: 0),
         child: Row(
           children: [
-            if (isMain)
-              Icon(
-                Icons.check_circle,
-                size: 20,
-                color: colors.accent,
-              )
-            else
-              Icon(
-                isSelected ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                size: 20,
-                color: isSelected ? colors.accent : colors.textMuted,
-              ),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,6 +75,18 @@ class TestMunroCard extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: 12),
+            if (isMain)
+              IgnorePointer(
+                child: CustomCheckbox(value: true, onChanged: (_) {}),
+              )
+            else
+              CustomCheckbox(
+                value: isSelected,
+                onChanged: (value) {
+                  if (onTap != null) onTap!();
+                },
+              ),
           ],
         ),
       ),
@@ -265,14 +265,17 @@ class _SelectMunrosScreenState extends State<SelectMunrosScreen> {
                         'Other Munros',
                         style: TextStyle(
                           fontSize: 16,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w400,
                           color: context.colors.textPrimary,
                         ),
                       ),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 20,
-                        color: context.colors.textMuted,
+                      SizedBox(
+                        width: 24,
+                        child: Icon(
+                          Icons.chevron_right,
+                          size: 20,
+                          color: context.colors.textMuted,
+                        ),
                       ),
                     ],
                   ),

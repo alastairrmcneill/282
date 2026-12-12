@@ -17,7 +17,7 @@ class ProfileHeaderSection extends StatelessWidget {
     final profile = profileState.profile;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Column(
         children: [
           CircularProfilePicture(

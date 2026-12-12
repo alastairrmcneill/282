@@ -20,6 +20,7 @@ class ProfileMunroProgressCard extends StatelessWidget {
     final percent = completed / total;
 
     return Card(
+      margin: const EdgeInsets.only(left: 0, right: 0, top: 8, bottom: 8),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () async {

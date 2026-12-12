@@ -47,35 +47,37 @@ class AchievementCategorySection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 2,
-            childAspectRatio: 0.85,
-          ),
-          itemCount: achievements.length,
-          itemBuilder: (context, index) {
-            final achievement = achievements[index];
-            return AchievementBadgeTile(
-              achievement: achievement,
-              onTap: () {
-                context.read<Analytics>().track(
-                  AnalyticsEvent.achievementTapped,
-                  props: {
-                    AnalyticsProp.achievementId: achievement.achievementId,
-                    AnalyticsProp.achievementName: achievement.name,
-                    AnalyticsProp.status: achievement.completed ? 'unlocked' : 'locked',
-                  },
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const columns = 4;
+            const spacing = 10.0;
+            final tileWidth = (constraints.maxWidth - spacing * (columns - 1)) / columns;
+            return Wrap(
+              spacing: spacing,
+              runSpacing: 2,
+              children: achievements.map((achievement) {
+                return SizedBox(
+                  width: tileWidth,
+                  child: AchievementBadgeTile(
+                    achievement: achievement,
+                    onTap: () {
+                      context.read<Analytics>().track(
+                        AnalyticsEvent.achievementTapped,
+                        props: {
+                          AnalyticsProp.achievementId: achievement.achievementId,
+                          AnalyticsProp.achievementName: achievement.name,
+                          AnalyticsProp.status: achievement.completed ? 'unlocked' : 'locked',
+                        },
+                      );
+                      Navigator.pushNamed(
+                        context,
+                        AchievementDetailScreen.route,
+                        arguments: AchievementDetailsScreenArgs(achievement: achievement),
+                      );
+                    },
+                  ),
                 );
-                Navigator.pushNamed(
-                  context,
-                  AchievementDetailScreen.route,
-                  arguments: AchievementDetailsScreenArgs(achievement: achievement),
-                );
-              },
+              }).toList(),
             );
           },
         ),
