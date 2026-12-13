@@ -192,21 +192,18 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Column(
+                  spacing: 16,
                   children: [
                     if (canViewYearInReview) const ProfileYearInReviewCard(),
-                    if (canViewYearInReview) const SizedBox(height: 12),
                     const ProfileMunroProgressCard(),
-                    const SizedBox(height: 12),
                     if (profileState.isCurrentUser) ...[
                       const ProfileLogPastCard(),
-                      const SizedBox(height: 12),
                     ],
                     const ProfileChallengeCard(),
-                    const SizedBox(height: 12),
                     if (profileState.isCurrentUser) ...[
                       const ProfileAchievementsCard(),
-                      const SizedBox(height: 8),
                     ],
+                    const SizedBox.shrink(),
                   ],
                 ),
               ),

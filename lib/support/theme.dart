@@ -247,6 +247,7 @@ class MyTheme {
       cardColor: AppColors.light.surface,
       cardTheme: CardThemeData(
         elevation: 0,
+        margin: EdgeInsets.zero,
         color: AppColors.light.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(15)),
@@ -518,6 +519,7 @@ class MyTheme {
       cardColor: AppColors.dark.surface,
       cardTheme: CardThemeData(
         elevation: 0,
+        margin: EdgeInsets.zero,
         color: AppColors.dark.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(15)),

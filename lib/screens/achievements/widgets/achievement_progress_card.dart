@@ -74,14 +74,19 @@ class AchievementProgressCard extends StatelessWidget {
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: progressPct,
-                minHeight: 10,
-                backgroundColor: context.colors.border,
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  colors.accent,
-                ),
-              ),
+              child: TweenAnimationBuilder(
+                  tween: Tween<double>(begin: 0, end: progressPct),
+                  duration: context.motion.celebrate,
+                  builder: (context, value, child) {
+                    return LinearProgressIndicator(
+                      value: value,
+                      minHeight: 10,
+                      backgroundColor: context.colors.border,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        colors.accent,
+                      ),
+                    );
+                  }),
             ),
             const SizedBox(height: 8),
             Row(
