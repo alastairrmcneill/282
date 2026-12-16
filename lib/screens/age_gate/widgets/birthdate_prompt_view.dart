@@ -61,7 +61,8 @@ class _BirthdatePromptViewState extends State<BirthdatePromptView> {
             hintText: 'DD/MM/YYYY',
             onTap: () async {
               final now = DateTime.now();
-              final picked = await showDatePicker(
+
+              final picked = await showAppDatePicker(
                 context: context,
                 helpText: 'Date of Birth',
                 initialDate: now,

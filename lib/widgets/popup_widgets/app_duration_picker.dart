@@ -1,18 +1,38 @@
-import 'package:provider/provider.dart';
-import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
-class DurationPickerDialog extends StatefulWidget {
-  final Duration initialDuration;
+Future<Duration?> showAppDurationPicker(
+  BuildContext context, {
+  Duration initialDuration = Duration.zero,
+}) async {
+  final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
 
-  const DurationPickerDialog({super.key, this.initialDuration = Duration.zero});
-
-  @override
-  _DurationPickerDialogState createState() => _DurationPickerDialogState();
+  if (isIOS) {
+    return await showCupertinoModalPopup(
+      context: context,
+      builder: (context) => _IosDurationPicker(initialDuration: initialDuration),
+    );
+  } else {
+    return await showDialog<Duration>(
+      context: context,
+      builder: (context) => _AndroidDurationPicker(initialDuration: initialDuration),
+    );
+  }
 }
 
-class _DurationPickerDialogState extends State<DurationPickerDialog> {
+class _AndroidDurationPicker extends StatefulWidget {
+  final Duration initialDuration;
+
+  const _AndroidDurationPicker({this.initialDuration = Duration.zero});
+
+  @override
+  __AndroidDurationPickerState createState() => __AndroidDurationPickerState();
+}
+
+class __AndroidDurationPickerState extends State<_AndroidDurationPicker> {
   int _hours = 0;
   int _minutes = 0;
   final FixedExtentScrollController _hourController = FixedExtentScrollController();
@@ -166,5 +186,56 @@ class _DurationPickerDialogState extends State<DurationPickerDialog> {
     _hourController.dispose();
     _minuteController.dispose();
     super.dispose();
+  }
+}
+
+class _IosDurationPicker extends StatefulWidget {
+  final Duration initialDuration;
+
+  const _IosDurationPicker({
+    required this.initialDuration,
+  });
+
+  @override
+  State<_IosDurationPicker> createState() => __IosDurationPickerState();
+}
+
+class __IosDurationPickerState extends State<_IosDurationPicker> {
+  late Duration _selectedDuration = widget.initialDuration;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: context.colors.surface,
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                CupertinoButton(
+                  child: const Text('Cancel'),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                CupertinoButton(
+                  child: const Text('Done'),
+                  onPressed: () => Navigator.of(context).pop(_selectedDuration),
+                ),
+              ],
+            ),
+            SizedBox(
+              height: 216,
+              child: CupertinoTimerPicker(
+                mode: CupertinoTimerPickerMode.hm,
+                initialTimerDuration: widget.initialDuration,
+                onTimerDurationChanged: (duration) => _selectedDuration = duration,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

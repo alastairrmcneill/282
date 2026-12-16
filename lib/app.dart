@@ -37,6 +37,8 @@ class App extends StatelessWidget {
           theme: MyTheme.lightTheme,
           darkTheme: MyTheme.darkTheme,
           themeMode: themeMode,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('en', 'GB')],
           navigatorKey: navigatorKey,
           navigatorObservers: [context.read<AppRouteObserver>()],
           onGenerateRoute: AppRouter.generateRoute,

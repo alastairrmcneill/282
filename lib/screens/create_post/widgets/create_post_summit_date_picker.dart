@@ -39,7 +39,7 @@ class CreatePostSummitDatePicker extends StatelessWidget {
           readOnly: true,
           onTap: () async {
             context.read<AppHaptics>().selection();
-            pickedStartDate = await showDatePicker(
+            pickedStartDate = await showAppDatePicker(
               context: context,
               helpText: "Summit Date",
               initialDate: DateTime.now(),

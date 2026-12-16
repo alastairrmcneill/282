@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class BulkMunroMapSummaryCard extends StatelessWidget {
   final int munroId;
@@ -142,7 +143,7 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                   Divider(height: 20, thickness: 0.5, color: Colors.grey[300]),
                   InkWell(
                     onTap: () async {
-                      final DateTime? picked = await showDatePicker(
+                      final DateTime? picked = await showAppDatePicker(
                         context: context,
                         initialDate: isDefaultDate ? DateTime.now() : firstSummitedDate,
                         firstDate: DateTime(1900),
