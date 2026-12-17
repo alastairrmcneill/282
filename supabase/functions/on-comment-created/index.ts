@@ -76,17 +76,13 @@ Deno.serve(async (req: Request) => {
       ),
     );
 
-    // Remove comment author if is in the list
-    if (targetIds.includes(sourceId)) {
-      const index = targetIds.indexOf(sourceId);
-      if (index > -1) {
-        targetIds.splice(index, 1);
-      }
+    // Add the post author unless they wrote the comment
+    if (post.author_id !== sourceId && !targetIds.includes(post.author_id)) {
+      targetIds.push(post.author_id);
     }
 
-    // Add the post author if not already included
-    if (!targetIds.includes(post.author_id)) {
-      targetIds.push(post.author_id);
+    if (targetIds.length === 0) {
+      return new Response("No recipients", { status: 200 });
     }
 
     // Get munro_completions from the post_id

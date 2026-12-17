@@ -127,15 +127,6 @@
       }
     },
     {
-      "identity" : "json-logic-swift",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/advantagefse/json-logic-swift",
-      "state" : {
-        "revision" : "9088eed1b26937fe13d248aa24d7632a51be28e2",
-        "version" : "1.2.4"
-      }
-    },
-    {
       "identity" : "leveldb",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/firebase/leveldb.git",
@@ -158,8 +149,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mapbox/mapbox-common-ios.git",
       "state" : {
-        "revision" : "60fc5b76eb132ac3d42c34382856d87109e7cdd7",
-        "version" : "24.31.3"
+        "revision" : "17475d08319cb6fd1630328ea1752ddd6116f610",
+        "version" : "24.37.1"
       }
     },
     {
@@ -167,8 +158,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mapbox/mapbox-core-maps-ios.git",
       "state" : {
-        "revision" : "87ecf80edce1a92e5eea8974706c84423188e2c5",
-        "version" : "11.31.3"
+        "revision" : "4d6668fc3d1a0bc86cc4226bcd81ec76eb9f5ec2",
+        "version" : "11.37.1"
       }
     },
     {
@@ -176,8 +167,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mapbox/mapbox-maps-ios.git",
       "state" : {
-        "revision" : "1cf6a69e9c7b2f314e5cc1722a1086272201a9f4",
-        "version" : "11.31.3"
+        "revision" : "6c2f0c34131e8ea586cd0f27641a359ce8ed10cb",
+        "version" : "11.37.1"
       }
     },
     {
@@ -185,8 +176,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mixpanel/mixpanel-swift.git",
       "state" : {
-        "revision" : "3ca6df40d42864843c02f218d378c2bfb8111407",
-        "version" : "6.8.0"
+        "revision" : "38e63de7d71a2b6787bbd190ef8fcc04d053f259",
+        "version" : "7.1.0"
       }
     },
     {
@@ -194,8 +185,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mixpanel/mixpanel-swift-common.git",
       "state" : {
-        "revision" : "72626df0ef90df6a27c2c3624197b70dbcc618ed",
-        "version" : "1.1.0"
+        "revision" : "62805701f548153218e5dfa5a1970dd7f211a2fa",
+        "version" : "2.1.0"
       }
     },
     {
@@ -235,12 +226,12 @@
       }
     },
     {
-      "identity" : "sentry-cocoa",
+      "identity" : "sentry-apple-binaries",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/getsentry/sentry-cocoa",
+      "location" : "https://github.com/getsentry/sentry-apple-binaries",
       "state" : {
-        "revision" : "f196cbb98e0388381d57908f2f5a9bdc385cde68",
-        "version" : "8.58.4"
+        "revision" : "62e6723315039a7a7e210367befc3ab227d55d33",
+        "version" : "9.37.0"
       }
     },
     {
@@ -248,8 +239,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/mapbox/turf-swift.git",
       "state" : {
-        "revision" : "bf840e6b9529d105687840fe2c9dcd74197d46d1",
-        "version" : "4.0.0"
+        "revision" : "bede176c40528de69aef7ee3beb4c4f0177c8a31",
+        "version" : "4.1.0"
       }
     }
   ],
