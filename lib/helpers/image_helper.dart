@@ -1,3 +1,3 @@
 class ImageHelper {
-  static pickImage() {}
+  static void pickImage() {}
 }

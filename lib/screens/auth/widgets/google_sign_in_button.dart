@@ -9,7 +9,7 @@ import 'package:two_eight_two/screens/screens.dart';
 class GoogleSignInButton extends StatelessWidget {
   final void Function(String)? onError;
   final String? gateSource;
-  const GoogleSignInButton({Key? key, this.onError, this.gateSource}) : super(key: key);
+  const GoogleSignInButton({super.key, this.onError, this.gateSource});
 
   @override
   Widget build(BuildContext context) {
@@ -18,9 +18,9 @@ class GoogleSignInButton extends StatelessWidget {
       height: 48,
       child: FilledButton(
         style: ButtonStyle(
-          backgroundColor: MaterialStateProperty.all<Color>(const Color.fromRGBO(80, 124, 241, 1)),
-          foregroundColor: MaterialStateProperty.all<Color>(Colors.white),
-          shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+          backgroundColor: WidgetStateProperty.all<Color>(const Color.fromRGBO(80, 124, 241, 1)),
+          foregroundColor: WidgetStateProperty.all<Color>(Colors.white),
+          shape: WidgetStateProperty.all<RoundedRectangleBorder>(
             RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(100),
             ),

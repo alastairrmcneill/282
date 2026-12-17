@@ -12,9 +12,9 @@ class CommentInputField extends StatelessWidget {
   Widget build(BuildContext context) {
     final userState = context.watch<UserState>();
     final commentsState = context.watch<CommentsState>();
-    ScrollController _scrollController = ScrollController();
+    ScrollController scrollController = ScrollController();
 
-    GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+    GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
     return Container(
       decoration: const BoxDecoration(
@@ -40,11 +40,11 @@ class CommentInputField extends StatelessWidget {
             Expanded(
               flex: 1,
               child: Scrollbar(
-                controller: _scrollController,
+                controller: scrollController,
                 child: Form(
-                  key: _formKey,
+                  key: formKey,
                   child: AppTextFormField(
-                    scrollController: _scrollController,
+                    scrollController: scrollController,
                     initialValue: commentsState.commentText,
                     hintText: "Add a comment...",
                     border: InputBorder.none,
@@ -64,7 +64,7 @@ class CommentInputField extends StatelessWidget {
             IconButton(
               onPressed: () {
                 context.read<AppHaptics>().light();
-                _formKey.currentState!.save();
+                formKey.currentState!.save();
                 if (commentsState.commentText?.isEmpty ?? true) return;
 
                 commentsState.createComment();

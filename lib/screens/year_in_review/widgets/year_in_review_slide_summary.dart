@@ -31,7 +31,7 @@ class YearInReviewSlideSummary extends StatefulWidget {
 }
 
 class _YearInReviewSlideSummaryState extends State<YearInReviewSlideSummary> {
-  GlobalKey _cardKey = GlobalKey();
+  final GlobalKey _cardKey = GlobalKey();
   bool _sharing = false;
 
   void _trackShared(Analytics analytics, String status) {

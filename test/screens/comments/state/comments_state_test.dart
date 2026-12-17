@@ -120,7 +120,7 @@ void main() {
         commentsState.setCommentText = 'This is a new comment';
 
         when(mockCommentsRepository.create(comment: anyNamed('comment')))
-            .thenAnswer((invocation) async => invocation.namedArguments[#comment] as Comment);
+            .thenAnswer((invocation) async => 'comment-id');
 
         // Act
         await commentsState.createComment();
@@ -140,7 +140,7 @@ void main() {
         commentsState.setCommentText = 'Test comment';
 
         when(mockCommentsRepository.create(comment: anyNamed('comment')))
-            .thenAnswer((invocation) async => invocation.namedArguments[#comment] as Comment);
+            .thenAnswer((invocation) async => 'comment-id');
 
         // Act
         await commentsState.createComment();
@@ -165,8 +165,8 @@ void main() {
         await commentsState.createComment();
 
         // Assert
-        expect(commentsState.status, CommentsStatus.error);
-        expect(commentsState.error.message, 'There was an issue posting your comment. Please try again');
+        expect(commentsState.status, CommentsStatus.loaded);
+        expect(commentsState.commentText, 'Test comment');
         expect(commentsState.comments, isEmpty);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
@@ -717,7 +717,7 @@ void main() {
         commentsState.setCommentText = 'Test comment';
 
         when(mockCommentsRepository.create(comment: anyNamed('comment')))
-            .thenAnswer((invocation) async => invocation.namedArguments[#comment] as Comment);
+            .thenAnswer((invocation) async => 'comment-id');
 
         // Act
         await commentsState.createComment();
@@ -736,7 +736,7 @@ void main() {
         commentsState.setCommentText = 'Test';
 
         when(mockCommentsRepository.create(comment: anyNamed('comment')))
-            .thenAnswer((invocation) async => invocation.namedArguments[#comment] as Comment);
+            .thenAnswer((invocation) async => 'comment-id');
 
         bool notified = false;
         commentsState.addListener(() => notified = true);

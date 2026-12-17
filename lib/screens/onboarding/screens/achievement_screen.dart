@@ -99,9 +99,9 @@ class _AchievementScreenState extends State<AchievementScreen>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.3),
-                  Colors.black.withOpacity(0.15),
-                  Colors.black.withOpacity(0.85),
+                  Colors.black.withValues(alpha: 0.3),
+                  Colors.black.withValues(alpha: 0.15),
+                  Colors.black.withValues(alpha: 0.85),
                 ],
                 stops: const [0.0, 0.45, 1.0],
               ),
@@ -139,7 +139,7 @@ class _AchievementScreenState extends State<AchievementScreen>
                             height: 80,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(0xFF10b981).withOpacity(0.2),
+                              color: const Color(0xFF10b981).withValues(alpha: 0.2),
                             ),
                             child: const Center(
                               child: Icon(LucideIcons.users,
@@ -243,9 +243,9 @@ class _AchievementScreenState extends State<AchievementScreen>
           filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white.withOpacity(0.2)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
             padding: const EdgeInsets.all(14),
             child: Row(

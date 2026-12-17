@@ -45,7 +45,7 @@ class _BulkMunroMapScreenState extends State<BulkMunroMapScreen> {
     maxZoom: 14,
   );
 
-  final CameraOptions startingCamera = CameraOptions(
+  final CameraViewportState startingCamera = CameraViewportState(
     center: Point(coordinates: Position(-4.559, 57.334)),
     zoom: 6.15,
   );
@@ -85,6 +85,14 @@ class _BulkMunroMapScreenState extends State<BulkMunroMapScreen> {
     try {
       final mapStyle = context.read<SettingsState>().mapStyleSetting;
       _mapboxMap = mapboxMap;
+      mapboxMap.addInteraction(TapInteraction.onMap((mapContext) {
+        handleMapTap(
+          mapContext.touchPosition,
+          munroState,
+          munroCompletionState,
+          bulkMunroUpdateState,
+        );
+      }));
       await mapboxMap.compass.updateSettings(CompassSettings(enabled: false));
       await mapboxMap.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
       _mapboxMap.setBounds(cameraBounds);
@@ -306,15 +314,7 @@ class _BulkMunroMapScreenState extends State<BulkMunroMapScreen> {
                 bulkMunroUpdateState,
               ),
               styleUri: _activeStyleUri(context),
-              cameraOptions: startingCamera,
-              onTapListener: (mapContext) {
-                handleMapTap(
-                  mapContext.touchPosition,
-                  munroState,
-                  munroCompletionState,
-                  bulkMunroUpdateState,
-                );
-              },
+              viewport: startingCamera,
             ),
             if (_selectedMunroId != null)
               Align(

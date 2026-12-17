@@ -52,7 +52,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
   bool showTerrain = false;
   String? _lastMapStyle;
 
-  CameraOptions startingCamera = CameraOptions(
+  CameraViewportState startingCamera = CameraViewportState(
     center: Point(coordinates: Position(-4.559, 57.334)),
     zoom: 6.15,
   );
@@ -89,6 +89,14 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     try {
       final mapStyle = context.read<SettingsState>().mapStyleSetting;
       _mapboxMap = mapboxMap;
+      mapboxMap.addInteraction(TapInteraction.onMap((mapContext) {
+        widget.searchFocusNode.unfocus();
+        handleMapTap(
+          mapContext.touchPosition,
+          munroState,
+          munroCompletionState,
+        );
+      }));
       await mapboxMap.compass.updateSettings(CompassSettings(enabled: false));
       await mapboxMap.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
       await mapboxMap.gestures.updateSettings(
@@ -356,15 +364,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
                           munroCompletionState,
                         ),
                         styleUri: _activeStyleUri(context),
-                        cameraOptions: startingCamera,
-                        onTapListener: (context) {
-                          widget.searchFocusNode.unfocus();
-                          handleMapTap(
-                            context.touchPosition,
-                            munroState,
-                            munroCompletionState,
-                          );
-                        },
+                        viewport: startingCamera,
                       ),
                     ),
                     Align(

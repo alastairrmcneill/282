@@ -3,17 +3,16 @@ import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ConfirmationDialog extends StatelessWidget {
   final String message;
   final Future<void> Function() onConfirm;
   const ConfirmationDialog({
-    Key? key,
+    super.key,
     required this.message,
     required this.onConfirm,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +77,7 @@ class ConfirmationDialog extends StatelessWidget {
   }
 }
 
-showConfirmationDialog(
+void showConfirmationDialog(
   BuildContext context, {
   required String message,
   required Future<void> Function() onConfirm,

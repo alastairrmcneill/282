@@ -226,7 +226,7 @@ class FeedState extends ChangeNotifier {
     notifyListeners();
   }
 
-  removePost(Post post) {
+  void removePost(Post post) {
     if (_friendsPosts.contains(post)) {
       _friendsPosts.remove(post);
     }

@@ -8,7 +8,6 @@ import 'package:two_eight_two/screens/group_filter/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
-import 'package:two_eight_two/widgets/pagination_loader.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class GroupFilterTab extends StatefulWidget {
@@ -148,8 +147,8 @@ class _FriendListLoading extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: 12,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (_, __) => const ShimmerListTile(),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (_, _) => const ShimmerListTile(),
     );
   }
 }
@@ -176,7 +175,7 @@ class _FriendList extends StatelessWidget {
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       itemCount: groupFilterState.friends.length + 1,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         if (index == groupFilterState.friends.length) {
           return groupFilterState.status == GroupFilterStatus.paginating

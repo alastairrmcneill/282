@@ -52,6 +52,10 @@ class _MunroMapWidgetState extends State<MunroMapWidget> {
   Future<void> _onMapCreated(MapboxMap mapboxMap) async {
     final mapStyle = context.read<SettingsState>().mapStyleSetting;
     _mapboxMap = mapboxMap;
+    mapboxMap.addInteraction(TapInteraction.onMap((_) {
+      context.read<AppHaptics>().selection();
+      _openFullMap();
+    }));
     await mapboxMap.compass.updateSettings(CompassSettings(enabled: false));
     await mapboxMap.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
     await mapboxMap.gestures.updateSettings(
@@ -98,15 +102,11 @@ class _MunroMapWidgetState extends State<MunroMapWidget> {
                 onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.munroOverviewMap, data),
                 key: const ValueKey("munroMapWidget"),
                 styleUri: _activeStyleUri(context),
-                cameraOptions: CameraOptions(
+                viewport: CameraViewportState(
                   center: Point(coordinates: Position(widget.munro.lng, widget.munro.lat)),
                   zoom: 9,
                 ),
                 onMapCreated: _onMapCreated,
-                onTapListener: (_) {
-                  context.read<AppHaptics>().selection();
-                  _openFullMap();
-                },
               ),
             ),
           ),

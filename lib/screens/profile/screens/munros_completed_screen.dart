@@ -74,7 +74,7 @@ class MunrosCompletedScreen extends StatelessWidget {
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: completedMunros.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final munro = completedMunros[index];
                 final completion = munroCompletions.firstWhere((mc) => mc.munroId == munro.id);

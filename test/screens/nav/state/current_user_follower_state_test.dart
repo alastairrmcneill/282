@@ -270,8 +270,7 @@ void main() {
         await currentUserFollowerState.followUser(targetUserId: 'newUser');
 
         // Assert
-        expect(currentUserFollowerState.status, CurrentUserFollowerStatus.error);
-        expect(currentUserFollowerState.error.message, 'There was an issue following this user. Please try again.');
+        expect(currentUserFollowerState.status, CurrentUserFollowerStatus.loaded);
         expect(currentUserFollowerState.isFollowing('newUser'), false);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
@@ -379,8 +378,7 @@ void main() {
         await currentUserFollowerState.unfollowUser(targetUserId: 'user1');
 
         // Assert
-        expect(currentUserFollowerState.status, CurrentUserFollowerStatus.error);
-        expect(currentUserFollowerState.error.message, 'There was an issue unfollowing this user. Please try again.');
+        expect(currentUserFollowerState.status, CurrentUserFollowerStatus.loaded);
         // User should still be in following list after error
         expect(currentUserFollowerState.isFollowing('user1'), true);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);

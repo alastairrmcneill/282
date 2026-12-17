@@ -93,7 +93,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
           child: Image.network(
             'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080',
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0f4c35)),
+            errorBuilder: (_, _, _) => Container(color: const Color(0xFF0f4c35)),
           ),
         ),
         // Lighter teal-tinted overlay — distinct from dark screens
@@ -135,7 +135,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                         height: 96,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white.withOpacity(0.15),
+                          color: Colors.white.withValues(alpha: 0.15),
                         ),
                         child: const Center(
                           child: Icon(LucideIcons.mountain, size: 48, color: Colors.white),
@@ -225,8 +225,8 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                             _handleNo();
                           },
                           style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: Colors.white.withOpacity(0.5), width: 1.5),
-                            backgroundColor: Colors.white.withOpacity(0.1),
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
+                            backgroundColor: Colors.white.withValues(alpha: 0.1),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
                           child: const Text(

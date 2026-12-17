@@ -73,7 +73,7 @@ class _MunroMapScreenState extends State<MunroMapScreen> {
         onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.munroFullMap, data),
         key: const ValueKey("munroMapScreen"),
         styleUri: _activeStyleUri(context),
-        cameraOptions: CameraOptions(
+        viewport: CameraViewportState(
           center: Point(coordinates: Position(widget.munro.lng, widget.munro.lat)),
           zoom: 7.5,
         ),

@@ -23,7 +23,7 @@ import 'package:two_eight_two/push/push.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/logging/logging.dart';
 
-main() async {
+Future<void> main() async {
   SentryWidgetsFlutterBinding.ensureInitialized();
 
   final config = AppConfig.fromEnvironment();
@@ -94,6 +94,7 @@ main() async {
       options.environment = config.env == AppEnvironment.prod ? "Prod" : "Dev";
       options.attachScreenshot = true;
       options.enableNativeCrashHandling = true;
+      options.captureNativeFailedRequests = true;
       options.beforeSend = (event, hint) {
         // Some transient network failures (e.g. an image download aborted
         // mid-request) are thrown outside FlutterError.onError's reach and

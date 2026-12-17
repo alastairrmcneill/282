@@ -101,7 +101,7 @@ class MyTheme {
               ),
             ),
           ),
-          textStyle: MaterialStateProperty.all<TextStyle>(textTheme.labelLarge!),
+          textStyle: WidgetStateProperty.all<TextStyle>(textTheme.labelLarge!),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -381,7 +381,7 @@ class MyTheme {
               side: const BorderSide(color: Color(0x33FFFFFF), width: 0.5),
             ),
           ),
-          textStyle: MaterialStateProperty.all<TextStyle>(textTheme.labelLarge!),
+          textStyle: WidgetStateProperty.all<TextStyle>(textTheme.labelLarge!),
         ),
       ),
       dividerTheme: DividerThemeData(
