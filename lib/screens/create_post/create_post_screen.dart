@@ -282,13 +282,6 @@ class _CreatePostScreen1State extends State<CreatePostScreen> {
                             ],
                           ),
 
-                          // const Divider(height: 32),
-
-                          // // --- Munros Summited Section ---
-                          // Text(
-                          //   'Photos',
-                          //   style: Theme.of(context).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
-                          // ),
                           const SizedBox(height: 12),
                           ...createPostState.selectedMunroIds.map((int munroId) {
                             final munro = munroState.munroList.firstWhere(

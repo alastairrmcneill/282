@@ -41,16 +41,18 @@ class ProfileState extends ChangeNotifier {
   List<MunroCompletion> get munroCompletions => _munroCompletions;
   Error get error => _error;
 
-  Future<void> loadProfileFromUserId({required String userId}) async {
-    _status = ProfileStatus.loading;
-    notifyListeners();
+  Future<void> loadProfileFromUserId({required String userId, bool isRefresh = false}) async {
+    if (!isRefresh) {
+      _status = ProfileStatus.loading;
+      notifyListeners();
+    }
 
     try {
       _profile = await _profileRepository.getProfileFromUserId(userId: userId);
 
       _isCurrentUser = _userState.currentUser?.uid == userId;
 
-      await getProfilePosts();
+      await getProfilePosts(isRefresh: isRefresh);
 
       getMunroPictures(profileId: userId);
 
@@ -58,6 +60,7 @@ class ProfileState extends ChangeNotifier {
       setStatus = ProfileStatus.loaded;
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
+      if (isRefresh) return;
       setError = Error(
         code: error.toString(),
         message: "There was an issue loading the profile. Please try again.",
@@ -103,9 +106,9 @@ class ProfileState extends ChangeNotifier {
     }
   }
 
-  Future<void> getProfilePosts() async {
+  Future<void> getProfilePosts({bool isRefresh = false}) async {
     try {
-      setStatus = ProfileStatus.loading;
+      if (!isRefresh) setStatus = ProfileStatus.loading;
       // Get posts
       final posts = await _postsRepository.readPostsFromUserId(
         userId: _profile?.id ?? "",
@@ -119,6 +122,7 @@ class ProfileState extends ChangeNotifier {
       setStatus = ProfileStatus.loaded;
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
+      if (isRefresh) return;
       setError = Error(message: "There was an retreiving your posts. Please try again.");
     }
   }

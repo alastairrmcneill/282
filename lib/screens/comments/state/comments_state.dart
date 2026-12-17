@@ -64,13 +64,16 @@ class CommentsState extends ChangeNotifier {
     }
   }
 
-  Future<void> getPostComments() async {
+  Future<void> getPostComments({bool isRefresh = false}) async {
     if (userState.currentUser == null) return;
     List<String> blockedUsers = userState.blockedUsers;
 
     try {
-      _status = CommentsStatus.loading;
-      notifyListeners();
+      if (!isRefresh) {
+        _status = CommentsStatus.loading;
+        notifyListeners();
+      }
+
       _comments = await _commentsRepository.readPostComments(
         postId: _postId!,
         excludedAuthorIds: blockedUsers,
@@ -84,6 +87,7 @@ class CommentsState extends ChangeNotifier {
       notifyListeners();
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
+      if (isRefresh) return;
       setError = Error(
         code: error.toString(),
         message: "There was an issue retreiving the comments. Please try again.",

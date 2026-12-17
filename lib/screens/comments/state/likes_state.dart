@@ -20,11 +20,12 @@ class LikesState extends ChangeNotifier {
   String get postId => _postId!;
   List<Like> get likes => _likes;
 
-  Future<void> getPostLikes({required String postId}) async {
+  Future<void> getPostLikes({required String postId, bool isRefresh = false}) async {
     _postId = postId;
     try {
-      _status = LikesStatus.loading;
+      if (!isRefresh) _status = LikesStatus.loading;
       notifyListeners();
+
       List<String> excludedUserIds = _userState.blockedUsers;
 
       _likes = await _repository.readPostLikes(
@@ -36,6 +37,7 @@ class LikesState extends ChangeNotifier {
       notifyListeners();
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
+      if (isRefresh) return;
       setError = Error(message: "There was an error loading likes.");
       notifyListeners();
     }

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -76,32 +77,37 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         appBar: AppBar(
           title: const Text('Notifications'),
         ),
-        body: RefreshIndicator(
-          onRefresh: () async {
-            context.read<AppHaptics>().light();
-            notificationsState.getUserNotifications();
-          },
-          child: notificationsState.notifications.isEmpty
-              ? const EmptyNotificationsList()
-              : ListView.separated(
-                  separatorBuilder: (context, index) => const Divider(height: 1),
-                  controller: _scrollController,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  itemCount: notificationsState.notifications.length + 2,
-                  itemBuilder: (context, index) {
-                    if (index == 0) {
-                      int unreadCount = notificationsState.notifications.where((notif) => !notif.read).length;
-                      return UnreadNotificatiosWidget(count: unreadCount);
-                    }
-                    if (index == notificationsState.notifications.length + 1) {
-                      return notificationsState.status == NotificationsStatus.paginating
-                          ? const PaginationLoader()
-                          : const SizedBox.shrink();
-                    }
-                    final notification = notificationsState.notifications[index - 1];
-                    return NotificationTile(notification: notification);
-                  },
-                ),
+        body: CustomScrollView(
+          controller: _scrollController,
+          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+          slivers: [
+            CupertinoSliverRefreshControl(
+              onRefresh: () async {
+                context.read<AppHaptics>().light();
+                await notificationsState.getUserNotifications(isRefresh: true);
+              },
+            ),
+            if (notificationsState.notifications.isEmpty)
+              const SliverFillRemaining(hasScrollBody: false, child: EmptyNotificationsList())
+            else
+              SliverList.separated(
+                separatorBuilder: (context, index) => const Divider(height: 1),
+                itemCount: notificationsState.notifications.length + 2,
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    int unreadCount = notificationsState.notifications.where((notif) => !notif.read).length;
+                    return UnreadNotificatiosWidget(count: unreadCount);
+                  }
+                  if (index == notificationsState.notifications.length + 1) {
+                    return notificationsState.status == NotificationsStatus.paginating
+                        ? const PaginationLoader()
+                        : const SizedBox.shrink();
+                  }
+                  final notification = notificationsState.notifications[index - 1];
+                  return NotificationTile(notification: notification);
+                },
+              ),
+          ],
         ),
       ),
     );

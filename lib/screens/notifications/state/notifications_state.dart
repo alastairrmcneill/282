@@ -25,10 +25,10 @@ class NotificationsState extends ChangeNotifier {
   Error get error => _error;
   List<Notif> get notifications => _notifications;
 
-  Future<void> getUserNotifications() async {
+  Future<void> getUserNotifications({bool isRefresh = false}) async {
     try {
       // Set Status
-      setStatus = NotificationsStatus.loading;
+      if (!isRefresh) setStatus = NotificationsStatus.loading;
 
       List<String> blockedUsers = _userState.blockedUsers;
 
@@ -42,6 +42,7 @@ class NotificationsState extends ChangeNotifier {
       setStatus = NotificationsStatus.loaded;
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
+      if (isRefresh) return;
       setError = Error(
         code: error.toString(),
         message: "There was an issue retreiving your notifications. Please try again.",

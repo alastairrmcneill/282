@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -178,51 +179,51 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
 
     return Scaffold(
       appBar: _buildAppBar(context, profileState),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          context.read<AppHaptics>().light();
-          await profileState.loadProfileFromUserId(userId: widget.userId);
-        },
-        child: NestedScrollView(
-          controller: _outerScrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            const SliverToBoxAdapter(child: ProfileHeaderSection()),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                child: Column(
-                  spacing: 16,
-                  children: [
-                    if (canViewYearInReview) const ProfileYearInReviewCard(),
-                    const ProfileMunroProgressCard(),
-                    if (profileState.isCurrentUser) ...[
-                      const ProfileLogPastCard(),
-                    ],
-                    const ProfileChallengeCard(),
-                    if (profileState.isCurrentUser) ...[
-                      const ProfileAchievementsCard(),
-                    ],
-                    const SizedBox.shrink(),
-                  ],
-                ),
-              ),
-            ),
-            SliverOverlapAbsorber(
-              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-              sliver: SliverPersistentHeader(
-                pinned: true,
-                delegate: _TabBarDelegate(_tabController),
-              ),
-            ),
-          ],
-          body: TabBarView(
-            controller: _tabController,
-            children: [
-              _PostsTab(profileState: profileState, userLikeState: userLikeState),
-              const ProfilePhotosWidget(),
-            ],
+      body: NestedScrollView(
+        controller: _outerScrollController,
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          CupertinoSliverRefreshControl(
+            onRefresh: () async {
+              context.read<AppHaptics>().light();
+              await profileState.loadProfileFromUserId(userId: widget.userId, isRefresh: true);
+            },
           ),
+          const SliverToBoxAdapter(child: ProfileHeaderSection()),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Column(
+                spacing: 16,
+                children: [
+                  if (canViewYearInReview) const ProfileYearInReviewCard(),
+                  const ProfileMunroProgressCard(),
+                  if (profileState.isCurrentUser) ...[
+                    const ProfileLogPastCard(),
+                  ],
+                  const ProfileChallengeCard(),
+                  if (profileState.isCurrentUser) ...[
+                    const ProfileAchievementsCard(),
+                  ],
+                  const SizedBox.shrink(),
+                ],
+              ),
+            ),
+          ),
+          SliverOverlapAbsorber(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+            sliver: SliverPersistentHeader(
+              pinned: true,
+              delegate: _TabBarDelegate(_tabController),
+            ),
+          ),
+        ],
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            _PostsTab(profileState: profileState, userLikeState: userLikeState),
+            const ProfilePhotosWidget(),
+          ],
         ),
       ),
     );

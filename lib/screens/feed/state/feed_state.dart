@@ -34,7 +34,7 @@ class FeedState extends ChangeNotifier {
   List<Post> get friendsPosts => _friendsPosts;
   List<Post> get globalPosts => _globalPosts;
 
-  Future getFriendsFeed() async {
+  Future<void> getFriendsFeed({bool isRefresh = false}) async {
     if (_userState.currentUser == null) {
       // Not logged in
       setFriendsError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
@@ -44,20 +44,20 @@ class FeedState extends ChangeNotifier {
     List<String> blockedUsers = _userState.blockedUsers;
 
     try {
-      setFriendsStatus = FeedStatus.loading;
-
+      if (!isRefresh) setFriendsStatus = FeedStatus.loading;
       List<Post> posts = await _postsRepository.getFriendsFeed(
         excludedAuthorIds: blockedUsers,
       );
 
-      // Check likes
-      _userLikeState.reset();
+      // Check likes (no reset on refresh, or hearts flicker on visible posts)
+      if (!isRefresh) _userLikeState.reset();
       _userLikeState.getLikedPostIds(posts: posts);
 
       _friendsPosts = posts;
       setFriendsStatus = FeedStatus.loaded;
     } catch (error, stackTrace) {
       _logger.logPossibleNetworkError('Failed to fetch friends feed', error, stackTrace: stackTrace);
+      if (isRefresh) return;
       setFriendsError = Error(
         code: error.toString(),
         message: "There was an issue retreiving your posts. Please try again.",
@@ -103,28 +103,29 @@ class FeedState extends ChangeNotifier {
     }
   }
 
-  Future getGlobalFeed() async {
+  Future<void> getGlobalFeed({bool isRefresh = false}) async {
     if (_userState.currentUser == null) {
       // Not logged in
       setGlobalError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
       return;
     }
     try {
-      setGlobalStatus = FeedStatus.loading;
+      if (!isRefresh) setGlobalStatus = FeedStatus.loading;
       List<String> blockedUsers = _userState.blockedUsers;
 
       List<Post> posts = await _postsRepository.getGlobalFeed(
         excludedAuthorIds: blockedUsers,
       );
 
-      // Check likes
-      _userLikeState.reset();
+      // Check likes (no reset on refresh, or hearts flicker on visible posts)
+      if (!isRefresh) _userLikeState.reset();
       _userLikeState.getLikedPostIds(posts: posts);
 
       _globalPosts = posts;
       setGlobalStatus = FeedStatus.loaded;
     } catch (error, stackTrace) {
       _logger.logPossibleNetworkError('Failed to fetch global feed', error, stackTrace: stackTrace);
+      if (isRefresh) return;
       setGlobalError = Error(
         code: error.toString(),
         message: "There was an issue retreiving your posts. Please try again.",

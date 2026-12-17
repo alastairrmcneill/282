@@ -9,7 +9,8 @@ class CommentsRepository {
   SupabaseQueryBuilder get _view => _db.from('vu_post_comments');
 
   Future<Comment> create({required Comment comment}) async {
-    final response = await _table.insert(comment.toJSON()).select().single();
+    final inserted = await _table.insert(comment.toJSON()).select(CommentFields.uid).single();
+    final response = await _view.select().eq(CommentFields.uid, inserted[CommentFields.uid]).single();
     return Comment.fromJSON(response);
   }
 
