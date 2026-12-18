@@ -48,24 +48,28 @@ class _LikesScreenState extends State<LikesScreen> {
     return Consumer<LikesState>(
       builder: (context, likesstate, child) {
         switch (likesstate.status) {
-          case LikesStatus.loading:
-            return _buildLoadingScreen();
           case LikesStatus.error:
             return Scaffold(
               appBar: AppBar(),
               body: CenterText(text: likesstate.error.message),
             );
           default:
-            return _buildScreen(context, likesstate);
+            return Scaffold(
+              appBar: AppBar(),
+              body: LoadingSwitcher(
+                isLoading: likesstate.status == LikesStatus.loading,
+                skeleton: _buildLoadingScreen(),
+                builder: (context) => _buildScreen(context, likesstate),
+              ),
+            );
         }
       },
     );
   }
 
   Widget _buildLoadingScreen() {
-    return Scaffold(
-      appBar: AppBar(),
-      body: ListView.builder(
+    return SafeArea(
+      child: ListView.builder(
         physics: const NeverScrollableScrollPhysics(),
         itemCount: 30,
         itemBuilder: (context, index) => const ShimmerListTile(),
@@ -74,36 +78,33 @@ class _LikesScreenState extends State<LikesScreen> {
   }
 
   Widget _buildScreen(BuildContext context, LikesState likesState) {
-    LikesState likesState = context.watch<LikesState>();
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: CustomScrollView(
-          controller: _scrollController,
-          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-          slivers: [
-            CupertinoSliverRefreshControl(
-              onRefresh: () async {
-                context.read<AppHaptics>().light();
-                await likesState.getPostLikes(postId: widget.postId, isRefresh: true);
+    return SafeArea(
+      child: CustomScrollView(
+        controller: _scrollController,
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        slivers: [
+          CupertinoSliverRefreshControl(
+            onRefresh: () async {
+              context.read<AppHaptics>().light();
+              await likesState.getPostLikes(postId: widget.postId, isRefresh: true);
+            },
+          ),
+          SliverSafeArea(
+            top: false,
+            sliver: SliverList.builder(
+              itemCount: likesState.likes.length + 1,
+              itemBuilder: (context, index) {
+                if (index == likesState.likes.length) {
+                  return likesState.status == LikesStatus.paginating
+                      ? const PaginationLoader()
+                      : const SizedBox.shrink();
+                }
+                final like = likesState.likes[index];
+                return LikeTile(like: like);
               },
             ),
-            SliverSafeArea(
-              top: false,
-              sliver: SliverList.builder(
-                  itemCount: likesState.likes.length + 1,
-                  itemBuilder: (context, index) {
-                    if (index == likesState.likes.length) {
-                      return likesState.status == LikesStatus.paginating
-                          ? const PaginationLoader()
-                          : const SizedBox.shrink();
-                    }
-                    final like = likesState.likes[index];
-                    return LikeTile(like: like);
-                  }),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

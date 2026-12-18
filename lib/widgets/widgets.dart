@@ -52,3 +52,4 @@ export 'pagination_loader.dart';
 export 'pressable_scale.dart';
 export 'hide_when_covered.dart';
 export 'staggered_entrance.dart';
+export 'loading_switcher.dart';

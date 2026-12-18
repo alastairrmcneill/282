@@ -41,30 +41,32 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Consumer<NotificationsState>(
       builder: (context, notificationsState, child) {
         switch (notificationsState.status) {
-          case NotificationsStatus.loading:
-            return _buildLoadingScreen();
           case NotificationsStatus.error:
             return Scaffold(
               appBar: AppBar(),
               body: CenterText(text: notificationsState.error.message),
             );
           default:
-            return _buildScreen(context, notificationsState);
+            return Scaffold(
+              appBar: AppBar(
+                title: const Text('Notifications'),
+              ),
+              body: LoadingSwitcher(
+                isLoading: notificationsState.status == NotificationsStatus.loading,
+                skeleton: _buildLoadingScreen(),
+                builder: (context) => _buildScreen(context, notificationsState),
+              ),
+            );
         }
       },
     );
   }
 
   Widget _buildLoadingScreen() {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notifications'),
-      ),
-      body: ListView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: 30,
-        itemBuilder: (context, index) => const ShimmerListTile(),
-      ),
+    return ListView.builder(
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 30,
+      itemBuilder: (context, index) => const ShimmerListTile(),
     );
   }
 
@@ -73,42 +75,37 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       onPopInvoked: (didPop) {
         notificationsState.markAllNotificationsAsRead();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Notifications'),
-        ),
-        body: CustomScrollView(
-          controller: _scrollController,
-          physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-          slivers: [
-            CupertinoSliverRefreshControl(
-              onRefresh: () async {
-                context.read<AppHaptics>().light();
-                await notificationsState.getUserNotifications(isRefresh: true);
+      child: CustomScrollView(
+        controller: _scrollController,
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        slivers: [
+          CupertinoSliverRefreshControl(
+            onRefresh: () async {
+              context.read<AppHaptics>().light();
+              await notificationsState.getUserNotifications(isRefresh: true);
+            },
+          ),
+          if (notificationsState.notifications.isEmpty)
+            const SliverFillRemaining(hasScrollBody: false, child: EmptyNotificationsList())
+          else
+            SliverList.separated(
+              separatorBuilder: (context, index) => const Divider(height: 1),
+              itemCount: notificationsState.notifications.length + 2,
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  int unreadCount = notificationsState.notifications.where((notif) => !notif.read).length;
+                  return UnreadNotificatiosWidget(count: unreadCount);
+                }
+                if (index == notificationsState.notifications.length + 1) {
+                  return notificationsState.status == NotificationsStatus.paginating
+                      ? const PaginationLoader()
+                      : const SizedBox.shrink();
+                }
+                final notification = notificationsState.notifications[index - 1];
+                return NotificationTile(notification: notification);
               },
             ),
-            if (notificationsState.notifications.isEmpty)
-              const SliverFillRemaining(hasScrollBody: false, child: EmptyNotificationsList())
-            else
-              SliverList.separated(
-                separatorBuilder: (context, index) => const Divider(height: 1),
-                itemCount: notificationsState.notifications.length + 2,
-                itemBuilder: (context, index) {
-                  if (index == 0) {
-                    int unreadCount = notificationsState.notifications.where((notif) => !notif.read).length;
-                    return UnreadNotificatiosWidget(count: unreadCount);
-                  }
-                  if (index == notificationsState.notifications.length + 1) {
-                    return notificationsState.status == NotificationsStatus.paginating
-                        ? const PaginationLoader()
-                        : const SizedBox.shrink();
-                  }
-                  final notification = notificationsState.notifications[index - 1];
-                  return NotificationTile(notification: notification);
-                },
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }

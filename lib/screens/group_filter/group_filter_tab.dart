@@ -84,15 +84,16 @@ class _GroupFilterTabState extends State<GroupFilterTab> {
                   )
                 : Consumer<GroupFilterState>(
                     builder: (context, state, child) {
-                      if (state.status == GroupFilterStatus.loading) {
-                        return _FriendListLoading();
-                      }
                       if (state.status == GroupFilterStatus.error) {
                         return CenterText(text: state.error.message);
                       }
-                      return _FriendList(
-                        groupFilterState: state,
-                        scrollController: _scrollController,
+                      return LoadingSwitcher(
+                        isLoading: state.status == GroupFilterStatus.loading,
+                        skeleton: _FriendListLoading(),
+                        builder: (context) => _FriendList(
+                          groupFilterState: state,
+                          scrollController: _scrollController,
+                        ),
                       );
                     },
                   ),
@@ -129,8 +130,8 @@ class _GroupFilterTabState extends State<GroupFilterTab> {
                 Text(
                   "${state.selectedFriendsUids.length} selected",
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.colors.textSubtitle,
-                      ),
+                    color: context.colors.textSubtitle,
+                  ),
                 ),
             ],
           );

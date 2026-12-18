@@ -42,140 +42,133 @@ class _CommentsScreenState extends State<CommentsScreen> {
   Widget build(BuildContext context) {
     return Consumer<CommentsState>(
       builder: (context, commentsState, child) {
-        switch (commentsState.status) {
-          case CommentsStatus.loading:
-            return _buildLoadingScreen();
-          case CommentsStatus.error:
-            return Scaffold(
-              appBar: AppBar(),
-              body: CenterText(text: commentsState.error.message),
-            );
-          default:
-            return _buildScreen(context, commentsState);
+        if (commentsState.status == CommentsStatus.error) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: CenterText(text: commentsState.error.message),
+          );
         }
+        return Scaffold(
+          appBar: AppBar(),
+          body: LoadingSwitcher(
+            isLoading: commentsState.status == CommentsStatus.loading,
+            skeleton: _buildSkeleton(),
+            builder: (context) => _buildContent(context, commentsState),
+          ),
+        );
       },
     );
   }
 
-  Widget _buildLoadingScreen() {
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              flex: 1,
-              child: ListView.builder(
-                itemCount: 30,
-                controller: _scrollController,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) => ShimmerListTile(),
-              ),
-            ),
-          ],
-        ),
+  Widget _buildSkeleton() {
+    return SafeArea(
+      child: ListView.builder(
+        itemCount: 30,
+        controller: _scrollController,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) => ShimmerListTile(),
       ),
     );
   }
 
-  Widget _buildScreen(BuildContext context, CommentsState commentsState) {
-    CommentsState commentsState = context.watch<CommentsState>();
-
-    return Scaffold(
-      appBar: AppBar(),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              flex: 1,
-              child: CustomScrollView(
-                controller: _scrollController,
-                physics: const BouncingScrollPhysics(
-                    parent: AlwaysScrollableScrollPhysics()),
-                slivers: [
-                  CupertinoSliverRefreshControl(
-                    onRefresh: () async {
-                      context.read<AppHaptics>().light();
-                      await commentsState.getPostComments(isRefresh: true);
-                    },
-                  ),
-                  SliverToBoxAdapter(
-                    child: Column(
-                      children: [
-                        commentsState.post.imageUrlsMap.values
-                                .expand((element) => element)
-                                .toList()
-                                .isEmpty
-                            ? const SizedBox()
-                            : SizedBox(
-                                height: 150,
-                                width: double.infinity,
-                                child: AppCachedImage(
-                                  imageUrl: commentsState
-                                      .post.imageUrlsMap.values
-                                      .expand((element) => element)
-                                      .toList()[0],
-                                ),
-                              ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 15, vertical: 5),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              commentsState.post.title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ),
-                        ),
-                        InkWell(
-                          onTap: () {
-                            Navigator.of(context).pushNamed(
-                              LikesScreen.route,
-                              arguments: LikesScreenArgs(
-                                  postId: commentsState.post.uid),
-                            );
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 15, vertical: 5),
-                            child: Row(
-                              children: [
-                                const Icon(Icons.favorite_rounded),
-                                const SizedBox(width: 10),
-                                Text(commentsState.post.likes == 1
-                                    ? "${commentsState.post.likes} like"
-                                    : "${commentsState.post.likes} likes"),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SliverList.builder(
-                    itemCount: commentsState.comments.length + 1,
-                    itemBuilder: (context, index) {
-                      if (index == commentsState.comments.length) {
-                        return commentsState.status == CommentsStatus.paginating
-                            ? const PaginationLoader()
-                            : const SizedBox.shrink();
-                      }
-                      return CommentTile(
-                          comment: commentsState.comments[index]);
-                    },
-                  ),
-                ],
+  Widget _buildContent(BuildContext context, CommentsState commentsState) {
+    return SafeArea(
+      child: Column(
+        children: [
+          Expanded(
+            flex: 1,
+            child: CustomScrollView(
+              controller: _scrollController,
+              physics: const BouncingScrollPhysics(
+                parent: AlwaysScrollableScrollPhysics(),
               ),
+              slivers: [
+                CupertinoSliverRefreshControl(
+                  onRefresh: () async {
+                    context.read<AppHaptics>().light();
+                    await commentsState.getPostComments(isRefresh: true);
+                  },
+                ),
+                SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      commentsState.post.imageUrlsMap.values.expand((element) => element).toList().isEmpty
+                          ? const SizedBox()
+                          : SizedBox(
+                              height: 150,
+                              width: double.infinity,
+                              child: AppCachedImage(
+                                imageUrl: commentsState.post.imageUrlsMap.values
+                                    .expand((element) => element)
+                                    .toList()[0],
+                              ),
+                            ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 15,
+                          vertical: 5,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            commentsState.post.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
+                            ),
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          Navigator.of(context).pushNamed(
+                            LikesScreen.route,
+                            arguments: LikesScreenArgs(
+                              postId: commentsState.post.uid,
+                            ),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 15,
+                            vertical: 5,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.favorite_rounded),
+                              const SizedBox(width: 10),
+                              Text(
+                                commentsState.post.likes == 1
+                                    ? "${commentsState.post.likes} like"
+                                    : "${commentsState.post.likes} likes",
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SliverList.builder(
+                  itemCount: commentsState.comments.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == commentsState.comments.length) {
+                      return commentsState.status == CommentsStatus.paginating
+                          ? const PaginationLoader()
+                          : const SizedBox.shrink();
+                    }
+                    return CommentTile(
+                      comment: commentsState.comments[index],
+                    );
+                  },
+                ),
+              ],
             ),
-            const CommentInputField(),
-          ],
-        ),
+          ),
+          const CommentInputField(),
+        ],
       ),
     );
   }

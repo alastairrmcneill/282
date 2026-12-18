@@ -86,16 +86,18 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
                   switch (userSearchState.status) {
                     case SearchStatus.initial:
                       return const EmptyUserSearch();
-                    case SearchStatus.loading:
-                      return _buildLoadingScreen();
                     case SearchStatus.error:
                       return CenterText(text: userSearchState.error.message);
                     default:
-                      return _buildScreen(
-                        context,
-                        userSearchState: userSearchState,
-                        scrollController: _scrollController,
-                        currentUserId: currentUserId,
+                      return LoadingSwitcher(
+                        isLoading: userSearchState.status == SearchStatus.loading,
+                        skeleton: _buildLoadingScreen(),
+                        builder: (context) => _buildScreen(
+                          context,
+                          userSearchState: userSearchState,
+                          scrollController: _scrollController,
+                          currentUserId: currentUserId,
+                        ),
                       );
                   }
                 },

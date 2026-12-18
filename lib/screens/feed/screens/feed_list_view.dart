@@ -42,15 +42,15 @@ class _FeedListViewState extends State<FeedListView> {
 
   @override
   Widget build(BuildContext context) {
-    switch (widget.status) {
-      case FeedStatus.loading:
-        return _buildLoadingScreen(context);
-
-      case FeedStatus.error:
-        return CenterText(text: widget.error.message);
-      default:
-        return _buildScreen(context);
+    if (widget.status == FeedStatus.error) {
+      return CenterText(text: widget.error.message);
     }
+
+    return LoadingSwitcher(
+      isLoading: widget.status == FeedStatus.loading || widget.status == FeedStatus.initial,
+      skeleton: _buildLoadingScreen(context),
+      builder: (context) => _buildScreen(context),
+    );
   }
 
   Widget _buildLoadingScreen(BuildContext context) {
