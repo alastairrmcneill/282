@@ -25,6 +25,7 @@ export 'shimmer_post_tile.dart';
 export 'clickable_image.dart';
 export 'expandable_text.dart';
 export 'padded_divider.dart';
+export 'full_screen_photos/drag_to_dismiss.dart';
 export 'full_screen_photos/full_screen_photo_view.dart';
 export 'full_screen_photos/post_info_widget.dart';
 export 'full_screen_photos/expandable_photo_info.dart';
