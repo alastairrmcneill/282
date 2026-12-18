@@ -10,12 +10,13 @@ class SplashScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/login_background1.png', fit: BoxFit.cover),
+          // Must match the native launch screen, which stretches the background
+          Image.asset('assets/images/login_background1.png', fit: BoxFit.fill),
           Center(
             child: SizedBox(
               width: 256,
               height: 256,
-              child: Image.asset('assets/icons/app_icon_transparent.png'),
+              child: Image.asset('assets/icons/splash_logo.png'),
             ),
           ),
         ],
