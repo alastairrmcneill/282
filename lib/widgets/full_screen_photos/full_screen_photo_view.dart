@@ -157,6 +157,9 @@ class _FullScreenPhotoViewerState extends State<FullScreenPhotoViewer> {
                   },
                 );
               },
+              loadingBuilder: (context, event) => const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              ),
               scrollPhysics: const BouncingScrollPhysics(),
               backgroundDecoration: const BoxDecoration(
                 color: Colors.transparent,

@@ -7,14 +7,18 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: SizedBox(
-          width: 140,
-          height: 140,
-          child: Image.asset(
-            'assets/icons/app_icon_transparent.png',
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/images/login_background1.png', fit: BoxFit.cover),
+          Center(
+            child: SizedBox(
+              width: 256,
+              height: 256,
+              child: Image.asset('assets/icons/app_icon_transparent.png'),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
