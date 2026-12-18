@@ -72,7 +72,11 @@ class _SavedListHeaderState extends State<SavedListHeader> {
         isDestructive: true,
         onPressed: () {
           if (widget.savedList.uid != null) {
-            context.read<SavedListState>().deleteSavedList(savedList: widget.savedList);
+            showConfirmationDialog(
+              context,
+              message: "Are you sure you want to delete this list?",
+              onConfirm: () => context.read<SavedListState>().deleteSavedList(savedList: widget.savedList),
+            );
           }
         },
       ),
@@ -173,7 +177,7 @@ class _SavedListHeaderState extends State<SavedListHeader> {
                 },
               ),
             ),
-          if (!_isEditing) const SizedBox(width: 8)
+          if (!_isEditing) const SizedBox(width: 8),
         ],
       ),
     );
