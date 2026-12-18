@@ -20,12 +20,14 @@ class NotificationsState extends ChangeNotifier {
   NotificationsStatus _status = NotificationsStatus.initial;
   Error _error = Error();
   List<Notif> _notifications = [];
+  bool _hasReachedEnd = false;
 
   NotificationsStatus get status => _status;
   Error get error => _error;
   List<Notif> get notifications => _notifications;
 
   Future<void> getUserNotifications({bool isRefresh = false}) async {
+    _hasReachedEnd = false;
     try {
       // Set Status
       if (!isRefresh) setStatus = NotificationsStatus.loading;
@@ -52,16 +54,22 @@ class NotificationsState extends ChangeNotifier {
 
   Future<void> paginateUserNotifications() async {
     try {
+      if (_hasReachedEnd) return;
       setStatus = NotificationsStatus.paginating;
 
       List<String> blockedUsers = _userState.blockedUsers;
 
       // Add posts from database
-      addNotifications = await _repository.readUserNotifs(
+      final newNotifications = await _repository.readUserNotifs(
         userId: _userState.currentUser?.uid ?? "",
         excludedSourceIds: blockedUsers,
         offset: _notifications.length,
       );
+
+      if (newNotifications.isEmpty) {
+        _hasReachedEnd = true;
+      }
+      addNotifications = newNotifications;
 
       setStatus = NotificationsStatus.loaded;
     } catch (error, stackTrace) {
@@ -146,6 +154,7 @@ class NotificationsState extends ChangeNotifier {
     _status = NotificationsStatus.initial;
     _error = Error();
     _notifications = [];
+    _hasReachedEnd = false;
     notifyListeners();
   }
 }

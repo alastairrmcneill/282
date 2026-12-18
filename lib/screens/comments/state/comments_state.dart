@@ -26,6 +26,7 @@ class CommentsState extends ChangeNotifier {
   Post? _post;
   String? _commentText;
   List<Comment> _comments = [];
+  bool _hasReachedEnd = false;
 
   CommentsStatus get status => _status;
   Error get error => _error;
@@ -80,6 +81,7 @@ class CommentsState extends ChangeNotifier {
 
   Future<void> getPostComments({bool isRefresh = false}) async {
     if (userState.currentUser == null) return;
+    _hasReachedEnd = false;
     List<String> blockedUsers = userState.blockedUsers;
 
     try {
@@ -113,6 +115,7 @@ class CommentsState extends ChangeNotifier {
     if (userState.currentUser == null) return;
 
     try {
+      if (_hasReachedEnd) return;
       _status = CommentsStatus.paginating;
       notifyListeners();
       List<String> blockedUsers = userState.blockedUsers;
@@ -121,6 +124,9 @@ class CommentsState extends ChangeNotifier {
         excludedAuthorIds: blockedUsers,
         offset: _comments.length,
       );
+      if (comments.isEmpty) {
+        _hasReachedEnd = true;
+      }
       _comments.addAll(comments);
       _status = CommentsStatus.loaded;
       notifyListeners();
@@ -193,6 +199,7 @@ class CommentsState extends ChangeNotifier {
     _post = null;
     _commentText = null;
     _comments = [];
+    _hasReachedEnd = false;
     notifyListeners();
   }
 }

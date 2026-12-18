@@ -24,6 +24,7 @@ class ReviewsState extends ChangeNotifier {
   Error _error = Error();
   List<Review> _reviews = [];
   MunroRatingsBreakdown? _ratingsBreakdown;
+  bool _hasReachedEnd = false;
 
   ReviewsStatus get status => _status;
   Error get error => _error;
@@ -32,7 +33,7 @@ class ReviewsState extends ChangeNotifier {
 
   Future<void> getMunroReviewsAndRatings(int munroId) async {
     List<String> blockedUsers = _userState.blockedUsers;
-
+    _hasReachedEnd = false;
     setStatus = ReviewsStatus.loading;
 
     try {
@@ -60,6 +61,7 @@ class ReviewsState extends ChangeNotifier {
 
   Future<void> paginateMunroReviews(int munroId) async {
     try {
+      if (_hasReachedEnd) return;
       setStatus = ReviewsStatus.paginating;
       List<String> blockedUsers = _userState.blockedUsers;
 
@@ -69,6 +71,9 @@ class ReviewsState extends ChangeNotifier {
         offset: _reviews.length,
       );
 
+      if (reviews.isEmpty) {
+        _hasReachedEnd = true;
+      }
       addReviews = reviews;
       setStatus = ReviewsStatus.loaded;
     } catch (error, stackTrace) {

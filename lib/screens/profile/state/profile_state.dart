@@ -31,6 +31,7 @@ class ProfileState extends ChangeNotifier {
   List<MunroPicture> _profilePhotos = [];
   List<MunroCompletion> _munroCompletions = [];
   Error _error = Error();
+  bool _postsHasReachedEnd = false;
 
   Profile? get profile => _profile;
   ProfileStatus get status => _status;
@@ -42,6 +43,7 @@ class ProfileState extends ChangeNotifier {
   Error get error => _error;
 
   Future<void> loadProfileFromUserId({required String userId, bool isRefresh = false}) async {
+    _postsHasReachedEnd = false;
     if (!isRefresh) {
       _status = ProfileStatus.loading;
       notifyListeners();
@@ -128,6 +130,7 @@ class ProfileState extends ChangeNotifier {
   }
 
   Future<void> paginateProfilePosts() async {
+    if (_postsHasReachedEnd) return;
     try {
       setStatus = ProfileStatus.paginating;
 
@@ -141,6 +144,9 @@ class ProfileState extends ChangeNotifier {
       _userLikeState.getLikedPostIds(posts: newPosts);
 
       // Set state
+      if (newPosts.isEmpty) {
+        _postsHasReachedEnd = true;
+      }
       _posts.addAll(newPosts);
       setStatus = ProfileStatus.loaded;
     } catch (error, stackTrace) {

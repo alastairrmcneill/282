@@ -26,6 +26,8 @@ class FeedState extends ChangeNotifier {
   Error _friendsError = Error();
   List<Post> _friendsPosts = [];
   List<Post> _globalPosts = [];
+  bool _globalHasReachedEnd = false;
+  bool _friendsHasReachedEnd = false;
 
   FeedStatus get globalStatus => _globalStatus;
   FeedStatus get friendsStatus => _friendsStatus;
@@ -40,6 +42,8 @@ class FeedState extends ChangeNotifier {
       setFriendsError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
       return;
     }
+
+    _friendsHasReachedEnd = false;
 
     List<String> blockedUsers = _userState.blockedUsers;
 
@@ -69,6 +73,8 @@ class FeedState extends ChangeNotifier {
     if (_friendsStatus == FeedStatus.paginating) {
       return;
     }
+    if (_friendsHasReachedEnd) return;
+
     if (_userState.currentUser == null) {
       // Not logged in
       setFriendsError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
@@ -84,6 +90,9 @@ class FeedState extends ChangeNotifier {
         excludedAuthorIds: blockedUsers,
         lastPost: friendsPosts.isEmpty ? null : friendsPosts.last,
       );
+      if (newPosts.isEmpty) {
+        _friendsHasReachedEnd = true;
+      }
 
       // Check likes
       _userLikeState.getLikedPostIds(posts: newPosts);
@@ -109,6 +118,9 @@ class FeedState extends ChangeNotifier {
       setGlobalError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
       return;
     }
+
+    _globalHasReachedEnd = false;
+
     try {
       if (!isRefresh) setGlobalStatus = FeedStatus.loading;
       List<String> blockedUsers = _userState.blockedUsers;
@@ -137,6 +149,8 @@ class FeedState extends ChangeNotifier {
     if (_globalStatus == FeedStatus.paginating) {
       return;
     }
+    if (_globalHasReachedEnd) return;
+
     if (_userState.currentUser == null) {
       // Not logged in
       setGlobalError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
@@ -152,6 +166,10 @@ class FeedState extends ChangeNotifier {
         excludedAuthorIds: blockedUsers,
         lastPost: globalPosts.isEmpty ? null : globalPosts.last,
       );
+
+      if (newPosts.isEmpty) {
+        _globalHasReachedEnd = true;
+      }
 
       // Check likes
       _userLikeState.getLikedPostIds(posts: newPosts);
@@ -244,6 +262,8 @@ class FeedState extends ChangeNotifier {
     _friendsStatus = FeedStatus.initial;
     _globalError = Error(message: '');
     _friendsError = Error(message: '');
+    _globalHasReachedEnd = false;
+    _friendsHasReachedEnd = false;
     notifyListeners();
   }
 }

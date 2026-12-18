@@ -3,11 +3,12 @@ import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 
-typedef PageLoader<T> = Future<List<T>> Function({
-  required int offset,
-  required int count,
-  required List<String> excludedAuthorIds,
-});
+typedef PageLoader<T> =
+    Future<List<T>> Function({
+      required int offset,
+      required int count,
+      required List<String> excludedAuthorIds,
+    });
 
 class PhotoGalleryState<T> extends ChangeNotifier {
   final UserState _userState;
@@ -23,12 +24,14 @@ class PhotoGalleryState<T> extends ChangeNotifier {
   PhotoGalleryStatus _status = PhotoGalleryStatus.initial;
   Error _error = Error();
   List<T> _photos = [];
+  bool _hasReachedEnd = false;
 
   PhotoGalleryStatus get status => _status;
   Error get error => _error;
   List<T> get photos => _photos;
 
   Future<void> loadInitital() async {
+    _hasReachedEnd = false;
     try {
       _status = PhotoGalleryStatus.loading;
       notifyListeners();
@@ -52,6 +55,7 @@ class PhotoGalleryState<T> extends ChangeNotifier {
 
   Future<List<T>> paginate() async {
     try {
+      if (_hasReachedEnd) return [];
       _status = PhotoGalleryStatus.paginating;
       notifyListeners();
       final blockedUsers = _userState.blockedUsers;
@@ -62,6 +66,9 @@ class PhotoGalleryState<T> extends ChangeNotifier {
         excludedAuthorIds: blockedUsers,
       );
 
+      if (pictures.isEmpty) {
+        _hasReachedEnd = true;
+      }
       _photos.addAll(pictures);
 
       _status = PhotoGalleryStatus.loaded;
