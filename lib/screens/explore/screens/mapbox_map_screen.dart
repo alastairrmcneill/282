@@ -369,7 +369,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
                     ),
                     Align(
                       alignment: Alignment.bottomCenter,
-                      child: MunroSummaryTile(munroId: munroState.selectedMunroId),
+                      child: AnimatedMunroSummaryTile(munroId: munroState.selectedMunroId),
                     ),
                   ],
                 );

@@ -54,3 +54,4 @@ export 'pressable_scale.dart';
 export 'hide_when_covered.dart';
 export 'staggered_entrance.dart';
 export 'loading_switcher.dart';
+export 'slide_up_reveal.dart';

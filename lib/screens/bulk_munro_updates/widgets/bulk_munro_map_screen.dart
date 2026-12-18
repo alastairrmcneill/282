@@ -11,6 +11,7 @@ import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/bulk_munro_updates/widgets/bulk_munro_map_summary_card.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class BulkMunroMapScreen extends StatefulWidget {
   final double bottomPadding;
@@ -316,16 +317,19 @@ class _BulkMunroMapScreenState extends State<BulkMunroMapScreen> {
               styleUri: _activeStyleUri(context),
               viewport: startingCamera,
             ),
-            if (_selectedMunroId != null)
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: SafeArea(
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: 12 + widget.bottomPadding),
-                    child: BulkMunroMapSummaryCard(munroId: _selectedMunroId!),
-                  ),
-                ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: SlideUpReveal(
+                child: _selectedMunroId == null
+                    ? null
+                    : SafeArea(
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: 12 + widget.bottomPadding),
+                          child: BulkMunroMapSummaryCard(munroId: _selectedMunroId!),
+                        ),
+                      ),
               ),
+            ),
           ],
         );
       },
