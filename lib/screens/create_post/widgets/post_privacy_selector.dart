@@ -21,6 +21,13 @@ class PostPrivacySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final settingsState = context.watch<SettingsState>();
     final createPostState = context.watch<CreatePostState>();
+    final userState = context.watch<UserState>();
+
+    if (userState.currentUser == null) return const SizedBox.shrink();
+    if (userState.currentUser!.profileVisibility == Privacy.hidden) {
+      createPostState.setPostPrivacy = Privacy.private;
+      return const SizedBox.shrink();
+    }
 
     controller.text = createPostState.postPrivacy?.capitalize() ?? settingsState.defaultPostVisibility.capitalize();
 
@@ -73,8 +80,8 @@ class PostPrivacySelector extends StatelessWidget {
                           option == "public"
                               ? PrivacyDescriptions.public
                               : option == "friends"
-                                  ? PrivacyDescriptions.friends
-                                  : PrivacyDescriptions.private,
+                              ? PrivacyDescriptions.friends
+                              : PrivacyDescriptions.private,
                         ),
                         trailing: createPostState.postPrivacy == option ? const Icon(Icons.check) : null,
                         onTap: () {
