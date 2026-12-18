@@ -4,6 +4,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
+import 'package:two_eight_two/screens/nav/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
@@ -29,6 +30,34 @@ class HomeScreenState extends State<HomeScreen> {
   final Map<int, ScrollController> _scrollControllers = {
     for (final index in [1, 2, 3, 4]) index: ScrollController(),
   };
+
+  static const _tabs = [
+    (
+      label: 'Explore',
+      regular: PhosphorIconsRegular.mountains,
+      fill: PhosphorIconsFill.mountains,
+    ),
+    (
+      label: 'Feed',
+      regular: PhosphorIconsRegular.newspaperClipping,
+      fill: PhosphorIconsFill.newspaperClipping,
+    ),
+    (
+      label: 'Groups',
+      regular: PhosphorIconsRegular.usersThree,
+      fill: PhosphorIconsFill.usersThree,
+    ),
+    (
+      label: 'Saved',
+      regular: PhosphorIconsRegular.bookmarkSimple,
+      fill: PhosphorIconsFill.bookmarkSimple,
+    ),
+    (
+      label: 'Profile',
+      regular: PhosphorIconsRegular.user,
+      fill: PhosphorIconsFill.user,
+    ),
+  ];
 
   final List<Widget> _screens = [
     const ExploreTab(),
@@ -239,32 +268,16 @@ class HomeScreenState extends State<HomeScreen> {
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600),
         selectedFontSize: 13,
         unselectedFontSize: 13,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(PhosphorIconsRegular.mountains),
-            activeIcon: Icon(PhosphorIconsFill.mountains),
-            label: 'Explore',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(PhosphorIconsRegular.newspaperClipping),
-            activeIcon: Icon(PhosphorIconsFill.newspaperClipping),
-            label: 'Feed',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(PhosphorIconsRegular.usersThree),
-            activeIcon: Icon(PhosphorIconsFill.usersThree),
-            label: 'Groups',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(PhosphorIconsRegular.bookmarkSimple),
-            activeIcon: Icon(PhosphorIconsFill.bookmarkSimple),
-            label: 'Saved',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(PhosphorIconsRegular.user),
-            activeIcon: Icon(PhosphorIconsFill.user),
-            label: 'Profile',
-          ),
+        items: [
+          for (final (index, tab) in _tabs.indexed)
+            BottomNavigationBarItem(
+              icon: NavTabIcon(
+                regular: tab.regular,
+                fill: tab.fill,
+                isSelected: index == _currentIndex,
+              ),
+              label: tab.label,
+            ),
         ],
       ),
     );
