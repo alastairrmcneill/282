@@ -18,8 +18,9 @@ class ProfileScreenArgs {
 
 class ProfileScreen extends StatefulWidget {
   final String userId;
+  final ScrollController? controller;
   static const String route = '/profile';
-  const ProfileScreen({super.key, required this.userId});
+  const ProfileScreen({super.key, required this.userId, this.controller});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -27,7 +28,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final ScrollController _outerScrollController = ScrollController();
+  late final ScrollController _outerScrollController = widget.controller ?? ScrollController();
 
   @override
   void initState() {
@@ -40,7 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   void dispose() {
     _tabController.removeListener(_onTabChange);
     _tabController.dispose();
-    _outerScrollController.dispose();
+    if (widget.controller == null) _outerScrollController.dispose();
     super.dispose();
   }
 

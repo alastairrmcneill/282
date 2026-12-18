@@ -48,7 +48,7 @@ class ProfileTab extends StatelessWidget {
           )..loadInitital(),
         ),
       ],
-      child: ProfileScreen(userId: userId),
+      child: ProfileScreen(userId: userId, controller: PrimaryScrollController.maybeOf(context)),
     );
   }
 }

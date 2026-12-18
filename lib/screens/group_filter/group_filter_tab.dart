@@ -19,31 +19,39 @@ class GroupFilterTab extends StatefulWidget {
 }
 
 class _GroupFilterTabState extends State<GroupFilterTab> {
-  late ScrollController _scrollController;
+  ScrollController? _scrollController;
   final FocusNode _focusNode = FocusNode();
   String _currentQuery = '';
 
   @override
   void initState() {
-    final groupFilterState = context.read<GroupFilterState>();
-
     context.read<AppRouteObserver>().updateCurrentScreen(GroupFilterTab.route);
-
-    _scrollController = ScrollController();
-    _scrollController.addListener(() {
-      if (_scrollController.offset >= _scrollController.position.maxScrollExtent &&
-          !_scrollController.position.outOfRange &&
-          groupFilterState.status != GroupFilterStatus.paginating) {
-        groupFilterState.paginateSearch(query: _currentQuery);
-      }
-    });
 
     super.initState();
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = PrimaryScrollController.of(context);
+    if (controller == _scrollController) return;
+    _scrollController?.removeListener(_onScroll);
+    _scrollController = controller..addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    final controller = _scrollController!;
+    final groupFilterState = context.read<GroupFilterState>();
+    if (controller.offset >= controller.position.maxScrollExtent &&
+        !controller.position.outOfRange &&
+        groupFilterState.status != GroupFilterStatus.paginating) {
+      groupFilterState.paginateSearch(query: _currentQuery);
+    }
+  }
+
+  @override
   void dispose() {
-    _scrollController.dispose();
+    _scrollController?.removeListener(_onScroll);
     _focusNode.dispose();
     super.dispose();
   }
@@ -92,7 +100,7 @@ class _GroupFilterTabState extends State<GroupFilterTab> {
                         skeleton: _FriendListLoading(),
                         builder: (context) => _FriendList(
                           groupFilterState: state,
-                          scrollController: _scrollController,
+                          scrollController: _scrollController!,
                         ),
                       );
                     },

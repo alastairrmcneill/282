@@ -7,6 +7,8 @@ import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:two_eight_two/support/app_route_observer.dart';
+import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -22,6 +24,12 @@ class HomeScreen extends StatefulWidget {
 class HomeScreenState extends State<HomeScreen> {
   final GlobalKey _bottomNavigationKey = GlobalKey();
   late int _currentIndex;
+  final Set<int> visitedTabs = {};
+  String? _sessionUid;
+  final Map<int, ScrollController> _scrollControllers = {
+    for (final index in [1, 2, 3, 4]) index: ScrollController(),
+  };
+
   final List<Widget> _screens = [
     const ExploreTab(),
     const FeedTab(),
@@ -30,11 +38,16 @@ class HomeScreenState extends State<HomeScreen> {
     const ProfileTab(),
   ];
 
-  void switchTab(int index) => setState(() => _currentIndex = index);
+  void switchTab(int index) => setState(() {
+    _currentIndex = index;
+    visitedTabs.add(index);
+    context.read<AppRouteObserver>().updateCurrentScreen(currentTabRoute);
+  });
 
   @override
   void initState() {
     _currentIndex = widget.startingIndex!;
+    visitedTabs.add(_currentIndex);
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final layoutState = context.read<LayoutState>();
@@ -47,6 +60,37 @@ class HomeScreenState extends State<HomeScreen> {
         });
       }
     });
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _scrollControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _scrollToTop(int index) {
+    final controller = _scrollControllers[index];
+    if (controller == null) return;
+    final motion = context.motion;
+    for (final position in controller.positions) {
+      position.animateTo(0, duration: motion.slow, curve: motion.standard);
+    }
+  }
+
+  Widget _tabBody(int index) {
+    final controller = _scrollControllers[index];
+    if (controller == null) return _screens[index];
+    return PrimaryScrollController(controller: controller, child: _screens[index]);
+  }
+
+  void _syncSession(String? uid) {
+    if (_sessionUid == uid) return;
+    _sessionUid = uid;
+    visitedTabs
+      ..clear()
+      ..add(_currentIndex);
   }
 
   Future _loadData() async {
@@ -111,11 +155,25 @@ class HomeScreenState extends State<HomeScreen> {
   Widget _buildScreen(BuildContext context, UserState userState) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: _screens[_currentIndex],
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          for (var i = 0; i < _screens.length; i++) visitedTabs.contains(i) ? _tabBody(i) : const SizedBox.shrink(),
+        ],
+      ),
       bottomNavigationBar: BottomNavigationBar(
         key: _bottomNavigationKey,
         onTap: (value) {
           final userId = context.read<AuthRepository>().currentUserId;
+
+          if (value == _currentIndex) {
+            if (value != 0) {
+              context.read<AppHaptics>().light();
+              _scrollToTop(value);
+            }
+            return;
+          }
+
           context.read<AppHaptics>().selection();
 
           if (value != 0) {
@@ -128,6 +186,8 @@ class HomeScreenState extends State<HomeScreen> {
             }
           }
 
+          _syncSession(userId);
+
           if (value == 0) {
             context.read<GlobalCompletionState>().fetchGlobalCompletionCount();
           }
@@ -135,13 +195,14 @@ class HomeScreenState extends State<HomeScreen> {
           if (value == 1) {
             final feedState = context.read<FeedState>();
             final notificationsState = context.read<NotificationsState>();
-            feedState.getGlobalFeed();
-            feedState.getFriendsFeed();
-            notificationsState.getUserNotifications();
+            feedState.getGlobalFeed(isRefresh: feedState.globalStatus == FeedStatus.loaded);
+            feedState.getFriendsFeed(isRefresh: feedState.friendsStatus == FeedStatus.loaded);
+            notificationsState.getUserNotifications(isRefresh: notificationsState.status == NotificationsStatus.loaded);
           }
 
           if (value == 3) {
-            context.read<SavedListState>().readUserSavedLists();
+            final savedListState = context.read<SavedListState>();
+            savedListState.readUserSavedLists(isRefresh: savedListState.status == SavedListStatus.loaded);
           }
 
           if (value == 0) {
@@ -149,12 +210,18 @@ class HomeScreenState extends State<HomeScreen> {
             munroState.setSelectedMunroId = null;
           }
 
-          setState(() => _currentIndex = value);
+          setState(() {
+            _currentIndex = value;
+            visitedTabs.add(value);
+          });
+          context.read<AppRouteObserver>().updateCurrentScreen(currentTabRoute);
 
           if (userId != null) {
-            final thisYearMunroChallenge = context.read<AchievementsState>().achievements.where((achievement) =>
-                achievement.type == AchievementTypes.annualGoal &&
-                achievement.criteriaValue == DateTime.now().year.toString());
+            final thisYearMunroChallenge = context.read<AchievementsState>().achievements.where(
+              (achievement) =>
+                  achievement.type == AchievementTypes.annualGoal &&
+                  achievement.criteriaValue == DateTime.now().year.toString(),
+            );
 
             if (thisYearMunroChallenge.isEmpty) return;
 

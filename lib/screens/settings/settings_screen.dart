@@ -203,6 +203,8 @@ class SettingsScreen extends StatelessWidget {
                   if (!context.mounted) return;
                   context.read<MunroCompletionState>().reset();
                   context.read<SavedListState>().reset();
+                  context.read<FeedState>().reset();
+                  context.read<NotificationsState>().reset();
                   Navigator.of(context).pushReplacementNamed(HomeScreen.route);
                 },
                 title: const Text("Sign out"),

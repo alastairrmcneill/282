@@ -236,6 +236,16 @@ class FeedState extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  void reset() {
+    _globalPosts.clear();
+    _friendsPosts.clear();
+    _globalStatus = FeedStatus.initial;
+    _friendsStatus = FeedStatus.initial;
+    _globalError = Error(message: '');
+    _friendsError = Error(message: '');
+    notifyListeners();
+  }
 }
 
 enum FeedStatus { initial, loading, loaded, paginating, error }
