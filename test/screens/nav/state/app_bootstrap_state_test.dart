@@ -278,9 +278,7 @@ void main() {
         when(mockSettingsState.load()).thenAnswer((_) async => Future.value());
         when(mockMunroState.loadMunros()).thenAnswer((_) async => Future.value());
         when(mockUserState.readUser(uid: anyNamed('uid'))).thenAnswer((_) async => Future.value());
-        when(mockMunroCompletionState.loadUserMunroCompletions()).thenAnswer((_) async => throw testError);
-        when(mockSavedListState.readUserSavedLists()).thenAnswer((_) async => Future.value());
-        when(mockUserState.loadBlockedUsers()).thenAnswer((_) async => Future.value());
+        when(mockMunroCompletionState.loadUserMunroCompletions()).thenThrow(testError);
 
         // Act
         await appBootstrapState.init();
@@ -290,8 +288,8 @@ void main() {
         expect(appBootstrapState.error, testError);
         expect(appBootstrapState.isReady, false);
         verify(mockMunroCompletionState.loadUserMunroCompletions()).called(1);
-        verify(mockSavedListState.readUserSavedLists()).called(1);
-        verify(mockUserState.loadBlockedUsers()).called(1);
+        verifyNever(mockSavedListState.readUserSavedLists());
+        verifyNever(mockUserState.loadBlockedUsers());
         verify(mockLogger.error(any, error: testError, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 
@@ -305,8 +303,7 @@ void main() {
         when(mockMunroState.loadMunros()).thenAnswer((_) async => Future.value());
         when(mockUserState.readUser(uid: anyNamed('uid'))).thenAnswer((_) async => Future.value());
         when(mockMunroCompletionState.loadUserMunroCompletions()).thenAnswer((_) async => Future.value());
-        when(mockSavedListState.readUserSavedLists()).thenAnswer((_) async => throw testError);
-        when(mockUserState.loadBlockedUsers()).thenAnswer((_) async => Future.value());
+        when(mockSavedListState.readUserSavedLists()).thenThrow(testError);
 
         // Act
         await appBootstrapState.init();
@@ -316,7 +313,7 @@ void main() {
         expect(appBootstrapState.error, testError);
         expect(appBootstrapState.isReady, false);
         verify(mockSavedListState.readUserSavedLists()).called(1);
-        verify(mockUserState.loadBlockedUsers()).called(1);
+        verifyNever(mockUserState.loadBlockedUsers());
         verify(mockLogger.error(any, error: testError, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 

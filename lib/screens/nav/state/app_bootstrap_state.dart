@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/config/app_config.dart';
@@ -57,19 +55,24 @@ class AppBootstrapState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final uid = _authState.currentUserId;
-
       await Future.wait([
         _remoteConfig.init(),
         _settingsState.load(),
         _munroState.loadMunros(),
         _deepLinkState.init(enableLogging: _flavorState.environment != AppEnvironment.prod),
         _pushNotificationState.init(),
-        if (uid != null) _loadUserData(uid),
       ]);
 
-      // Needs settings + push init, but nothing on screen depends on it
-      if (uid != null) unawaited(_pushNotificationState.syncTokenIfNeeded());
+      final uid = _authState.currentUserId;
+
+      if (uid != null) {
+        await _analytics.identify(uid);
+        await _userState.readUser(uid: uid);
+        await _munroCompletionState.loadUserMunroCompletions();
+        await _savedListState.readUserSavedLists();
+        await _userState.loadBlockedUsers();
+        await _pushNotificationState.syncTokenIfNeeded();
+      }
 
       _status = AppBootstrapStatus.ready;
       _error = null;
@@ -89,18 +92,6 @@ class AppBootstrapState extends ChangeNotifier {
       _error = error;
       notifyListeners();
     }
-  }
-
-  Future<void> _loadUserData(String uid) async {
-    await Future.wait([
-      _analytics.identify(uid),
-      _userState.readUser(uid: uid),
-    ]);
-    await Future.wait([
-      _munroCompletionState.loadUserMunroCompletions(),
-      _savedListState.readUserSavedLists(),
-      _userState.loadBlockedUsers(),
-    ]);
   }
 
   Future<void> retry() async {
