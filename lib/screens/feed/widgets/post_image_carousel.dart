@@ -8,6 +8,7 @@ import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/feed/widgets/widgets.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class PinchZoomNotification extends Notification {
   final bool isZooming;
@@ -74,12 +75,7 @@ class _PostImagesCarouselState extends State<PostImagesCarousel> {
                           fit: BoxFit.cover,
                           height: 300,
                           width: MediaQuery.of(context).size.width,
-                          placeholder: (context, url) => Image.asset(
-                            'assets/images/post_image_placeholder.png',
-                            fit: BoxFit.cover,
-                            width: MediaQuery.of(context).size.width,
-                            height: 300,
-                          ),
+                          placeholder: (context, url) => const PostImagePlaceholder(),
                           fadeInDuration: Duration.zero,
                           errorWidget: (context, url, error) {
                             context.read<Logger>().logPossibleNetworkError(

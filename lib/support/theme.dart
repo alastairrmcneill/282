@@ -669,6 +669,8 @@ abstract class AppColors {
   Color get border;
   Color get divider;
   Color get starColor;
+  Color get placeholderBackground;
+  Color get placeholderMountain;
 
   // Year in review has its own palette that is the same in light and dark mode.
   Color get yearInReviewAccent => const Color(0xFF6EE7B7); // emerald-300
@@ -706,6 +708,10 @@ class MyLightColors extends AppColors {
   Color get divider => const Color(0xFFE5E7EB); // gray-200
   @override
   Color get starColor => const Color(0xFFF59E0B); // amber-400
+  @override
+  Color get placeholderBackground => const Color(0xFFE5E7EB); // gray-200
+  @override
+  Color get placeholderMountain => const Color(0xFFFFFFFF); // white
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,
@@ -737,6 +743,10 @@ class MyDarkColors extends AppColors {
   Color get divider => const Color(0xFF364153); // gray-800
   @override
   Color get starColor => const Color(0xFFF59E0B); // amber-400
+  @override
+  Color get placeholderBackground => const Color(0xFF111827); // gray-900
+  @override
+  Color get placeholderMountain => const Color(0xFF364153);
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,
