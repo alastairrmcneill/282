@@ -8,9 +8,9 @@ class CommentsRepository {
   SupabaseQueryBuilder get _table => _db.from('comments');
   SupabaseQueryBuilder get _view => _db.from('vu_post_comments');
 
-  Future<Comment> create({required Comment comment}) async {
-    final response = await _table.insert(comment.toJSON()).select().single();
-    return Comment.fromJSON(response);
+  Future<String> create({required Comment comment}) async {
+    final response = await _table.insert(comment.toJSON()).select(CommentFields.uid).single();
+    return response[CommentFields.uid];
   }
 
   // Update Comment
@@ -29,7 +29,7 @@ class CommentsRepository {
         .select()
         .not(CommentFields.authorId, 'in', excludedAuthorIds)
         .eq(CommentFields.postId, postId)
-        .order(CommentFields.dateTime, ascending: false)
+        .order(CommentFields.dateTime, ascending: true)
         .range(offset, offset + pageSize - 1);
 
     return response.map((doc) => Comment.fromJSON(doc)).toList();

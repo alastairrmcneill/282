@@ -6,7 +6,7 @@ import 'package:two_eight_two/widgets/widgets.dart';
 class PasswordFormField extends StatefulWidget {
   final TextEditingController textEditingController;
   final String? Function(String?)? validator;
-  const PasswordFormField({Key? key, required this.textEditingController, this.validator}) : super(key: key);
+  const PasswordFormField({super.key, required this.textEditingController, this.validator});
 
   @override
   State<PasswordFormField> createState() => _PasswordFormFieldState();

@@ -324,7 +324,7 @@ List<SingleChildWidget> buildGlobalStates(AppEnvironment environment) => [
           overlays,
           flags,
           appInfo,
-          __,
+          _,
         ) =>
             StartupOverlayPolicies(
           remoteConfig,

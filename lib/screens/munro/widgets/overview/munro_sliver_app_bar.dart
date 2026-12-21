@@ -21,7 +21,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 class MunroSliverAppBar extends StatefulWidget {
   final Munro munro;
-  const MunroSliverAppBar({super.key, required this.munro});
+  final String? heroTag;
+  const MunroSliverAppBar({super.key, required this.munro, this.heroTag});
 
   @override
   State<MunroSliverAppBar> createState() => _MunroSliverAppBarState();
@@ -58,7 +59,8 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
             if (!context.mounted) return;
             final userId = context.read<UserState>().currentUser?.uid ?? 'Unknown';
             final now = DateTime.now().toUtc();
-            final body = '[Write your message here]\n\n\n---\n'
+            final body =
+                '[Write your message here]\n\n\n---\n'
                 'App: v${packageInfo.version} (${packageInfo.buildNumber})\n'
                 'Date: ${now.toIso8601String().split('.').first} UTC\n'
                 'User ID: $userId\n\n'
@@ -113,6 +115,17 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
           icon: const Icon(PhosphorIconsRegular.caretLeft),
         ),
       ),
+      centerTitle: true,
+      title: Opacity(
+        opacity: ((_collapseRatio - 0.8) / 0.2).clamp(0.0, 1.0),
+        child: Text(
+          widget.munro.name,
+          maxLines: 2,
+          textAlign: TextAlign.left,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(height: 1.1),
+        ),
+      ),
       actions: [
         SliverAppBarMultiButton(
           buttons: [
@@ -135,9 +148,9 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
               analyticsEvent: AnalyticsEvent.munroSharePressed,
               onPressed: () async {
                 final link = await context.read<ShareState>().createMunroLink(
-                      munroId: widget.munro.id,
-                      munroName: widget.munro.name,
-                    );
+                  munroId: widget.munro.id,
+                  munroName: widget.munro.name,
+                );
 
                 if (link == null) {
                   showSnackBar(context, 'Failed to share link.');
@@ -165,8 +178,10 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
           final topPadding = MediaQuery.of(context).padding.top;
           final collapsedHeight = kToolbarHeight + topPadding;
           final expandedHeight = 300.0 + topPadding;
-          final ratio =
-              ((expandedHeight - constraints.biggest.height) / (expandedHeight - collapsedHeight)).clamp(0.0, 1.0);
+          final ratio = ((expandedHeight - constraints.biggest.height) / (expandedHeight - collapsedHeight)).clamp(
+            0.0,
+            1.0,
+          );
           if (ratio != _collapseRatio) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) setState(() => _collapseRatio = ratio);
@@ -174,17 +189,13 @@ class _MunroSliverAppBarState extends State<MunroSliverAppBar> {
           }
           return FlexibleSpaceBar(
             collapseMode: CollapseMode.pin,
-            background: Stack(
-              fit: StackFit.expand,
-              children: [
-                AppCachedImage(imageUrl: widget.munro.pictureURL),
-                OverlayGradient(),
-                Positioned(
-                  left: 16,
-                  bottom: 24,
-                  child: MunroTitle(munro: widget.munro),
-                ),
-              ],
+            background: MunroHeroImage(
+              tag: widget.heroTag ?? 'munro_${widget.munro.id}-detail',
+              content: MunroHeroContent(
+                imageUrl: widget.munro.pictureURL,
+                titleBottom: 24,
+                title: MunroTitle(munro: widget.munro),
+              ),
             ),
           );
         },

@@ -3,64 +3,62 @@ description: A new Flutter project.
 
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-version: 2.1.10+114 # Update this version number when you release a new version
+version: 2.1.11+116 # Update this version number when you release a new version
 
 environment:
-  sdk: ">=3.1.0 <4.0.0"
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
-  cupertino_icons: ^1.0.9
-  firebase_core: ^4.15.0
-  firebase_auth: ^6.7.0
-  firebase_storage: ^13.6.0
-  firebase_messaging: ^16.7.0
-  provider: ^6.1.5+1
-  url_launcher: ^6.3.2
+  cupertino_icons: ^2.0.0
+  firebase_core: ^5.3.0
+  firebase_auth: ^7.2.0
+  firebase_storage: ^14.2.0
+  firebase_messaging: ^17.2.0
+  firebase_remote_config: ^7.2.0
+  provider: ^6.1.6
+  url_launcher: ^6.3.3
   sign_in_with_apple: ^8.2.0
-  flutter_markdown_plus: ^1.0.12
-  font_awesome_flutter: ^11.0.0
   google_sign_in: ^7.2.0
-  percent_indicator: ^4.2.5
   intl: ^0.20.3
-  cached_network_image: ^4.0.0
-  image_picker: ^1.2.3
+  cached_network_image: ^4.1.2
+  image_picker: ^1.2.4
   flutter_image_compress: ^2.5.1
-  path_provider: ^2.1.6
-  uuid: ^4.6.0
+  path_provider: ^2.1.7
+  uuid: ^4.7.0
   dotted_border: ^3.1.0
-  shared_preferences: ^2.5.5
+  shared_preferences: ^2.5.6
   shimmer: ^4.0.0
   carousel_slider: ^5.1.2
   smooth_page_indicator: ^3.0.0
   photo_view: ^0.15.0
   flutter_rating_bar: ^4.0.1
-  sentry_flutter: ^9.30.0
-  http: ^1.6.0
-  package_info_plus: ^10.2.1
-  rate_my_app: ^2.4.1
+  sentry_flutter: ^10.8.0
+  http: ^1.7.0
+  package_info_plus: ^10.2.2
+  rate_my_app: ^2.4.2
   readmore: ^3.0.0
-  device_info_plus: ^13.2.0
+  device_info_plus: ^13.3.0
   confetti: ^0.8.0
   sliding_up_panel: ^2.0.0+1
-  firebase_remote_config: ^6.7.0
-  mixpanel_flutter: ^2.14.0
-  flutter_branch_sdk: ^9.3.3
-  share_plus: ^13.3.0
-  mapbox_maps_flutter: ^2.30.1
-  supabase_flutter: ^2.17.2
-  flutter_svg: ^2.3.0
+  mixpanel_flutter: ^3.2.1
+  flutter_branch_sdk: ^9.4.0
+  share_plus: ^13.3.1
+  mapbox_maps_flutter: ^3.37.1
+  supabase_flutter: ^2.18.5
+  flutter_svg: ^2.5.1
   animated_flip_counter: ^0.3.4
-  flutter_lucide: ^1.46.0
-  phosphoricons_flutter: ^1.0.0
+  flutter_lucide: ^1.94.0
+  phosphoricons_flutter: ^1.1.1
   auto_size_text: ^3.0.0
   loading_animation_widget: ^1.3.0
   pinch_zoom_release_unzoom: ^2.0.0
 
-  material_ui: ^1.3.0
-  cupertino_ui: ^1.1.0
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
 
 dev_dependencies:
   flutter_test:
@@ -69,12 +67,12 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
   flutter_native_splash: ^2.4.8
-  mockito: ^5.8.1
-  build_runner: ^2.16.1
+  mockito: ^5.9.1
+  build_runner: ^2.17.2
 
 flutter_native_splash:
-  color: "#ffffff"
-  image: "assets/icons/app_icon.png"
+  background_image: "assets/images/login_background1.png"
+  image: "assets/icons/splash_logo.png"
   android: true
   ios: true
 

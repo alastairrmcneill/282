@@ -56,9 +56,9 @@ class SavedListState extends ChangeNotifier {
     }
   }
 
-  Future readUserSavedLists() async {
+  Future readUserSavedLists({bool isRefresh = false}) async {
     try {
-      setStatus = SavedListStatus.loading;
+      if (!isRefresh) setStatus = SavedListStatus.loading;
       if (_userState.currentUser == null) {
         setError = Error(
           message: "You must be signed in to create a list",
@@ -75,6 +75,7 @@ class SavedListState extends ChangeNotifier {
       setStatus = SavedListStatus.loaded;
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
+      if (isRefresh) return;
       setError = Error(
         message: "There was an issue reading your saved lists. Please try again",
         code: error.toString(),

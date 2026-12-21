@@ -100,7 +100,7 @@
 		<key>FlutterDeepLinkingEnabled</key>
 		<true/>
 		<key>branch_disable_nativelink</key>
-	    <true/>
+		<true/>
 		<key>NSUserActivityTypes</key>
 		<array>
 			<string>NSUserActivityTypeBrowsingWeb</string>

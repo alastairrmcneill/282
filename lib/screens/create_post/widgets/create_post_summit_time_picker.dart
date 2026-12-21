@@ -16,7 +16,7 @@ class CreatePostSummitTimePicker extends StatelessWidget {
       text: createPostState.completionStartTime?.format(context),
     );
 
-    TimeOfDay? pickedStartTime;
+    TimeOfDay? pickedStartTime = createPostState.completionStartTime;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,13 +36,10 @@ class CreatePostSummitTimePicker extends StatelessWidget {
           onTap: () async {
             context.read<AppHaptics>().selection();
 
-            pickedStartTime = await showTimePicker(
-              initialEntryMode: TimePickerEntryMode.input,
+            pickedStartTime = await showAppTimePicker(
               context: context,
               helpText: "Start Time",
-              hourLabelText: 'Hour',
-              minuteLabelText: 'Minute',
-              initialTime: TimeOfDay.now(),
+              initialTime: pickedStartTime,
             );
 
             if (pickedStartTime != null) {

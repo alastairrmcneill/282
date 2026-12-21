@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 
@@ -206,7 +205,7 @@ void main() {
         // Assert - should throw when trying to update after disposal
         expect(
           () => layoutState.setBottomNavBarHeight = 56.0,
-          throwsA(isA<FlutterError>()),
+          throwsStateError,
         );
       });
     });

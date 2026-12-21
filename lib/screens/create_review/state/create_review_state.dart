@@ -38,12 +38,17 @@ class CreateReviewState extends ChangeNotifier {
   Review? get editingReview => _editingReview;
 
   Future<void> createReview() async {
+    final authorId = _userState.currentUser?.uid;
+    if (authorId == null) {
+      setError = Error(message: "You must be logged in to post a review.");
+      return;
+    }
     try {
       setStatus = CreateReviewStatus.loading;
 
       for (var key in _reviews.keys) {
         Review review = Review(
-          authorId: _userState.currentUser?.uid ?? "",
+          authorId: authorId,
           authorDisplayName: _userState.currentUser?.displayName ?? "",
           authorProfilePictureURL: _userState.currentUser?.profilePictureURL,
           dateTime: DateTime.now().toUtc(),

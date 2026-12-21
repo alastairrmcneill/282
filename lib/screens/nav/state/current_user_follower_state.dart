@@ -54,8 +54,10 @@ class CurrentUserFollowerState extends ChangeNotifier {
   Future<void> followUser({required String targetUserId}) async {
     try {
       if (_userState.currentUser == null) return;
+      if (_status == CurrentUserFollowerStatus.loading) return;
 
       _status = CurrentUserFollowerStatus.loading;
+      _followingIds.add(targetUserId);
       notifyListeners();
 
       FollowingRelationship followingRelationship = FollowingRelationship(
@@ -64,21 +66,25 @@ class CurrentUserFollowerState extends ChangeNotifier {
       );
       await _repository.create(followingRelationship: followingRelationship);
 
-      _followingIds.add(targetUserId);
-
       _status = CurrentUserFollowerStatus.loaded;
       notifyListeners();
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
-      setError = Error(message: "There was an issue following this user. Please try again.");
+      _followingIds.remove(targetUserId);
+      if (_status == CurrentUserFollowerStatus.loading) {
+        _status = CurrentUserFollowerStatus.loaded;
+      }
+      notifyListeners();
     }
   }
 
   Future<void> unfollowUser({required String targetUserId}) async {
     try {
       if (_userState.currentUser == null) return;
+      if (_status == CurrentUserFollowerStatus.loading) return;
 
       _status = CurrentUserFollowerStatus.loading;
+      _followingIds.remove(targetUserId);
       notifyListeners();
 
       await _repository.delete(
@@ -86,13 +92,15 @@ class CurrentUserFollowerState extends ChangeNotifier {
         targetId: targetUserId,
       );
 
-      _followingIds.remove(targetUserId);
-
       _status = CurrentUserFollowerStatus.loaded;
       notifyListeners();
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
-      setError = Error(message: "There was an issue unfollowing this user. Please try again.");
+      _followingIds.add(targetUserId);
+      if (_status == CurrentUserFollowerStatus.loading) {
+        _status = CurrentUserFollowerStatus.loaded;
+      }
+      notifyListeners();
     }
   }
 

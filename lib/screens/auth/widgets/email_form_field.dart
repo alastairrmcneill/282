@@ -4,7 +4,7 @@ import 'package:two_eight_two/widgets/widgets.dart';
 class EmailFormField extends StatelessWidget {
   final TextEditingController textEditingController;
   final void Function(String)? onChanged;
-  const EmailFormField({Key? key, required this.textEditingController, this.onChanged}) : super(key: key);
+  const EmailFormField({super.key, required this.textEditingController, this.onChanged});
 
   @override
   Widget build(BuildContext context) {

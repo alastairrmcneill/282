@@ -53,7 +53,7 @@ class CompletedThisYearSection extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: munros.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final munro = munros[index];
               final completion = completions.firstWhere((mc) => mc.munroId == munro.id);

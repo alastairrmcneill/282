@@ -41,6 +41,8 @@ class MunroPicture {
     );
   }
 
+  String get heroTag => 'munro-picture-${uid ?? imageUrl}';
+
   String thumbnail() {
     if (imageUrl.contains('token=')) return imageUrl;
     return '$imageUrl?width=300&quality=60';

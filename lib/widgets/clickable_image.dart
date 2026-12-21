@@ -31,7 +31,10 @@ class ClickableImage extends StatelessWidget {
           ),
         );
       },
-      child: AppCachedImage(imageUrl: imageUrl),
+      child: Hero(
+        tag: munroPictures[initialIndex].heroTag,
+        child: AppCachedImage(imageUrl: imageUrl),
+      ),
     );
   }
 }

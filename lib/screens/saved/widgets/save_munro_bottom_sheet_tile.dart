@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class SaveMunroBottomSheetTile extends StatelessWidget {
   final SavedListState savedListState;
@@ -16,6 +16,22 @@ class SaveMunroBottomSheetTile extends StatelessWidget {
     required this.munroId,
     required this.savedList,
   });
+
+  Future<void> _toggleSaved(BuildContext context, bool isSaved) async {
+    context.read<AppHaptics>().light();
+
+    if (isSaved) {
+      await savedListState.removeMunroFromSavedList(
+        savedList: savedList,
+        munroId: munroId,
+      );
+    } else {
+      await savedListState.addMunroToSavedList(
+        savedList: savedList,
+        munroId: munroId,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,19 +50,7 @@ class SaveMunroBottomSheetTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () async {
-          context.read<AppHaptics>().light();
-
-          if (isSaved) {
-            await savedListState.removeMunroFromSavedList(
-              savedList: savedList,
-              munroId: munroId,
-            );
-          } else {
-            await savedListState.addMunroToSavedList(
-              savedList: savedList,
-              munroId: munroId,
-            );
-          }
+          await _toggleSaved(context, isSaved);
         },
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
@@ -64,7 +68,12 @@ class SaveMunroBottomSheetTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (isSaved) Icon(PhosphorIconsBold.check, size: 20, color: colors.accent),
+              CustomCheckbox(
+                value: isSaved,
+                onChanged: (value) async {
+                  await _toggleSaved(context, isSaved);
+                },
+              ),
             ],
           ),
         ),

@@ -108,9 +108,9 @@ class _CommunityScreenState extends State<CommunityScreen>
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.black.withOpacity(0.3),
-                  Colors.black.withOpacity(0.2),
-                  Colors.black.withOpacity(0.8),
+                  Colors.black.withValues(alpha: 0.3),
+                  Colors.black.withValues(alpha: 0.2),
+                  Colors.black.withValues(alpha: 0.8),
                 ],
                 stops: const [0.0, 0.5, 1.0],
               ),
@@ -151,7 +151,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                             height: 80,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(0xFF10b981).withOpacity(0.2),
+                              color: const Color(0xFF10b981).withValues(alpha: 0.2),
                             ),
                             child: const Center(
                               child: Icon(
@@ -220,10 +220,10 @@ class _CommunityScreenState extends State<CommunityScreen>
                           filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.1),
+                              color: Colors.white.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.2),
+                                color: Colors.white.withValues(alpha: 0.2),
                                 width: 1,
                               ),
                             ),
@@ -240,7 +240,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                                           borderRadius:
                                               BorderRadius.circular(8),
                                           color: const Color(0xFF10b981)
-                                              .withOpacity(0.2),
+                                              .withValues(alpha: 0.2),
                                         ),
                                         child: const Center(
                                           child: Icon(
@@ -281,7 +281,7 @@ class _CommunityScreenState extends State<CommunityScreen>
                                           borderRadius:
                                               BorderRadius.circular(8),
                                           color: const Color(0xFF10b981)
-                                              .withOpacity(0.2),
+                                              .withValues(alpha: 0.2),
                                         ),
                                         child: Center(
                                           child: Icon(
@@ -378,10 +378,10 @@ class _CommunityScreenState extends State<CommunityScreen>
           filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),

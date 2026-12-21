@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/support/theme.dart';
 
 class ChallengeProgressCard extends StatelessWidget {
   final int completedCount;
@@ -54,12 +55,16 @@ class ChallengeProgressCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          LinearProgressIndicator(
-            value: progress,
-            backgroundColor: context.colors.border,
-            valueColor: AlwaysStoppedAnimation(context.colors.accent),
-            borderRadius: BorderRadius.circular(4),
-            minHeight: 8,
+          TweenAnimationBuilder(
+            tween: Tween<double>(begin: 0, end: progress),
+            duration: context.motion.celebrate,
+            builder: (context, value, child) => LinearProgressIndicator(
+              value: value,
+              backgroundColor: context.colors.border,
+              valueColor: AlwaysStoppedAnimation(context.colors.accent),
+              borderRadius: BorderRadius.circular(4),
+              minHeight: 8,
+            ),
           ),
         ],
       ),

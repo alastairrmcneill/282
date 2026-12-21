@@ -15,24 +15,25 @@ class ReviewsListWidget extends StatelessWidget {
     return Consumer<ReviewsState>(
       builder: (context, reviewsState, child) {
         switch (reviewsState.status) {
-          case ReviewsStatus.loading:
-            return _buildLoadingScreen(context, reviewsState);
-
           case ReviewsStatus.error:
-            print('reviewsState.error.message: ${reviewsState.error.code}  ');
             return SizedBox(
               width: double.infinity,
               height: 300,
               child: CenterText(text: reviewsState.error.message),
             );
           default:
-            return _buildScreen(context, reviewsState);
+            return LoadingSwitcher(
+              isLoading: reviewsState.status == ReviewsStatus.loading || reviewsState.status == ReviewsStatus.initial,
+              placeholder: const SizedBox(height: 200),
+              skeleton: _buildLoadingScreen(context),
+              builder: (context) => _buildScreen(context, reviewsState),
+            );
         }
       },
     );
   }
 
-  Widget _buildLoadingScreen(BuildContext context, ReviewsState reviewsState) {
+  Widget _buildLoadingScreen(BuildContext context) {
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
       itemCount: 3,

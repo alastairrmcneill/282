@@ -9,10 +9,10 @@ class ErrorDialog extends StatelessWidget {
   final String title;
   final String message;
   const ErrorDialog({
-    Key? key,
+    super.key,
     required this.title,
     required this.message,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class ErrorDialog extends StatelessWidget {
   }
 }
 
-showErrorDialog(
+void showErrorDialog(
   BuildContext context, {
   String title = 'Error',
   required String message,

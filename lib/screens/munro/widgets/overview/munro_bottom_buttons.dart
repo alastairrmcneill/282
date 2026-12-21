@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/screens/auth/auth_home_screen.dart';
+import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/munro/helpers/log_climb_navigation.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -23,7 +25,17 @@ class MunroBottomButtons extends StatelessWidget {
         Expanded(
           child: CtaButton(
             scale: 0.97,
-            onPressed: () => navigateToLogClimb(context: context, munro: munro),
+            onPressed: () {
+              if (context.read<AuthState>().currentUserId == null) {
+                Navigator.pushNamed(
+                  context,
+                  AuthHomeScreen.route,
+                  arguments: const AuthHomeScreenArgs(gateSource: 'munro_log_climb'),
+                );
+                return;
+              }
+              navigateToLogClimb(context: context, munro: munro);
+            },
             child: Text(isBagged ? 'Log Another Climb' : 'Log A Climb'),
           ),
         ),

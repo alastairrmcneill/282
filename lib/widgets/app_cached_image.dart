@@ -4,6 +4,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/logging/logging.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class AppCachedImage extends StatelessWidget {
   final String imageUrl;
@@ -21,20 +22,13 @@ class AppCachedImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isValidUrl(imageUrl)) {
-      return Image.asset(
-        'assets/images/post_image_placeholder.png',
-        fit: BoxFit.cover,
-      );
-    }
+    if (!_isValidUrl(imageUrl)) return const PostImagePlaceholder();
+
     return CachedNetworkImage(
       imageUrl: imageUrl,
       fit: BoxFit.cover,
       fadeInDuration: Duration.zero,
-      placeholder: (context, url) => Image.asset(
-        'assets/images/post_image_placeholder.png',
-        fit: BoxFit.cover,
-      ),
+      placeholder: (context, url) => const PostImagePlaceholder(),
       errorWidget: (context, url, error) {
         context.read<Logger>().logPossibleNetworkError(
           'Failed to load photo',

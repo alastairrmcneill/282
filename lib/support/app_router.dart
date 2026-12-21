@@ -106,16 +106,16 @@ class AppRouter {
                   ctx.read<Logger>(),
                   ({required offset, required count, required excludedAuthorIds}) {
                     return ctx.read<MunroPicturesRepository>().readMunroPictures(
-                          munroId: args.munro.id,
-                          excludedAuthorIds: excludedAuthorIds,
-                          offset: offset,
-                          count: count,
-                        );
+                      munroId: args.munro.id,
+                      excludedAuthorIds: excludedAuthorIds,
+                      offset: offset,
+                      count: count,
+                    );
                   },
                 )..loadInitital(),
               ),
             ],
-            child: MunroScreen(),
+            child: MunroScreen(heroTag: args.heroTag),
           ),
           settings: settings,
         );
@@ -144,11 +144,11 @@ class AppRouter {
                     ctx.read<Logger>(),
                     ({required offset, required count, required excludedAuthorIds}) {
                       return ctx.read<MunroPicturesRepository>().readProfilePictures(
-                            profileId: args.userId,
-                            excludedAuthorIds: excludedAuthorIds,
-                            offset: offset,
-                            count: count,
-                          );
+                        profileId: args.userId,
+                        excludedAuthorIds: excludedAuthorIds,
+                        offset: offset,
+                        count: count,
+                      );
                     },
                   )..loadInitital(),
                 ),
@@ -383,9 +383,16 @@ class AppRouter {
         );
       case FullScreenPhotoViewer.route:
         final args = settings.arguments as FullScreenPhotoViewerArgs;
-        return MaterialPageRoute(
-          builder: (_) => FullScreenPhotoViewer(args: args),
+        return PageRouteBuilder(
           settings: settings,
+          opaque: false,
+          transitionDuration: const Duration(milliseconds: 300),
+          reverseTransitionDuration: const Duration(milliseconds: 240),
+          pageBuilder: (_, _, _) => FullScreenPhotoViewer(args: args),
+          transitionsBuilder: (_, animation, _, child) => FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            child: child,
+          ),
         );
       case SelectMunrosScreen.route:
         final args = settings.arguments as SelectMunrosScreenArgs;

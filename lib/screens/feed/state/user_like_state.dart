@@ -23,6 +23,7 @@ class UserLikeState extends ChangeNotifier {
   Set<String> _likedPosts = {};
   Set<String> _recentlyLikedPosts = {};
   Set<String> _recentlyUnlikedPosts = {};
+  final Set<String> _pendingPosts = {};
 
   UserLikeStatus get status => _status;
   Error get error => _error;
@@ -34,6 +35,10 @@ class UserLikeState extends ChangeNotifier {
     required Post post,
     required void Function(Post newPost) onPostUpdated,
   }) async {
+    if (_pendingPosts.contains(post.uid)) {
+      return;
+    }
+    _pendingPosts.add(post.uid);
     Like like = Like(
       postId: post.uid,
       userId: _userState.currentUser?.uid ?? "",
@@ -42,8 +47,6 @@ class UserLikeState extends ChangeNotifier {
       dateTimeCreated: DateTime.now(),
     );
 
-    await _repository.create(like: like);
-
     if (_recentlyUnlikedPosts.contains(post.uid)) {
       _recentlyUnlikedPosts.remove(post.uid);
     } else {
@@ -51,44 +54,80 @@ class UserLikeState extends ChangeNotifier {
     }
     _likedPosts.add(post.uid);
 
-    notifyListeners();
-
     Post newPost = post.copyWith(likes: post.likes + 1);
     onPostUpdated(newPost);
-    _analytics.track(
-      AnalyticsEvent.likePost,
-      props: {
-        AnalyticsProp.postId: post.uid,
-      },
-    );
+
+    notifyListeners();
+
+    try {
+      await _repository.create(like: like);
+      _analytics.track(
+        AnalyticsEvent.likePost,
+        props: {
+          AnalyticsProp.postId: post.uid,
+        },
+      );
+    } catch (error, stackTrace) {
+      _logger.error(error.toString(), stackTrace: stackTrace);
+
+      _likedPosts.remove(post.uid);
+      if (_recentlyLikedPosts.contains(post.uid)) {
+        _recentlyLikedPosts.remove(post.uid);
+      } else {
+        _recentlyUnlikedPosts.add(post.uid);
+      }
+
+      onPostUpdated(post);
+      notifyListeners();
+    } finally {
+      _pendingPosts.remove(post.uid);
+    }
   }
 
   Future<void> unLikePost({
     required Post post,
     required void Function(Post newPost) onPostUpdated,
   }) async {
-    await _repository.delete(
-      postId: post.uid,
-      userId: _userState.currentUser?.uid ?? "",
-    );
-
+    if (_pendingPosts.contains(post.uid)) {
+      return;
+    }
+    _pendingPosts.add(post.uid);
     _likedPosts.remove(post.uid);
     if (_recentlyLikedPosts.contains(post.uid)) {
       _recentlyLikedPosts.remove(post.uid);
     } else {
       _recentlyUnlikedPosts.add(post.uid);
     }
-    notifyListeners();
 
     Post newPost = post.copyWith(likes: post.likes - 1);
     onPostUpdated(newPost);
+    notifyListeners();
 
-    _analytics.track(
-      AnalyticsEvent.unlikePost,
-      props: {
-        AnalyticsProp.postId: post.uid,
-      },
-    );
+    try {
+      await _repository.delete(
+        postId: post.uid,
+        userId: _userState.currentUser?.uid ?? "",
+      );
+      _analytics.track(
+        AnalyticsEvent.unlikePost,
+        props: {
+          AnalyticsProp.postId: post.uid,
+        },
+      );
+    } catch (error, stackTrace) {
+      _logger.error(error.toString(), stackTrace: stackTrace);
+      if (_recentlyUnlikedPosts.contains(post.uid)) {
+        _recentlyUnlikedPosts.remove(post.uid);
+      } else {
+        _recentlyLikedPosts.add(post.uid);
+      }
+      onPostUpdated(post);
+
+      _likedPosts.add(post.uid);
+      notifyListeners();
+    } finally {
+      _pendingPosts.remove(post.uid);
+    }
   }
 
   Future<void> getLikedPostIds({required List<Post> posts}) async {

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 class TextDivider extends StatelessWidget {
   final String text;
   final Color? color;
-  const TextDivider({Key? key, required this.text, this.color}) : super(key: key);
+  const TextDivider({super.key, required this.text, this.color});
 
   @override
   Widget build(BuildContext context) {

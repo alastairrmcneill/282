@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -17,8 +18,9 @@ class ProfileScreenArgs {
 
 class ProfileScreen extends StatefulWidget {
   final String userId;
+  final ScrollController? controller;
   static const String route = '/profile';
-  const ProfileScreen({super.key, required this.userId});
+  const ProfileScreen({super.key, required this.userId, this.controller});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -26,7 +28,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final ScrollController _outerScrollController = ScrollController();
+  late final ScrollController _outerScrollController = widget.controller ?? ScrollController();
 
   @override
   void initState() {
@@ -39,7 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   void dispose() {
     _tabController.removeListener(_onTabChange);
     _tabController.dispose();
-    _outerScrollController.dispose();
+    if (widget.controller == null) _outerScrollController.dispose();
     super.dispose();
   }
 
@@ -178,54 +180,51 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
 
     return Scaffold(
       appBar: _buildAppBar(context, profileState),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          context.read<AppHaptics>().light();
-          await profileState.loadProfileFromUserId(userId: widget.userId);
-        },
-        child: NestedScrollView(
-          controller: _outerScrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            const SliverToBoxAdapter(child: ProfileHeaderSection()),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                child: Column(
-                  children: [
-                    if (canViewYearInReview) const ProfileYearInReviewCard(),
-                    if (canViewYearInReview) const SizedBox(height: 12),
-                    const ProfileMunroProgressCard(),
-                    const SizedBox(height: 12),
-                    if (profileState.isCurrentUser) ...[
-                      const ProfileLogPastCard(),
-                      const SizedBox(height: 12),
-                    ],
-                    const ProfileChallengeCard(),
-                    const SizedBox(height: 12),
-                    if (profileState.isCurrentUser) ...[
-                      const ProfileAchievementsCard(),
-                      const SizedBox(height: 8),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            SliverOverlapAbsorber(
-              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-              sliver: SliverPersistentHeader(
-                pinned: true,
-                delegate: _TabBarDelegate(_tabController),
-              ),
-            ),
-          ],
-          body: TabBarView(
-            controller: _tabController,
-            children: [
-              _PostsTab(profileState: profileState, userLikeState: userLikeState),
-              const ProfilePhotosWidget(),
-            ],
+      body: NestedScrollView(
+        controller: _outerScrollController,
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          CupertinoSliverRefreshControl(
+            onRefresh: () async {
+              context.read<AppHaptics>().light();
+              await profileState.loadProfileFromUserId(userId: widget.userId, isRefresh: true);
+            },
           ),
+          const SliverToBoxAdapter(child: ProfileHeaderSection()),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Column(
+                spacing: 16,
+                children: [
+                  if (canViewYearInReview) const ProfileYearInReviewCard(),
+                  const ProfileMunroProgressCard(),
+                  if (profileState.isCurrentUser) ...[
+                    const ProfileLogPastCard(),
+                  ],
+                  const ProfileChallengeCard(),
+                  if (profileState.isCurrentUser) ...[
+                    const ProfileAchievementsCard(),
+                  ],
+                  const SizedBox.shrink(),
+                ],
+              ),
+            ),
+          ),
+          SliverOverlapAbsorber(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+            sliver: SliverPersistentHeader(
+              pinned: true,
+              delegate: _TabBarDelegate(_tabController),
+            ),
+          ),
+        ],
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            _PostsTab(profileState: profileState, userLikeState: userLikeState),
+            const ProfilePhotosWidget(),
+          ],
         ),
       ),
     );

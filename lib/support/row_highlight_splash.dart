@@ -13,14 +13,12 @@ class RowHighlightSplash extends InteractiveInkFeature {
     required super.controller,
     required super.referenceBox,
     required super.color,
-    required TextDirection textDirection,
+    required this._textDirection,
     super.customBorder,
-    RectCallback? rectCallback,
+    this._rectCallback,
     BorderRadius? borderRadius,
     super.onRemoved,
-  })  : _textDirection = textDirection,
-        _rectCallback = rectCallback,
-        _borderRadius = borderRadius ?? BorderRadius.zero {
+  })  : _borderRadius = borderRadius ?? BorderRadius.zero {
     _fade = AnimationController(
       value: 1,
       duration: AppMotion.normal.base,

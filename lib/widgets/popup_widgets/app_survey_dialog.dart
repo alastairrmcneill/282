@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics_base.dart';
+import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -30,7 +31,7 @@ class FeedbackSurveyDialog extends StatelessWidget {
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();
 
     final AppFeedback feedback = AppFeedback(
-      userId: userId ?? 'No User',
+      userId: userId,
       dateProvided: DateTime.now(),
       surveyNumber: surveyNumber,
       feedback1: response1,
@@ -56,6 +57,7 @@ class FeedbackSurveyDialog extends StatelessWidget {
       },
       child: Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: context.colors.background,
         insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 48),
         clipBehavior: Clip.antiAlias,
         child: SingleChildScrollView(
@@ -66,10 +68,7 @@ class FeedbackSurveyDialog extends StatelessWidget {
             children: [
               Text(
                 'Hi there 👋',
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 12),
               Text(
@@ -79,10 +78,7 @@ class FeedbackSurveyDialog extends StatelessWidget {
               const SizedBox(height: 20),
               Text(
                 'What do you like most about 282?',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -97,10 +93,7 @@ class FeedbackSurveyDialog extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 'What would you like to see added to 282?',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -122,9 +115,12 @@ class FeedbackSurveyDialog extends StatelessWidget {
 
                   final saved = await _submit(feedbackRepository, surveyNumber, userId, response1, response2);
                   if (saved) {
-                    analytics.track(AnalyticsEvent.surveyAnswers, props: {
-                      AnalyticsProp.surveyNumber: surveyNumber,
-                    });
+                    analytics.track(
+                      AnalyticsEvent.surveyAnswers,
+                      props: {
+                        AnalyticsProp.surveyNumber: surveyNumber,
+                      },
+                    );
                   }
                   if (context.mounted) showSnackBar(context, 'Thank you for your feedback! 🙏');
                   navigator.pop();

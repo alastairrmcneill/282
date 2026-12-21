@@ -26,6 +26,7 @@ class CommentsState extends ChangeNotifier {
   Post? _post;
   String? _commentText;
   List<Comment> _comments = [];
+  bool _hasReachedEnd = false;
 
   CommentsStatus get status => _status;
   Error get error => _error;
@@ -37,6 +38,7 @@ class CommentsState extends ChangeNotifier {
   Future<void> createComment() async {
     _status = CommentsStatus.submitting;
     notifyListeners();
+    final pendingCommentText = _commentText;
     try {
       Comment comment = Comment(
         postId: _postId!,
@@ -44,11 +46,21 @@ class CommentsState extends ChangeNotifier {
         authorDisplayName: userState.currentUser?.displayName ?? "",
         authorProfilePictureURL: userState.currentUser?.profilePictureURL,
         dateTime: DateTime.now().toUtc(),
-        commentText: _commentText!,
+        commentText: pendingCommentText!,
       );
-      final createdComment = await _commentsRepository.create(comment: comment);
-      _comments.add(createdComment);
+      _comments.add(comment);
       _commentText = null;
+
+      notifyListeners();
+
+      final createdCommentUid = await _commentsRepository.create(comment: comment);
+
+      final index = _comments.indexWhere((c) => c.uid == null);
+
+      if (index != -1) {
+        _comments[index] = comment.copyWith(uid: createdCommentUid);
+      }
+
       _status = CommentsStatus.loaded;
       notifyListeners();
 
@@ -60,17 +72,24 @@ class CommentsState extends ChangeNotifier {
       );
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
-      setError = Error(message: "There was an issue posting your comment. Please try again");
+      _comments.removeWhere((c) => c.uid == null);
+      _commentText = pendingCommentText;
+      _status = CommentsStatus.loaded;
+      notifyListeners();
     }
   }
 
-  Future<void> getPostComments() async {
+  Future<void> getPostComments({bool isRefresh = false}) async {
     if (userState.currentUser == null) return;
+    _hasReachedEnd = false;
     List<String> blockedUsers = userState.blockedUsers;
 
     try {
-      _status = CommentsStatus.loading;
-      notifyListeners();
+      if (!isRefresh) {
+        _status = CommentsStatus.loading;
+        notifyListeners();
+      }
+
       _comments = await _commentsRepository.readPostComments(
         postId: _postId!,
         excludedAuthorIds: blockedUsers,
@@ -84,6 +103,7 @@ class CommentsState extends ChangeNotifier {
       notifyListeners();
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
+      if (isRefresh) return;
       setError = Error(
         code: error.toString(),
         message: "There was an issue retreiving the comments. Please try again.",
@@ -95,6 +115,7 @@ class CommentsState extends ChangeNotifier {
     if (userState.currentUser == null) return;
 
     try {
+      if (_hasReachedEnd) return;
       _status = CommentsStatus.paginating;
       notifyListeners();
       List<String> blockedUsers = userState.blockedUsers;
@@ -103,6 +124,9 @@ class CommentsState extends ChangeNotifier {
         excludedAuthorIds: blockedUsers,
         offset: _comments.length,
       );
+      if (comments.isEmpty) {
+        _hasReachedEnd = true;
+      }
       _comments.addAll(comments);
       _status = CommentsStatus.loaded;
       notifyListeners();
@@ -175,6 +199,7 @@ class CommentsState extends ChangeNotifier {
     _post = null;
     _commentText = null;
     _comments = [];
+    _hasReachedEnd = false;
     notifyListeners();
   }
 }

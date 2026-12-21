@@ -122,7 +122,7 @@ class _FeedTabState extends State<FeedTab> with SingleTickerProviderStateMixin {
                     status: feedState.globalStatus,
                     error: feedState.globalError,
                     paginate: () => feedState.paginateGlobalFeed(),
-                    refreshPosts: () => feedState.getGlobalFeed(),
+                    refreshPosts: () => feedState.getGlobalFeed(isRefresh: true),
                     headerWidget: const SizedBox(height: 10),
                   ),
                   FeedListView(
@@ -130,7 +130,7 @@ class _FeedTabState extends State<FeedTab> with SingleTickerProviderStateMixin {
                     status: feedState.friendsStatus,
                     error: feedState.friendsError,
                     paginate: () => feedState.paginateFriendsFeed(),
-                    refreshPosts: () => feedState.getFriendsFeed(),
+                    refreshPosts: () => feedState.getFriendsFeed(isRefresh: true),
                     emptyList: const EmptyFriendsFeed(),
                   ),
                 ],
