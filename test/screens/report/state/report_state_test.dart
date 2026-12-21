@@ -84,26 +84,20 @@ void main() {
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
 
-      test('should handle null currentUser gracefully', () async {
+      test('should set error and skip upload when currentUser is null', () async {
         // Arrange
         when(mockUserState.currentUser).thenReturn(null);
         reportState.setContentId = 'content123';
         reportState.setType = 'spam';
         reportState.setComment = 'Test comment';
 
-        when(mockReportRepository.create(report: anyNamed('report'))).thenAnswer((_) async => {});
-
         // Act
         await reportState.sendReport();
 
         // Assert
-        expect(reportState.status, ReportStatus.loaded);
-        verify(mockReportRepository.create(
-          report: argThat(
-            isA<Report>().having((r) => r.reporterId, 'reporterId', ''),
-            named: 'report',
-          ),
-        )).called(1);
+        expect(reportState.status, ReportStatus.error);
+        expect(reportState.error.message, 'You must be logged in to report content.');
+        verifyNever(mockReportRepository.create(report: anyNamed('report')));
       });
 
       test('should set status to loading during async operation', () async {
