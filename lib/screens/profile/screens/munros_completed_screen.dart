@@ -39,7 +39,11 @@ class MunrosCompletedScreen extends StatelessWidget {
     // otherwise throw for those ids.
     final completedMunroIdsWithCompletion =
         completedIds.where((id) => munroCompletions.any((mc) => mc.munroId == id)).toSet();
-    final completedMunros = munroState.munroList.where((m) => completedMunroIdsWithCompletion.contains(m.id)).toList();
+    final completionByMunroId = {for (final mc in munroCompletions.reversed) mc.munroId: mc};
+    final completedMunros = munroState.munroList.where((m) => completedMunroIdsWithCompletion.contains(m.id)).toList()
+      ..sort(
+        (a, b) => completionByMunroId[b.id]!.dateTimeCompleted.compareTo(completionByMunroId[a.id]!.dateTimeCompleted),
+      );
 
     final totalCount = munroState.munroList.length;
 
@@ -77,7 +81,7 @@ class MunrosCompletedScreen extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final munro = completedMunros[index];
-                final completion = munroCompletions.firstWhere((mc) => mc.munroId == munro.id);
+                final completion = completionByMunroId[munro.id];
                 return MunroCompletedTile(
                   munro: munro,
                   completion: completion,
