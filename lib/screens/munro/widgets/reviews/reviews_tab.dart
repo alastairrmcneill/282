@@ -119,7 +119,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
             itemBuilder: (context, index) {
               return ReviewListTile(review: reviewsState.reviews[index]);
             },
-            separatorBuilder: (context, index) => Divider(height: 1, thickness: 1, color: Colors.grey[200]),
+            separatorBuilder: (context, index) => Divider(height: 1, thickness: 1, color: context.colors.divider),
           ),
           if (reviewsState.status == ReviewsStatus.paginating) const PaginationLoader(),
           const SizedBox(height: 90),

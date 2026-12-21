@@ -1,6 +1,6 @@
 class AppFeedback {
   final String? uid;
-  final String userId;
+  final String? userId;
   final DateTime dateProvided;
   final int surveyNumber;
   final String feedback1;
@@ -10,7 +10,7 @@ class AppFeedback {
 
   AppFeedback({
     this.uid,
-    required this.userId,
+    this.userId,
     required this.dateProvided,
     required this.surveyNumber,
     required this.feedback1,

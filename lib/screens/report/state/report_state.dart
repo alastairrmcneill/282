@@ -31,12 +31,17 @@ class ReportState extends ChangeNotifier {
   String get comment => _comment;
 
   Future<void> sendReport() async {
+    final reporterId = _userState.currentUser?.uid;
+    if (reporterId == null) {
+      setError = Error(message: "You must be logged in to report content.");
+      return;
+    }
     try {
       setStatus = ReportStatus.loading;
 
       Report report = Report(
         contentId: _contentId,
-        reporterId: _userState.currentUser?.uid ?? "",
+        reporterId: reporterId,
         comment: _comment,
         type: _type,
       );

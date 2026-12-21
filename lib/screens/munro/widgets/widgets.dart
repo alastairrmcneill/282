@@ -2,6 +2,7 @@ export 'overview/munro_sliver_app_bar.dart';
 export 'overview/munro_map.dart';
 export 'munro_completion_widget.dart';
 export 'weather/munro_weather_widget.dart';
+export 'overview/munro_name_copy_text.dart';
 export 'overview/munro_title_widget.dart';
 export 'overview/munro_summited_widget.dart';
 export 'overview/munro_description.dart';

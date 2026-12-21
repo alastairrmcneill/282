@@ -45,59 +45,47 @@ class PostPrivacySelector extends StatelessWidget {
         break;
     }
 
-    return Column(
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            'Visibility',
-            style: Theme.of(context).textTheme.titleLarge!.copyWith(fontWeight: FontWeight.bold),
-          ),
-        ),
-        const SizedBox(height: 10),
-        AppTextFormField(
-          controller: controller,
-          prefixIcon: Icon(icon),
-          suffixIcon: const Icon(Icons.arrow_drop_down),
-          readOnly: true,
-          labelText: "Post Visibility",
-          hintText: "Post Visibility Selector",
-          onTap: () async {
-            context.read<AppHaptics>().selection();
+    return AppTextFormField(
+      controller: controller,
+      prefixIcon: Icon(icon),
+      suffixIcon: const Icon(Icons.arrow_drop_down),
+      readOnly: true,
+      labelText: "Post Visibility",
+      hintText: "Post Visibility Selector",
+      onTap: () async {
+        context.read<AppHaptics>().selection();
 
-            // Show bottom sheet with 3 options
-            await showModalBottomSheet(
-              context: context,
-              builder: (BuildContext context) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 40, top: 20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: _postVisibilityOptions.map((String option) {
-                      return ListTile(
-                        title: Text(option.capitalize()),
-                        subtitle: Text(
-                          option == "public"
-                              ? PrivacyDescriptions.public
-                              : option == "friends"
-                              ? PrivacyDescriptions.friends
-                              : PrivacyDescriptions.private,
-                        ),
-                        trailing: createPostState.postPrivacy == option ? const Icon(Icons.check) : null,
-                        onTap: () {
-                          createPostState.setPostPrivacy = option;
-                          Navigator.of(context).pop();
-                        },
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      );
-                    }).toList(),
-                  ),
-                );
-              },
+        // Show bottom sheet with 3 options
+        await showModalBottomSheet(
+          context: context,
+          builder: (BuildContext context) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 40, top: 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: _postVisibilityOptions.map((String option) {
+                  return ListTile(
+                    title: Text(option.capitalize()),
+                    subtitle: Text(
+                      option == "public"
+                          ? PrivacyDescriptions.public
+                          : option == "friends"
+                          ? PrivacyDescriptions.friends
+                          : PrivacyDescriptions.private,
+                    ),
+                    trailing: createPostState.postPrivacy == option ? const Icon(Icons.check) : null,
+                    onTap: () {
+                      createPostState.setPostPrivacy = option;
+                      Navigator.of(context).pop();
+                    },
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  );
+                }).toList(),
+              ),
             );
           },
-        ),
-      ],
+        );
+      },
     );
   }
 }

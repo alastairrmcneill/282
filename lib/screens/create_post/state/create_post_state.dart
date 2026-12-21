@@ -66,6 +66,11 @@ class CreatePostState extends ChangeNotifier {
   Post? get editingPost => _editingPost;
 
   Future<Post?> createPost() async {
+    final authorId = _userState.currentUser?.uid;
+    if (authorId == null) {
+      setError = Error(message: "You must be logged in to create a post.");
+      return null;
+    }
     try {
       setStatus = CreatePostStatus.loading;
 
@@ -135,7 +140,7 @@ class CreatePostState extends ChangeNotifier {
 
       // Create post object
       Post post = Post(
-        authorId: _userState.currentUser?.uid ?? "",
+        authorId: authorId,
         title: title,
         description: _description,
         dateTimeCreated: now,

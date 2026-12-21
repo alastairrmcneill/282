@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/helpers/helpers.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class MunroMapScreenArgs {
   final Munro munro;
@@ -68,6 +70,14 @@ class _MunroMapScreenState extends State<MunroMapScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        leadingWidth: 16 + 40,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16, top: 8, bottom: 8),
+          child: SliverAppBarButton(
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(PhosphorIconsRegular.caretLeft),
+          ),
+        ),
       ),
       body: MapWidget(
         onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.munroFullMap, data),
