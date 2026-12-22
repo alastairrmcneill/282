@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
@@ -39,13 +40,21 @@ class _BasicSavedListNameInputState extends State<BasicSavedListNameInput> {
 
   Future<void> _createList() async {
     if (!_formKey.currentState!.validate()) {
+      context.read<AppHaptics>().warning();
       return;
     }
     _formKey.currentState!.save();
 
-    await context.read<SavedListState>().createSavedList(name: _nameController.text);
+    final savedListState = context.read<SavedListState>();
+    await savedListState.createSavedList(name: _nameController.text);
 
     if (!mounted) return;
+    final haptics = context.read<AppHaptics>();
+    if (savedListState.status == SavedListStatus.error) {
+      haptics.error();
+    } else {
+      haptics.success();
+    }
 
     setState(() {
       _nameController.clear();
@@ -78,6 +87,7 @@ class _BasicSavedListNameInputState extends State<BasicSavedListNameInput> {
             children: [
               Expanded(
                 child: SecondaryButton(
+                  scale: 0.94,
                   analyticsEvent: AnalyticsEvent.createSavedListCancel,
                   onPressed: _cancel,
                   child: const Text('Cancel'),
@@ -86,6 +96,8 @@ class _BasicSavedListNameInputState extends State<BasicSavedListNameInput> {
               const SizedBox(width: 12),
               Expanded(
                 child: PrimaryButton(
+                  scale: 0.94,
+                  haptic: false,
                   analyticsEvent: AnalyticsEvent.createSavedListCreate,
                   onPressed: _createList,
                   disabled: _nameController.text.trim().isEmpty,

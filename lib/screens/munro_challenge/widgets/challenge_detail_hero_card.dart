@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -105,7 +107,10 @@ class ChallengeDetailHeroCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pushNamed(CreateMunroChallengeScreen.route),
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                Navigator.of(context).pushNamed(CreateMunroChallengeScreen.route);
+              },
               child: const Text('Update Goal'),
             ),
           ),

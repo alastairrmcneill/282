@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/config/app_config.dart';
 import 'package:two_eight_two/logging/logging.dart';
@@ -60,6 +61,7 @@ void main() {
     mockAnalytics = MockAnalytics();
     when(mockAnalytics.identify(any)).thenAnswer((_) async => Future.value());
     mockLogger = MockLogger();
+    when(mockMunroCompletionState.munroCompletions).thenReturn([]);
     appBootstrapState = AppBootstrapState(
       mockRemoteConfigState,
       mockDeepLinkState,
@@ -116,6 +118,10 @@ void main() {
         verify(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueWhatsNew()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueAppSurvey()).called(1);
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        )).called(1);
       });
 
       test('should initialize successfully when user is authenticated', () async {
@@ -152,6 +158,10 @@ void main() {
         verify(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueWhatsNew()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueAppSurvey()).called(1);
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        )).called(1);
       });
 
       test('should not initialize twice if already started', () async {
@@ -193,6 +203,10 @@ void main() {
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate());
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueWhatsNew());
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueAppSurvey());
+        verifyNever(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        ));
       });
 
       test('should handle error during settings load', () async {
@@ -758,6 +772,10 @@ void main() {
         verify(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueWhatsNew()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueAppSurvey()).called(1);
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        )).called(1);
       });
 
       test('should call overlay policy methods in correct order', () async {
@@ -805,6 +823,10 @@ void main() {
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate());
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueWhatsNew());
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueAppSurvey());
+        verifyNever(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        ));
       });
 
       test('should call overlay policies on each retry', () async {
@@ -825,6 +847,10 @@ void main() {
         verify(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate()).called(3);
         verify(mockStartupOverlayPolicies.maybeEnqueueWhatsNew()).called(3);
         verify(mockStartupOverlayPolicies.maybeEnqueueAppSurvey()).called(3);
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        )).called(3);
       });
 
       test('should call overlay policies after successful retry following error', () async {
@@ -843,6 +869,10 @@ void main() {
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate());
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueWhatsNew());
         verifyNever(mockStartupOverlayPolicies.maybeEnqueueAppSurvey());
+        verifyNever(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        ));
 
         // Now make it succeed
         when(mockRemoteConfigState.init()).thenAnswer((_) async => Future.value());
@@ -856,6 +886,10 @@ void main() {
         verify(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueWhatsNew()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueAppSurvey()).called(1);
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        )).called(1);
       });
 
       test('should call overlay policies with authenticated user', () async {
@@ -879,6 +913,54 @@ void main() {
         verify(mockStartupOverlayPolicies.maybeEnqueueSoftUpdate()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueWhatsNew()).called(1);
         verify(mockStartupOverlayPolicies.maybeEnqueueAppSurvey()).called(1);
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: anyNamed('userId'),
+          munroCompletions: anyNamed('munroCompletions'),
+        )).called(1);
+      });
+
+      test('should pass the current user and their munro completions to the year in review policy', () async {
+        // Arrange
+        const testUid = 'testUser123';
+        final completions = [
+          MunroCompletion(userId: testUid, munroId: 1, dateTimeCompleted: DateTime(2026, 5, 1)),
+          MunroCompletion(userId: testUid, munroId: 2, dateTimeCompleted: DateTime(2026, 6, 1)),
+        ];
+        when(mockAuthState.currentUserId).thenReturn(testUid);
+        when(mockMunroCompletionState.munroCompletions).thenReturn(completions);
+        when(mockRemoteConfigState.init()).thenAnswer((_) async => Future.value());
+        when(mockSettingsState.load()).thenAnswer((_) async => Future.value());
+        when(mockMunroState.loadMunros()).thenAnswer((_) async => Future.value());
+        when(mockUserState.readUser(uid: anyNamed('uid'))).thenAnswer((_) async => Future.value());
+        when(mockMunroCompletionState.loadUserMunroCompletions()).thenAnswer((_) async => Future.value());
+        when(mockSavedListState.readUserSavedLists()).thenAnswer((_) async => Future.value());
+        when(mockUserState.loadBlockedUsers()).thenAnswer((_) async => Future.value());
+
+        // Act
+        await appBootstrapState.init();
+
+        // Assert
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: testUid,
+          munroCompletions: completions,
+        )).called(1);
+      });
+
+      test('should pass a null user to the year in review policy when not authenticated', () async {
+        // Arrange
+        when(mockAuthState.currentUserId).thenReturn(null);
+        when(mockRemoteConfigState.init()).thenAnswer((_) async => Future.value());
+        when(mockSettingsState.load()).thenAnswer((_) async => Future.value());
+        when(mockMunroState.loadMunros()).thenAnswer((_) async => Future.value());
+
+        // Act
+        await appBootstrapState.init();
+
+        // Assert
+        verify(mockStartupOverlayPolicies.maybeEnqueueYearInReview(
+          userId: null,
+          munroCompletions: anyNamed('munroCompletions'),
+        )).called(1);
       });
 
       test('should only call overlay policies after bootstrap status is ready', () async {

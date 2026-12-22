@@ -24,6 +24,7 @@ class SettingsState extends ChangeNotifier {
   bool get enablePushNotifications => _appSettings?.pushNotifications ?? true;
   bool get metricHeight => _appSettings?.metricHeight ?? false;
   bool get metricTemperature => _appSettings?.metricTemperature ?? true;
+  bool get hapticsEnabled => _appSettings?.hapticsEnabled ?? true;
   String get defaultPostVisibility => _appSettings?.defaultPostVisibility ?? Privacy.public;
   String get themeModeSetting => _appSettings?.themeMode ?? ThemeModeOption.system;
   String get mapStyleSetting => _appSettings?.mapStyle ?? MapStyleOption.regions;
@@ -93,6 +94,11 @@ class SettingsState extends ChangeNotifier {
   Future<void> setDefaultPostVisibility(String v) {
     _trackSettingChanged('default_post_visibility', v);
     return update(_appSettings!.copyWith(defaultPostVisibility: v));
+  }
+
+  Future<void> setHapticsEnabled(bool v) {
+    _trackSettingChanged('haptics_enabled', v);
+    return update(_appSettings!.copyWith(hapticsEnabled: v));
   }
 
   Future<void> setThemeMode(String v) {

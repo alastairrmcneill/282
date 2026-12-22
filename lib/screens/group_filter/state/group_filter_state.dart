@@ -23,6 +23,7 @@ class GroupFilterState extends ChangeNotifier {
   List<FollowingRelationship> _friends = [];
   List<String> _selectedFriendsUids = [];
   List<FollowingRelationship> _selectedFriends = [];
+  bool _hasReachedEnd = false;
 
   GroupFilterStatus get status => _status;
   Error get error => _error;
@@ -32,6 +33,7 @@ class GroupFilterState extends ChangeNotifier {
 
   Future search({required String query}) async {
     if (_userState.currentUser == null) return;
+    _hasReachedEnd = false;
 
     try {
       // Set loading
@@ -56,6 +58,7 @@ class GroupFilterState extends ChangeNotifier {
     if (_userState.currentUser == null) return;
 
     try {
+      if (_hasReachedEnd) return;
       setStatus = GroupFilterStatus.paginating;
 
       // Add posts from database
@@ -65,6 +68,9 @@ class GroupFilterState extends ChangeNotifier {
         offset: _friends.length,
       );
 
+      if (friends.isEmpty) {
+        _hasReachedEnd = true;
+      }
       addFriends = friends;
 
       setStatus = GroupFilterStatus.loaded;
@@ -76,6 +82,7 @@ class GroupFilterState extends ChangeNotifier {
 
   void clearSearch() {
     setStatus = GroupFilterStatus.initial;
+    _hasReachedEnd = false;
     setFriends = [];
   }
 
@@ -104,6 +111,7 @@ class GroupFilterState extends ChangeNotifier {
     _friends = [];
     _selectedFriendsUids = [];
     _selectedFriends = [];
+    _hasReachedEnd = false;
     notifyListeners();
   }
 

@@ -106,8 +106,8 @@ class AuthState extends ChangeNotifier {
           'signup_method': method,
           'signup_platform': platform,
           'signup_onboarding_version': onboardingVersion,
-          if (source != null) 'signup_source': source,
-          if (gateSource != null) 'signup_gate_source': gateSource,
+          'signup_source': ?source,
+          'signup_gate_source': ?gateSource,
         });
       }
 
@@ -165,8 +165,8 @@ class AuthState extends ChangeNotifier {
       _analytics.track(AnalyticsEvent.signUp, props: {
         AnalyticsProp.method: 'email',
         AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-        if (source != null) AnalyticsProp.source: source,
-        if (gateSource != null) AnalyticsProp.gateSource: gateSource,
+        AnalyticsProp.source: ?source,
+        AnalyticsProp.gateSource: ?gateSource,
       });
 
       // Load essential user data after successful authentication
@@ -214,8 +214,8 @@ class AuthState extends ChangeNotifier {
 
       _analytics.track(AnalyticsEvent.signIn, props: {
         AnalyticsProp.method: 'email',
-        if (source != null) AnalyticsProp.source: source,
-        if (gateSource != null) AnalyticsProp.gateSource: gateSource,
+        AnalyticsProp.source: ?source,
+        AnalyticsProp.gateSource: ?gateSource,
       });
 
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
@@ -289,14 +289,14 @@ class AuthState extends ChangeNotifier {
         _analytics.track(AnalyticsEvent.signUp, props: {
           AnalyticsProp.method: 'apple',
           AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-          if (source != null) AnalyticsProp.source: source,
-          if (gateSource != null) AnalyticsProp.gateSource: gateSource,
+          AnalyticsProp.source: ?source,
+          AnalyticsProp.gateSource: ?gateSource,
         });
       } else {
         _analytics.track(AnalyticsEvent.signIn, props: {
           AnalyticsProp.method: 'apple',
-          if (source != null) AnalyticsProp.source: source,
-          if (gateSource != null) AnalyticsProp.gateSource: gateSource,
+          AnalyticsProp.source: ?source,
+          AnalyticsProp.gateSource: ?gateSource,
         });
       }
 
@@ -386,14 +386,14 @@ class AuthState extends ChangeNotifier {
         _analytics.track(AnalyticsEvent.signUp, props: {
           AnalyticsProp.method: 'google',
           AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-          if (source != null) AnalyticsProp.source: source,
-          if (gateSource != null) AnalyticsProp.gateSource: gateSource,
+          AnalyticsProp.source: ?source,
+          AnalyticsProp.gateSource: ?gateSource,
         });
       } else {
         _analytics.track(AnalyticsEvent.signIn, props: {
           AnalyticsProp.method: 'google',
-          if (source != null) AnalyticsProp.source: source,
-          if (gateSource != null) AnalyticsProp.gateSource: gateSource,
+          AnalyticsProp.source: ?source,
+          AnalyticsProp.gateSource: ?gateSource,
         });
       }
 

@@ -4,7 +4,7 @@ import 'package:two_eight_two/widgets/widgets.dart';
 class BioFormField extends StatelessWidget {
   final String? hintText;
   final TextEditingController textEditingController;
-  const BioFormField({Key? key, required this.textEditingController, this.hintText}) : super(key: key);
+  const BioFormField({super.key, required this.textEditingController, this.hintText});
 
   @override
   Widget build(BuildContext context) {

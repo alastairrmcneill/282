@@ -17,6 +17,7 @@ class AppFlagsRepository {
   static const _kMunroDetailOpenCount = 'munro_detail_open_count';
   static const _kLastReviewSentimentPromptDate = 'last_review_sentiment_prompt_date';
   static const _kShowStravaConnect = 'show_strava_connect';
+  static const _kShownYearInReviewPrompt = 'shownYearInReviewPrompt';
 
   bool get onboardingCompleted => _prefs.getBool(_kOnboardingCompletedKey) ?? false;
   Future<void> setOnboardingCompleted(bool v) async {
@@ -83,6 +84,12 @@ class AppFlagsRepository {
   Future<void> setShowStravaConnect(bool v) async {
     final ok = await _prefs.setBool(_kShowStravaConnect, v);
     if (!ok) throw Exception('Failed to persist $_kShowStravaConnect');
+  }
+
+  bool hasShownYearInReviewPrompt(int year) => _prefs.getBool('$_kShownYearInReviewPrompt-$year') ?? false;
+  Future<void> setShownYearInReviewPrompt(int year) async {
+    final ok = await _prefs.setBool('$_kShownYearInReviewPrompt-$year', true);
+    if (!ok) throw Exception('Failed to persist $_kShownYearInReviewPrompt-$year');
   }
 
   bool hasShownAnnualChallengeDialog(String key) => _prefs.getBool('shownAnnualChallengeDialog-$key') ?? false;

@@ -1,9 +1,19 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:two_eight_two/support/row_highlight_splash.dart';
+
+final _noPressedTint = WidgetStateProperty.resolveWith<Color?>(
+  (states) => states.contains(WidgetState.pressed) ? Colors.transparent : null,
+);
 
 class MyTheme {
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
+      splashFactory: Platform.isIOS ? RowHighlightSplash.splashFactory : null,
+      splashColor: Platform.isIOS ? AppColors.light.textPrimary.withValues(alpha: 0.12) : null,
+      highlightColor: Platform.isIOS ? Colors.transparent : null,
       primaryColor: Colors.green,
       colorScheme: const ColorScheme.light().copyWith(
         primary: const Color.fromARGB(255, 43, 128, 46),
@@ -20,6 +30,7 @@ class MyTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           backgroundColor: AppColors.light.accent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
@@ -28,10 +39,11 @@ class MyTheme {
           iconColor: Colors.white,
           foregroundColor: Colors.white,
           elevation: 1,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           backgroundColor: AppColors.light.accent,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
@@ -39,10 +51,11 @@ class MyTheme {
           ),
           textStyle: textTheme.labelLarge,
           elevation: 0,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           foregroundColor: AppColors.light.textPrimary,
           backgroundColor: AppColors.light.surface,
           shape: RoundedRectangleBorder(
@@ -51,7 +64,7 @@ class MyTheme {
           side: BorderSide(color: AppColors.light.border, width: 0.65),
           textStyle: textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w500),
           elevation: 0,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -88,7 +101,7 @@ class MyTheme {
               ),
             ),
           ),
-          textStyle: MaterialStateProperty.all<TextStyle>(textTheme.labelLarge!),
+          textStyle: WidgetStateProperty.all<TextStyle>(textTheme.labelLarge!),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -234,6 +247,8 @@ class MyTheme {
       cardColor: AppColors.light.surface,
       cardTheme: CardThemeData(
         elevation: 0,
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         color: AppColors.light.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(15)),
@@ -296,6 +311,9 @@ class MyTheme {
   static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
+      splashFactory: Platform.isIOS ? RowHighlightSplash.splashFactory : null,
+      splashColor: Platform.isIOS ? AppColors.dark.textPrimary.withValues(alpha: 0.12) : null,
+      highlightColor: Platform.isIOS ? Colors.transparent : null,
       primaryColor: Colors.green,
       colorScheme: const ColorScheme.dark().copyWith(
         primary: AppColors.dark.accent,
@@ -312,6 +330,7 @@ class MyTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           backgroundColor: AppColors.dark.accent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
@@ -320,10 +339,11 @@ class MyTheme {
           iconColor: Colors.white,
           foregroundColor: Colors.white,
           elevation: 1,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           backgroundColor: AppColors.dark.accent,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
@@ -331,10 +351,11 @@ class MyTheme {
           ),
           textStyle: textTheme.labelLarge,
           elevation: 0,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          splashFactory: NoSplash.splashFactory,
           foregroundColor: AppColors.dark.textPrimary,
           backgroundColor: AppColors.dark.surface,
           shape: RoundedRectangleBorder(
@@ -343,7 +364,7 @@ class MyTheme {
           side: BorderSide(color: AppColors.dark.border, width: 0.65),
           textStyle: textTheme.labelLarge!.copyWith(fontWeight: FontWeight.w500),
           elevation: 0,
-        ),
+        ).copyWith(overlayColor: _noPressedTint),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
@@ -368,7 +389,7 @@ class MyTheme {
               side: const BorderSide(color: Color(0x33FFFFFF), width: 0.5),
             ),
           ),
-          textStyle: MaterialStateProperty.all<TextStyle>(textTheme.labelLarge!),
+          textStyle: WidgetStateProperty.all<TextStyle>(textTheme.labelLarge!),
         ),
       ),
       dividerTheme: DividerThemeData(
@@ -506,6 +527,8 @@ class MyTheme {
       cardColor: AppColors.dark.surface,
       cardTheme: CardThemeData(
         elevation: 0,
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
         color: AppColors.dark.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(15)),
@@ -582,6 +605,68 @@ final textTheme = TextTheme(
   labelSmall: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, height: 1.33),
 );
 
+abstract class AppTextStyles {
+  // Year in review styles carry no colour; the screen sets white as the default text colour.
+  static const TextStyle yearInReviewHero = TextStyle(
+    fontSize: 132,
+    fontWeight: FontWeight.w800,
+    height: 0.95,
+    letterSpacing: -6,
+  );
+  static const TextStyle yearInReviewDisplay = TextStyle(
+    fontSize: 96,
+    fontWeight: FontWeight.w800,
+    height: 0.95,
+    letterSpacing: -4,
+  );
+  static const TextStyle yearInReviewHeadlineLarge = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    height: 1.25,
+  );
+  static const TextStyle yearInReviewHeadline = TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    height: 1.33,
+  );
+  static const TextStyle yearInReviewStat = TextStyle(
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    height: 1,
+  );
+  static const TextStyle yearInReviewTitle = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    height: 1.3,
+  );
+  static const TextStyle yearInReviewSubtitle = TextStyle(
+    fontSize: 18,
+    fontWeight: FontWeight.w600,
+    height: 1.5,
+  );
+  static const TextStyle yearInReviewBody = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+    height: 1.5,
+  );
+  static const TextStyle yearInReviewBodySmall = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    height: 1.43,
+  );
+  static const TextStyle yearInReviewCaption = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    height: 1.33,
+  );
+  static const TextStyle yearInReviewEyebrow = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    height: 1.33,
+    letterSpacing: 2,
+  );
+}
+
 abstract class AppColors {
   const AppColors();
 
@@ -603,10 +688,23 @@ abstract class AppColors {
   Color get onStrava;
   Color get warning;
   Color get warningBackground;
-  // LinearGradient get overlayGradient;
+  Color get placeholderBackground;
+  Color get placeholderMountain;
+
+  // Year in review has its own palette that is the same in light and dark mode.
+  Color get yearInReviewAccent => const Color(0xFF6EE7B7); // emerald-300
+  Color get yearInReviewAccentMuted => const Color(0x736EE7B7); // emerald-300 at 45% opacity
+  Color get yearInReviewAccentFaint => const Color(0x146EE7B7); // emerald-300 at 8% opacity
+  Color get yearInReviewDeep => const Color(0xFF064E3B); // emerald-900
+  Color get yearInReviewGradientStart => const Color(0xFF065F46); // emerald-800
+  Color get yearInReviewGradientEnd => const Color(0xFF0F172A); // slate-900
+  Color get yearInReviewShadow => const Color(0xFF020617); // slate-950
+  Color get yearInReviewText => const Color(0xFFFFFFFF); // white
+  Color get yearInReviewTextMuted => const Color(0xB3FFFFFF); // white at 70% opacity
+  Color get yearInReviewSurface => const Color(0x1FFFFFFF); // white at 12% opacity
 }
 
-class MyLightColors implements AppColors {
+class MyLightColors extends AppColors {
   const MyLightColors();
 
   @override
@@ -639,6 +737,10 @@ class MyLightColors implements AppColors {
   Color get warning => const Color(0xFFF87171); // red-400
   @override
   Color get warningBackground => const Color(0xFFFFEBEB); // red-100
+  @override
+  Color get placeholderBackground => const Color(0xFFE5E7EB); // gray-200
+  @override
+  Color get placeholderMountain => const Color(0xFFFFFFFF); // white
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,
@@ -647,7 +749,7 @@ class MyLightColors implements AppColors {
   //     );
 }
 
-class MyDarkColors implements AppColors {
+class MyDarkColors extends AppColors {
   const MyDarkColors();
 
   @override
@@ -680,10 +782,39 @@ class MyDarkColors implements AppColors {
   Color get warning => const Color(0xFFF87171); // red-400
   @override
   Color get warningBackground => const Color.fromARGB(56, 232, 129, 33); // red-100
+  @override
+  Color get placeholderBackground => const Color(0xFF111827); // gray-900
+  @override
+  Color get placeholderMountain => const Color(0xFF364153);
   // @override
   // LinearGradient get overlayGradient => const LinearGradient(
   //       begin: Alignment.topCenter,
   //       end: Alignment.bottomCenter,
   //       colors: [Colors.transparent, Color(0xCC000000)],
   //     );
+}
+
+class AppMotion {
+  final bool isReduced;
+  const AppMotion._(this.isReduced);
+
+  static const AppMotion reduced = AppMotion._(true);
+  static const AppMotion normal = AppMotion._(false);
+
+  Duration get fast => _duration(100);
+  Duration get base => _duration(200);
+  Duration get slow => _duration(320);
+  Duration get celebrate => _duration(600);
+
+  Curve get standard => Curves.easeOutCubic;
+  Curve get emphasised => Curves.easeOutBack;
+  Curve get exit => Curves.easeInCubic;
+
+  Duration _duration(int milliseconds) {
+    return isReduced ? Duration.zero : Duration(milliseconds: milliseconds);
+  }
+}
+
+extension AppMotionExtension on BuildContext {
+  AppMotion get motion => MediaQuery.disableAnimationsOf(this) ? AppMotion.reduced : AppMotion.normal;
 }

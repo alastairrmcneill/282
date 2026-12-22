@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -77,7 +78,10 @@ class MunroChallengeDetailScreen extends StatelessWidget {
         centerTitle: false,
         leading: IconButton(
           icon: Icon(PhosphorIconsRegular.caretLeft),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            context.read<AppHaptics>().success();
+            Navigator.of(context).pop();
+          },
         ),
       ),
       body: goal == 0

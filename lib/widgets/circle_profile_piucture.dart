@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/logging/logging.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 import '../screens/profile/screens/screens.dart';
 
@@ -22,6 +23,8 @@ class CircularProfilePicture extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         if (profileUid == null) return;
+        context.read<AppHaptics>().selection();
+
         Navigator.of(context).pushNamed(
           ProfileScreen.route,
           arguments: ProfileScreenArgs(userId: profileUid!),
@@ -42,11 +45,11 @@ class CircularProfilePicture extends StatelessWidget {
                   ),
                   onError: (error, stackTrace) {
                     context.read<Logger>().logPossibleNetworkError(
-                          'Failed to load photo',
-                          error,
-                          stackTrace: stackTrace,
-                          context: {'imageUrl': profilePictureURL},
-                        );
+                      'Failed to load photo',
+                      error,
+                      stackTrace: stackTrace,
+                      context: {'imageUrl': profilePictureURL},
+                    );
                   },
                 ),
         ),

@@ -4,6 +4,7 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class MunroSearchListTile extends StatelessWidget {
   final Munro munro;
@@ -26,6 +27,8 @@ class MunroSearchListTile extends StatelessWidget {
       ),
       visualDensity: VisualDensity.comfortable,
       onTap: () {
+        context.read<AppHaptics>().selection();
+
         Navigator.of(context).pushNamed(MunroScreen.route, arguments: MunroScreenArgs(munro: munro));
       },
     );

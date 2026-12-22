@@ -5,6 +5,7 @@ import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
+import 'package:two_eight_two/screens/notifiers.dart' show AuthState, StravaState;
 import 'package:two_eight_two/screens/onboarding/state/onboarding_state.dart';
 
 import 'onboarding_state_test.mocks.dart';
@@ -13,69 +14,45 @@ import 'onboarding_state_test.mocks.dart';
 @GenerateMocks([
   OnboardingRepository,
   AppFlagsRepository,
+  AuthState,
+  StravaState,
   Analytics,
   Logger,
 ])
 void main() {
   late MockOnboardingRepository mockOnboardingRepository;
   late MockAppFlagsRepository mockAppFlagsRepository;
+  late MockAuthState mockAuthState;
+  late MockStravaState mockStravaState;
   late MockAnalytics mockAnalytics;
   late MockLogger mockLogger;
   late OnboardingState onboardingState;
 
-  late List<OnboardingFeedPost> sampleFeedPosts;
   late OnboardingTotals sampleTotals;
-  late List<OnboardingAchievements> sampleAchievements;
 
   setUp(() {
     // Sample data for testing
-    sampleFeedPosts = [
-      OnboardingFeedPost(
-        id: 'post1',
-        displayName: 'John Doe',
-        profilePictureUrl: 'https://example.com/john.jpg',
-        munroName: 'Ben Nevis',
-        dateTimeCreated: DateTime(2024, 1, 15),
-      ),
-      OnboardingFeedPost(
-        id: 'post2',
-        displayName: 'Jane Smith',
-        profilePictureUrl: 'https://example.com/jane.jpg',
-        munroName: 'Cairn Gorm',
-        dateTimeCreated: DateTime(2024, 1, 16),
-      ),
-    ];
-
     sampleTotals = OnboardingTotals(
       totalUsers: 5000,
       totalMunroCompletions: 15000,
     );
 
-    sampleAchievements = [
-      OnboardingAchievements(
-        name: 'First Peak',
-        description: 'Climb your first Munro',
-      ),
-      OnboardingAchievements(
-        name: 'Ten Munros',
-        description: 'Climb 10 Munros',
-      ),
-    ];
-
     mockOnboardingRepository = MockOnboardingRepository();
     mockAppFlagsRepository = MockAppFlagsRepository();
+    mockAuthState = MockAuthState();
+    mockStravaState = MockStravaState();
     mockAnalytics = MockAnalytics();
     mockLogger = MockLogger();
 
     // Default mock behavior
     when(mockAppFlagsRepository.onboardingCompleted).thenReturn(false);
-    when(mockOnboardingRepository.fetchFeedPosts()).thenAnswer((_) async => sampleFeedPosts);
     when(mockOnboardingRepository.fetchTotals()).thenAnswer((_) async => sampleTotals);
-    when(mockOnboardingRepository.fetchAchievements()).thenAnswer((_) async => sampleAchievements);
 
     onboardingState = OnboardingState(
       mockOnboardingRepository,
       mockAppFlagsRepository,
+      mockAuthState,
+      mockStravaState,
       mockAnalytics,
       mockLogger,
     );
@@ -99,6 +76,8 @@ void main() {
         final state = OnboardingState(
           mockOnboardingRepository,
           mockAppFlagsRepository,
+          mockAuthState,
+          mockStravaState,
           mockAnalytics,
           mockLogger,
         );
@@ -112,19 +91,15 @@ void main() {
     });
 
     group('init', () {
-      test('should load all data successfully', () async {
+      test('should load totals', () async {
         // Act
         await onboardingState.init();
         // Wait for Future.wait to complete
         await Future.delayed(Duration.zero);
 
         // Assert
-        expect(onboardingState.feedPosts, sampleFeedPosts);
         expect(onboardingState.totals, sampleTotals);
-        expect(onboardingState.achievements, sampleAchievements);
-        verify(mockOnboardingRepository.fetchFeedPosts()).called(1);
         verify(mockOnboardingRepository.fetchTotals()).called(1);
-        verify(mockOnboardingRepository.fetchAchievements()).called(1);
       });
 
       test('should track analytics events on init', () async {
@@ -139,22 +114,6 @@ void main() {
             AnalyticsProp.stepName: 'welcome',
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
-        )).called(1);
-      });
-
-      test('should handle error when fetching feed posts fails', () async {
-        // Arrange
-        when(mockOnboardingRepository.fetchFeedPosts()).thenThrow(Exception('Network error'));
-
-        // Act
-        await onboardingState.init();
-        await Future.delayed(Duration.zero);
-
-        // Assert
-        verify(mockLogger.error(
-          'Failed to load onboarding data',
-          error: anyNamed('error'),
-          stackTrace: anyNamed('stackTrace'),
         )).called(1);
       });
 
@@ -174,21 +133,6 @@ void main() {
         )).called(1);
       });
 
-      test('should handle error when fetching achievements fails', () async {
-        // Arrange
-        when(mockOnboardingRepository.fetchAchievements()).thenThrow(Exception('Server error'));
-
-        // Act
-        await onboardingState.init();
-        await Future.delayed(Duration.zero);
-
-        // Assert
-        verify(mockLogger.error(
-          'Failed to load onboarding data',
-          error: anyNamed('error'),
-          stackTrace: anyNamed('stackTrace'),
-        )).called(1);
-      });
     });
 
     group('markOnboardingCompleted', () {
@@ -290,7 +234,7 @@ void main() {
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 2,
-            AnalyticsProp.stepName: 'progress',
+            AnalyticsProp.stepName: 'munro_question',
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -308,17 +252,10 @@ void main() {
       });
 
       test('should update isFirstPage and isLastPage correctly', () {
-        // Initially on first page
         expect(onboardingState.isFirstPage, true);
         expect(onboardingState.isLastPage, false);
 
-        // Move to middle page
         onboardingState.nextPage();
-        expect(onboardingState.isFirstPage, false);
-        expect(onboardingState.isLastPage, false);
-
-        // Move to last page
-        onboardingState.goToPage(OnboardingState.totalPages - 1);
         expect(onboardingState.isFirstPage, false);
         expect(onboardingState.isLastPage, true);
       });
@@ -393,21 +330,21 @@ void main() {
     group('goToPage', () {
       test('should navigate to specific page within valid range', () {
         // Act
-        onboardingState.goToPage(2);
+        onboardingState.goToPage(1);
 
         // Assert
-        expect(onboardingState.currentPage, 2);
+        expect(onboardingState.currentPage, 1);
       });
 
       test('should not navigate to negative page number', () {
         // Arrange
-        onboardingState.goToPage(2); // Start at page 2
+        onboardingState.goToPage(1); // Start at page 1
 
         // Act
         onboardingState.goToPage(-1);
 
         // Assert
-        expect(onboardingState.currentPage, 2); // Should remain unchanged
+        expect(onboardingState.currentPage, 1); // Should remain unchanged
       });
 
       test('should not navigate beyond total pages', () {
@@ -423,7 +360,7 @@ void main() {
 
       test('should navigate to first page (0)', () {
         // Arrange
-        onboardingState.goToPage(2);
+        onboardingState.goToPage(1);
 
         // Act
         onboardingState.goToPage(0);
@@ -445,7 +382,7 @@ void main() {
         onboardingState.addListener(() => notified = true);
 
         // Act
-        onboardingState.goToPage(2);
+        onboardingState.goToPage(1);
 
         // Assert
         expect(notified, true);
@@ -466,15 +403,15 @@ void main() {
         reset(mockAnalytics);
 
         // Act
-        onboardingState.goToPage(2);
+        onboardingState.goToPage(1);
 
         // Assert - this is the path the real PageView.onPageChanged uses,
         // so it must track like nextPage/previousPage do.
         verify(mockAnalytics.track(
           AnalyticsEvent.onboardingScreenViewed,
           props: {
-            AnalyticsProp.stepNumber: 3,
-            AnalyticsProp.stepName: 'achievement',
+            AnalyticsProp.stepNumber: 2,
+            AnalyticsProp.stepName: 'munro_question',
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);
@@ -482,11 +419,11 @@ void main() {
 
       test('should not re-track analytics when returning to a lower page than the max reached', () {
         // Arrange
-        onboardingState.goToPage(3); // Reach the furthest page first
+        onboardingState.goToPage(1); // Reach the furthest page first
         reset(mockAnalytics);
 
         // Act
-        onboardingState.goToPage(1); // Step back to an already-seen page
+        onboardingState.goToPage(0); // Step back to an already-seen page
 
         // Assert
         verifyNever(mockAnalytics.track(
@@ -522,17 +459,6 @@ void main() {
 
         onboardingState.nextPage();
         expect(onboardingState.currentPage, 1);
-
-        onboardingState.nextPage();
-        expect(onboardingState.currentPage, 2);
-      });
-
-      test('feedPosts should return loaded posts', () async {
-        await onboardingState.init();
-        await Future.delayed(Duration.zero);
-
-        expect(onboardingState.feedPosts, sampleFeedPosts);
-        expect(onboardingState.feedPosts.length, 2);
       });
 
       test('totals should return loaded totals', () async {
@@ -544,18 +470,11 @@ void main() {
         expect(onboardingState.totals?.totalMunroCompletions, 15000);
       });
 
-      test('achievements should return loaded achievements', () async {
-        await onboardingState.init();
-        await Future.delayed(Duration.zero);
-
-        expect(onboardingState.achievements, sampleAchievements);
-        expect(onboardingState.achievements.length, 2);
-      });
     });
 
     group('Edge Cases', () {
       test('should handle totalPages constant correctly', () {
-        expect(OnboardingState.totalPages, 4);
+        expect(OnboardingState.totalPages, 2);
       });
 
       test('should handle rapid page navigation', () {
@@ -566,18 +485,6 @@ void main() {
         onboardingState.goToPage(0);
 
         expect(onboardingState.currentPage, 0);
-      });
-
-      test('should handle empty feed posts from repository', () async {
-        // Arrange
-        when(mockOnboardingRepository.fetchFeedPosts()).thenAnswer((_) async => []);
-
-        // Act
-        await onboardingState.init();
-        await Future.delayed(Duration.zero);
-
-        // Assert
-        expect(onboardingState.feedPosts, isEmpty);
       });
 
       test('should handle empty totals from repository', () async {
@@ -595,18 +502,6 @@ void main() {
         // Assert
         expect(onboardingState.totals?.totalUsers, 0);
         expect(onboardingState.totals?.totalMunroCompletions, 0);
-      });
-
-      test('should handle empty achievements from repository', () async {
-        // Arrange
-        when(mockOnboardingRepository.fetchAchievements()).thenAnswer((_) async => []);
-
-        // Act
-        await onboardingState.init();
-        await Future.delayed(Duration.zero);
-
-        // Assert
-        expect(onboardingState.achievements, isEmpty);
       });
 
       test('should handle multiple consecutive nextPage calls at boundary', () {
@@ -645,17 +540,17 @@ void main() {
       });
 
       test('should handle large negative page numbers', () {
-        onboardingState.goToPage(2);
+        onboardingState.goToPage(1);
         onboardingState.goToPage(-100);
 
-        expect(onboardingState.currentPage, 2); // Should remain unchanged
+        expect(onboardingState.currentPage, 1); // Should remain unchanged
       });
 
       test('should handle large positive page numbers', () {
-        onboardingState.goToPage(2);
+        onboardingState.goToPage(1);
         onboardingState.goToPage(100);
 
-        expect(onboardingState.currentPage, 2); // Should remain unchanged
+        expect(onboardingState.currentPage, 1); // Should remain unchanged
       });
     });
 
@@ -705,7 +600,7 @@ void main() {
         bool notified = false;
         onboardingState.addListener(() => notified = true);
 
-        onboardingState.goToPage(2);
+        onboardingState.goToPage(1);
 
         expect(notified, true);
       });
@@ -741,7 +636,7 @@ void main() {
         expect(notificationCount, 1);
 
         onboardingState.removeListener(listener);
-        onboardingState.nextPage();
+        onboardingState.previousPage();
         expect(notificationCount, 1); // Should not increase
       });
     });
@@ -750,31 +645,12 @@ void main() {
       test('should track correct screen index for each page', () {
         reset(mockAnalytics);
 
-        onboardingState.nextPage(); // Page 1
+        onboardingState.nextPage();
+
         verify(mockAnalytics.track(
           AnalyticsEvent.onboardingScreenViewed,
           props: {
             AnalyticsProp.stepNumber: 2,
-            AnalyticsProp.stepName: 'progress',
-            AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
-          },
-        )).called(1);
-
-        onboardingState.nextPage(); // Page 2
-        verify(mockAnalytics.track(
-          AnalyticsEvent.onboardingScreenViewed,
-          props: {
-            AnalyticsProp.stepNumber: 3,
-            AnalyticsProp.stepName: 'achievement',
-            AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
-          },
-        )).called(1);
-
-        onboardingState.nextPage(); // Page 3
-        verify(mockAnalytics.track(
-          AnalyticsEvent.onboardingScreenViewed,
-          props: {
-            AnalyticsProp.stepNumber: 4,
             AnalyticsProp.stepName: 'munro_question',
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
@@ -796,13 +672,13 @@ void main() {
       test('should track analytics for goToPage', () {
         reset(mockAnalytics);
 
-        onboardingState.goToPage(2);
+        onboardingState.goToPage(1);
 
         verify(mockAnalytics.track(
           AnalyticsEvent.onboardingScreenViewed,
           props: {
-            AnalyticsProp.stepNumber: 3,
-            AnalyticsProp.stepName: 'achievement',
+            AnalyticsProp.stepNumber: 2,
+            AnalyticsProp.stepName: 'munro_question',
             AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
           },
         )).called(1);

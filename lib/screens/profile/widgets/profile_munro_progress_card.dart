@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:two_eight_two/support/theme.dart';
 
 class ProfileMunroProgressCard extends StatelessWidget {
   const ProfileMunroProgressCard({super.key});
@@ -22,6 +24,8 @@ class ProfileMunroProgressCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () async {
+          context.read<AppHaptics>().selection();
+
           await profileState.getProfileMunroCompletions();
           if (context.mounted) {
             Navigator.of(context).pushNamed(
@@ -129,11 +133,16 @@ class _ProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(4),
-      child: LinearProgressIndicator(
-        value: value,
-        minHeight: 8,
-        backgroundColor: context.colors.border,
-        valueColor: AlwaysStoppedAnimation<Color>(color),
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: value),
+        duration: context.motion.celebrate,
+        curve: context.motion.standard,
+        builder: (context, animatedValue, _) => LinearProgressIndicator(
+          value: animatedValue,
+          minHeight: 8,
+          backgroundColor: context.colors.border,
+          valueColor: AlwaysStoppedAnimation<Color>(color),
+        ),
       ),
     );
   }

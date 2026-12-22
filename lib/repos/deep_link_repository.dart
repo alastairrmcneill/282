@@ -78,6 +78,14 @@ class DeepLinkRepository {
         return OpenMunroIntent(munroId: munroId);
       }
     }
+
+    if (canonicalIdentifier.startsWith('year-in-review/')) {
+      final year = int.tryParse(canonicalIdentifier.split('/').last);
+
+      if (year != null && year > 0) {
+        return OpenYearInReviewIntent(year: year);
+      }
+    }
     return null;
   }
 

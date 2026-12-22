@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/models/models.dart';
@@ -50,6 +51,7 @@ class MunroChallengeWidget extends StatelessWidget {
             children: [
               TextButton(
                 onPressed: () {
+                  context.read<AppHaptics>().success();
                   achievementsState.reset();
                   achievementsState.setCurrentAchievement = achievement;
                   Navigator.of(context).pushNamed(CreateMunroChallengeScreen.route);
@@ -58,6 +60,7 @@ class MunroChallengeWidget extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () {
+                  context.read<AppHaptics>().success();
                   achievementsState.reset();
                   achievementsState.setCurrentAchievement = achievement;
                   Navigator.of(context).pushNamed(MunroChallengeListScreen.route);

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/munro/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/widgets/pagination_loader.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class ReviewsTab extends StatefulWidget {
@@ -120,7 +119,7 @@ class _ReviewsTabState extends State<ReviewsTab> {
             itemBuilder: (context, index) {
               return ReviewListTile(review: reviewsState.reviews[index]);
             },
-            separatorBuilder: (context, index) => Divider(height: 1, thickness: 1, color: Colors.grey[200]),
+            separatorBuilder: (context, index) => Divider(height: 1, thickness: 1, color: context.colors.divider),
           ),
           if (reviewsState.status == ReviewsStatus.paginating) const PaginationLoader(),
           const SizedBox(height: 90),

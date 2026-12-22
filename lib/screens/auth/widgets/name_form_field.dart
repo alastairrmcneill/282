@@ -4,7 +4,7 @@ import 'package:two_eight_two/widgets/widgets.dart';
 class NameFormField extends StatelessWidget {
   final String? hintText;
   final TextEditingController textEditingController;
-  const NameFormField({Key? key, required this.textEditingController, this.hintText}) : super(key: key);
+  const NameFormField({super.key, required this.textEditingController, this.hintText});
 
   @override
   Widget build(BuildContext context) {

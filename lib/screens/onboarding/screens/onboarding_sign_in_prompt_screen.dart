@@ -8,6 +8,7 @@ import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/screens/onboarding_notifications_screen.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/legal_urls.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -106,6 +107,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                               onPressed: isLoading
                                   ? null
                                   : () {
+                                      context.read<AppHaptics>().success();
                                       context.read<Analytics>().track(
                                         AnalyticsEvent.onboardingBackTapped,
                                         props: {
@@ -176,6 +178,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                         height: 52,
                         borderRadius: BorderRadius.circular(100),
                         onPressed: () async {
+                          context.read<AppHaptics>().success();
                           setState(() => _errorMessage = null);
                           final result = await context
                               .read<AuthState>()
@@ -245,6 +248,8 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                                     AnalyticsProp.source: AnalyticsSource.firstRunOnboarding
                                   },
                                 );
+                                context.read<AppHaptics>().selection();
+
                                 Navigator.pushNamed(
                                   context,
                                   LoginScreen.route,
@@ -272,6 +277,8 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                             ),
                             recognizer: TapGestureRecognizer()
                               ..onTap = () {
+                                context.read<AppHaptics>().selection();
+
                                 context.read<Analytics>().track(
                                   AnalyticsEvent.onboardingLegalLinkTapped,
                                   props: {
@@ -292,6 +299,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                             ),
                             recognizer: TapGestureRecognizer()
                               ..onTap = () {
+                                context.read<AppHaptics>().selection();
                                 context.read<Analytics>().track(
                                   AnalyticsEvent.onboardingLegalLinkTapped,
                                   props: {
@@ -334,6 +342,7 @@ class _OnboardingGoogleButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
         ),
         onPressed: () async {
+          context.read<AppHaptics>().success();
           final result = await context.read<AuthState>().signInWithGoogle(source: AnalyticsSource.firstRunOnboarding);
           await onResult(result);
         },

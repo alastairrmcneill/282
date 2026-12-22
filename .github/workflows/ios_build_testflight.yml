@@ -12,17 +12,17 @@ on:
 jobs:
   setup_and_build_IPA:
     name: Setup and Build IPA
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
-      - name: Use Xcode 26
+      - name: Use Xcode 27
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "26"
+          xcode-version: "27"
 
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: "3.47.4"
+          flutter-version: "3.50.3"
 
       - name: Checkout the code
         uses: actions/checkout@v4
@@ -57,12 +57,12 @@ jobs:
   release_to_app_store:
     name: Release to App Store
     needs: setup_and_build_IPA
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
-      - name: Use Xcode 26
+      - name: Use Xcode 27
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "26"
+          xcode-version: "27"
 
       - name: Download App Bundle
         uses: actions/download-artifact@v4

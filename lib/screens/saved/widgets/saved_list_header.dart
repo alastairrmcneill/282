@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -71,7 +72,11 @@ class _SavedListHeaderState extends State<SavedListHeader> {
         isDestructive: true,
         onPressed: () {
           if (widget.savedList.uid != null) {
-            context.read<SavedListState>().deleteSavedList(savedList: widget.savedList);
+            showConfirmationDialog(
+              context,
+              message: "Are you sure you want to delete this list?",
+              onConfirm: () => context.read<SavedListState>().deleteSavedList(savedList: widget.savedList),
+            );
           }
         },
       ),
@@ -127,6 +132,7 @@ class _SavedListHeaderState extends State<SavedListHeader> {
                           padding: EdgeInsets.all(4),
                           constraints: BoxConstraints(),
                           onPressed: () {
+                            context.read<AppHaptics>().success();
                             if (_formKey.currentState?.validate() ?? false) {
                               _saveEdit();
                             }
@@ -136,7 +142,10 @@ class _SavedListHeaderState extends State<SavedListHeader> {
                           icon: Icon(PhosphorIconsRegular.x, color: Colors.red),
                           padding: EdgeInsets.all(4),
                           constraints: BoxConstraints(),
-                          onPressed: _cancelEdit,
+                          onPressed: () {
+                            context.read<AppHaptics>().success();
+                            _cancelEdit();
+                          },
                         ),
                       ],
                     ),
@@ -162,10 +171,13 @@ class _SavedListHeaderState extends State<SavedListHeader> {
                   PhosphorIconsBold.dotsThreeVertical,
                   color: context.colors.textMuted,
                 ),
-                onPressed: () => _showActionsDialog(context),
+                onPressed: () {
+                  context.read<AppHaptics>().success();
+                  _showActionsDialog(context);
+                },
               ),
             ),
-          if (!_isEditing) const SizedBox(width: 8)
+          if (!_isEditing) const SizedBox(width: 8),
         ],
       ),
     );

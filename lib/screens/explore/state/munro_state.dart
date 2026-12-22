@@ -115,7 +115,7 @@ class MunroState extends ChangeNotifier {
     _filter();
   }
 
-  _filter() {
+  void _filter() {
     // Start with all munros
     List<Munro> runningList = _munroList;
     List<Munro> initialList = _filteredMunroList;
@@ -174,7 +174,7 @@ class MunroState extends ChangeNotifier {
     _createPostFilter();
   }
 
-  _createPostFilter() {
+  void _createPostFilter() {
     List<Munro> runningList = _munroList;
     if (_createPostFilterString != "") {
       runningList = _munroList.where(
@@ -197,7 +197,7 @@ class MunroState extends ChangeNotifier {
     _bulkMunroUpdateFilter();
   }
 
-  _bulkMunroUpdateFilter() {
+  void _bulkMunroUpdateFilter() {
     List<Munro> runningList = _munroList;
     if (_bulkMunroUpdateFilterString != "") {
       runningList = _munroList.where(
@@ -215,7 +215,7 @@ class MunroState extends ChangeNotifier {
     notifyListeners();
   }
 
-  reset() {
+  void reset() {
     _status = MunroStatus.initial;
     _error = Error();
     _munroList = [];

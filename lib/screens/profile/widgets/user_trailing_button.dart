@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class UserTrailingButton extends StatelessWidget {
   final String profileUserId;
@@ -31,8 +33,10 @@ class UserTrailingButton extends StatelessWidget {
         );
       } else if (isFollowing) {
         currentUserFollowerState.unfollowUser(targetUserId: profileUserId);
+        context.read<AppHaptics>().light();
       } else {
         currentUserFollowerState.followUser(targetUserId: profileUserId);
+        context.read<AppHaptics>().light();
       }
     }
 
@@ -45,21 +49,28 @@ class UserTrailingButton extends StatelessWidget {
       textStyle: WidgetStateProperty.all(
         Theme.of(context).textTheme.labelMedium,
       ),
+      splashFactory: NoSplash.splashFactory,
     );
 
     return SizedBox(
       width: 96,
       height: 32,
       child: isFollowing
-          ? OutlinedButton(
-              style: compactStyle,
-              onPressed: onPressed,
-              child: const Text("Following"),
+          ? PressableScale(
+              scale: 0.94,
+              child: OutlinedButton(
+                style: compactStyle,
+                onPressed: onPressed,
+                child: const Text("Following"),
+              ),
             )
-          : FilledButton(
-              style: compactStyle,
-              onPressed: onPressed,
-              child: const Text("Follow"),
+          : PressableScale(
+              scale: 0.94,
+              child: FilledButton(
+                style: compactStyle,
+                onPressed: onPressed,
+                child: const Text("Follow"),
+              ),
             ),
     );
   }

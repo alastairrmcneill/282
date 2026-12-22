@@ -35,3 +35,4 @@ export 'pending_activity_review_model.dart';
 export 'strava_munro_match_model.dart';
 export 'strava_scan_result_model.dart';
 export 'strava_data_deletion_model.dart';
+export 'year_in_review_model.dart';

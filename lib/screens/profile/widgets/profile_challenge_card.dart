@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:two_eight_two/support/theme.dart';
 
 class ProfileChallengeCard extends StatelessWidget {
   const ProfileChallengeCard({super.key});
@@ -24,7 +26,10 @@ class ProfileChallengeCard extends StatelessWidget {
       return Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).pushNamed(MunroChallengeDetailScreen.route),
+          onTap: () {
+            context.read<AppHaptics>().selection();
+            Navigator.of(context).pushNamed(MunroChallengeDetailScreen.route);
+          },
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -65,6 +70,8 @@ class ProfileChallengeCard extends StatelessWidget {
       child: InkWell(
         onTap: isCurrentUser
             ? () {
+                context.read<AppHaptics>().selection();
+
                 final match = achievementsState.achievements.where((a) => a.achievementId == annualGoalId);
                 if (match.isNotEmpty) {
                   achievementsState.reset();
@@ -125,11 +132,15 @@ class ProfileChallengeCard extends StatelessWidget {
               const SizedBox(height: 10),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: percent,
-                  minHeight: 8,
-                  backgroundColor: context.colors.border,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.blue.shade400),
+                child: TweenAnimationBuilder(
+                  tween: Tween<double>(begin: 0, end: percent),
+                  duration: context.motion.celebrate,
+                  builder: (context, value, child) => LinearProgressIndicator(
+                    value: value,
+                    minHeight: 8,
+                    backgroundColor: context.colors.border,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue.shade400),
+                  ),
                 ),
               ),
               const SizedBox(height: 6),

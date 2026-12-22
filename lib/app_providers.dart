@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/push/push.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
@@ -49,6 +50,7 @@ List<SingleChildWidget> buildRepositories(
       Provider(create: (_) => UserAchievementsRepository(client)),
       Provider(create: (_) => GlobalCompletionCountRepository(client)),
       Provider(create: (_) => OnboardingRepository(client)),
+      Provider(create: (_) => YearInReviewRepository(client)),
       Provider(create: (_) => SettingsRepository(sharedPreferences)),
       Provider(create: (_) => AppFlagsRepository(sharedPreferences)),
       Provider(create: (_) => LocalStorageRepository(sharedPreferences)),
@@ -213,6 +215,9 @@ List<SingleChildWidget> buildGlobalStates(AppEnvironment environment) => [
           ctx.read<Logger>(),
         ),
       ),
+      Provider<AppHaptics>(
+        create: (ctx) => AppHaptics(settingsState: ctx.read<SettingsState>()),
+      ),
       ChangeNotifierProvider<FlavorState>(
         create: (_) => FlavorState(environment),
       ),
@@ -324,7 +329,7 @@ List<SingleChildWidget> buildGlobalStates(AppEnvironment environment) => [
           flags,
           appInfo,
           munroMatchesRepository,
-          __,
+          _,
         ) =>
             StartupOverlayPolicies(
           remoteConfig,

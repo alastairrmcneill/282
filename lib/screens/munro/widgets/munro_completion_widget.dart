@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -77,7 +78,10 @@ class MunroCompletionWidget extends StatelessWidget {
                 PhosphorIconsBold.dotsThreeVertical,
                 color: context.colors.textMuted,
               ),
-              onPressed: () => showActionSheet(context, items),
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                showActionSheet(context, items);
+              },
             )
           ],
         ),

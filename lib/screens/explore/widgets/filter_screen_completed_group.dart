@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class FilterScreenCompletedGroup extends StatefulWidget {
   const FilterScreenCompletedGroup({super.key});
@@ -47,6 +48,7 @@ class _FilterScreenCompletedGroupState extends State<FilterScreenCompletedGroup>
                 if (option.value.isNotEmpty) opts.completed = [option.value];
                 munroState.setFilterOptions = opts;
                 setState(() {});
+                context.read<AppHaptics>().selection();
               },
             ),
           );

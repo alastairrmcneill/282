@@ -18,9 +18,14 @@ class AgeGateState extends ChangeNotifier {
     this._localStorageRepository,
     this._analytics,
     this._logger,
-  );
+  ) : _status = _statusFromCache(_localStorageRepository.getAgeGateAllowed());
 
-  AgeGateStatus _status = AgeGateStatus.checking;
+  static AgeGateStatus _statusFromCache(bool? cachedAllowed) {
+    if (cachedAllowed == null) return AgeGateStatus.needsConfirmation;
+    return cachedAllowed ? AgeGateStatus.allowed : AgeGateStatus.restricted;
+  }
+
+  AgeGateStatus _status;
   AgeGateStatus get status => _status;
 
   Future<void> checkAgeGate() async {

@@ -1,5 +1,5 @@
-import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
@@ -64,7 +64,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
               Image.network(
                 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080',
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0f4c35)),
+                errorBuilder: (_, _, _) => Container(color: const Color(0xFF0f4c35)),
                 height: 400,
               ),
               // Gradient to background
@@ -76,7 +76,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        context.colors.background.withOpacity(0.1),
+                        context.colors.background.withValues(alpha: 0.1),
                         context.colors.background,
                       ],
                       stops: [0.0, 0.4, 1.0],
@@ -218,6 +218,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                   alignment: Alignment.center,
                   child: TextButton(
                     onPressed: () async {
+                      context.read<AppHaptics>().selection();
                       await context.read<OnboardingState>().markOnboardingCompleted(branch: 'no');
                     },
                     child: Text(

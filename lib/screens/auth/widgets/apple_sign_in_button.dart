@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -19,6 +20,7 @@ class AppleSignInButton extends StatelessWidget {
       return SignInWithAppleButton(
         style: style ?? (isDark ? SignInWithAppleButtonStyle.white : SignInWithAppleButtonStyle.black),
         onPressed: () async {
+          context.read<AppHaptics>().success();
           final authResult = await context.read<AuthState>().signInWithApple(
               source: gateSource != null ? AnalyticsSource.inAppOnboarding : null, gateSource: gateSource);
           if (authResult.success && authResult.showOnboarding && authResult.userId != null) {

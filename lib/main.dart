@@ -22,8 +22,9 @@ import 'package:two_eight_two/helpers/helpers.dart';
 import 'package:two_eight_two/push/push.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/logging/logging.dart';
+import 'package:two_eight_two/screens/screens.dart';
 
-main() async {
+Future<void> main() async {
   SentryWidgetsFlutterBinding.ensureInitialized();
 
   final config = AppConfig.fromEnvironment();
@@ -106,6 +107,7 @@ main() async {
       options.environment = config.env == AppEnvironment.prod ? "Prod" : "Dev";
       options.attachScreenshot = true;
       options.enableNativeCrashHandling = true;
+      options.captureNativeFailedRequests = true;
       options.beforeSend = (event, hint) {
         // Some transient network failures (e.g. an image download aborted
         // mid-request) are thrown outside FlutterError.onError's reach and
@@ -121,26 +123,33 @@ main() async {
         return event;
       };
     },
-    appRunner: () => runApp(MultiProvider(
-      providers: [
-        Provider<Logger>.value(value: logger),
-        ...buildRepositories(
-          Supabase.instance.client,
-          FirebaseAuth.instance,
-          googleSignIn,
-          prefs,
-          mixpanel,
-          FirebaseStorage.instance,
-          FirebaseRemoteConfig.instance,
-          packageInfo,
+    appRunner: () async {
+      await SplashScreen.preload();
+      runApp(
+        MultiProvider(
+          providers: [
+            Provider<Logger>.value(value: logger),
+            ...buildRepositories(
+              Supabase.instance.client,
+              FirebaseAuth.instance,
+              googleSignIn,
+              prefs,
+              mixpanel,
+              FirebaseStorage.instance,
+              FirebaseRemoteConfig.instance,
+              packageInfo,
+            ),
+            ...buildGlobalStates(config.env),
+          ],
+          child: App(environment: config.env),
         ),
-        ...buildGlobalStates(config.env),
-      ],
-      child: App(environment: config.env),
-    )),
+      );
+    },
   );
 
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-    systemNavigationBarColor: MyLightColors().background,
-  ));
+  SystemChrome.setSystemUIOverlayStyle(
+    SystemUiOverlayStyle(
+      systemNavigationBarColor: MyLightColors().background,
+    ),
+  );
 }

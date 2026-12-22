@@ -22,7 +22,7 @@ class SelectedFriendsScroll extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                 itemCount: state.selectedFriends.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
                 itemBuilder: (context, index) {
                   final friend = state.selectedFriends[index];
                   return GestureDetector(

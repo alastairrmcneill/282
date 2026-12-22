@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -40,6 +41,7 @@ class MunroListScreen extends StatelessWidget {
               width: 110,
               child: ElevatedButton(
                 onPressed: () {
+                  context.read<AppHaptics>().success();
                   panelController.close();
                   scrollController.animateTo(
                     0,

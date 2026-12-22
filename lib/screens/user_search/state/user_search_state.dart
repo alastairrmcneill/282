@@ -21,12 +21,14 @@ class UserSearchState extends ChangeNotifier {
   SearchStatus _status = SearchStatus.initial;
   List<AppUser> _users = [];
   Error _error = Error();
+  bool _hasReachedEnd = false;
 
   List<AppUser> get users => _users;
   SearchStatus get status => _status;
   Error get error => _error;
 
   Future<void> search({required String query}) async {
+    _hasReachedEnd = false;
     if (_userState.currentUser == null) return;
 
     try {
@@ -68,6 +70,8 @@ class UserSearchState extends ChangeNotifier {
   Future<void> paginateSearch({required String query}) async {
     if (_userState.currentUser == null) return;
 
+    if (_hasReachedEnd) return;
+
     try {
       setStatus = SearchStatus.paginating;
 
@@ -79,6 +83,9 @@ class UserSearchState extends ChangeNotifier {
         excludedAuthorIds: blockedUsers,
         offset: _users.length,
       );
+      if (users.isEmpty) {
+        _hasReachedEnd = true;
+      }
       _users.addAll(users);
       _status = SearchStatus.loaded;
       notifyListeners();

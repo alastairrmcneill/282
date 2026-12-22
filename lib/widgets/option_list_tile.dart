@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class OptionListTile<T> extends StatelessWidget {
   final String title;
@@ -36,7 +38,10 @@ class OptionListTile<T> extends StatelessWidget {
         color: isSelected ? context.colors.accent : Colors.transparent,
       ),
       trailing: trailing,
-      onTap: () => onChanged(value),
+      onTap: () {
+        onChanged(value);
+        context.read<AppHaptics>().selection();
+      },
     );
   }
 }

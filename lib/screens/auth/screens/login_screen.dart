@@ -6,6 +6,7 @@ import 'package:two_eight_two/screens/auth/auth_error_messages.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class LoginScreenArgs {
@@ -49,7 +50,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      context.read<AppHaptics>().warning();
+      return;
+    }
+    context.read<AppHaptics>().medium();
     _formKey.currentState!.save();
 
     final result = await context.read<AuthState>().signInWithEmail(
@@ -60,6 +65,13 @@ class _LoginScreenState extends State<LoginScreen> {
         );
 
     if (!mounted) return;
+
+    final haptics = context.read<AppHaptics>();
+    if (result.success) {
+      haptics.success();
+    } else {
+      haptics.error();
+    }
 
     if (result.success && widget.fromOnboarding) {
       await context.read<MunroCompletionState>().loadUserMunroCompletions();
@@ -106,7 +118,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: IconButton(
                             constraints: const BoxConstraints(),
                             padding: const EdgeInsets.all(2),
-                            onPressed: () => Navigator.of(context).pop(),
+                            onPressed: () {
+                              context.read<AppHaptics>().success();
+                              Navigator.of(context).pop();
+                            },
                             icon: const Icon(CupertinoIcons.xmark, size: 18),
                           ),
                         ),
@@ -141,6 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 15),
                         CtaButton(
+                          haptic: false,
                           onPressed: _submit,
                           child: const Text('Log in'),
                         ),

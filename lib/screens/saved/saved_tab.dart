@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -26,41 +28,52 @@ class _SavedTabState extends State<SavedTab> {
       appBar: AppBar(
         title: const Text('My Munros'),
       ),
-      body: RefreshIndicator(
-        onRefresh: () => context.read<SavedListState>().readUserSavedLists(),
-        child: Consumer<SavedListState>(
-          builder: (context, savedListState, child) {
-            switch (savedListState.status) {
-              case SavedListStatus.loading:
-                return const LoadingWidget(text: "Loading saved lists...");
-              case SavedListStatus.error:
-                return CenterText(text: savedListState.error.message);
-              default:
-                return _buildScreen(context, savedListState: savedListState);
-            }
-          },
-        ),
+      body: Consumer<SavedListState>(
+        builder: (context, savedListState, child) {
+          switch (savedListState.status) {
+            case SavedListStatus.loading:
+              return const LoadingWidget(text: "Loading saved lists...");
+            case SavedListStatus.error:
+              return CenterText(text: savedListState.error.message);
+            default:
+              return _buildScreen(context, savedListState: savedListState);
+          }
+        },
       ),
     );
   }
 
   Widget _buildScreen(BuildContext context, {required SavedListState savedListState}) {
-    if (savedListState.savedLists.isEmpty) return const EmptySavedListScreen();
+    final isEmpty = savedListState.savedLists.isEmpty;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      child: ListView.separated(
-        itemCount: savedListState.savedLists.length + 1,
-        separatorBuilder: (context, index) => const SizedBox(height: 8),
-        itemBuilder: (context, index) {
-          if (index == 0) {
-            return CreateNewSavedListWidget();
-          }
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+      slivers: [
+        CupertinoSliverRefreshControl(
+          onRefresh: () async {
+            context.read<AppHaptics>().light();
+            await savedListState.readUserSavedLists(isRefresh: true);
+          },
+        ),
+        if (isEmpty)
+          const SliverFillRemaining(hasScrollBody: false, child: EmptySavedListScreen())
+        else
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 15),
+            sliver: SliverList.separated(
+              itemCount: savedListState.savedLists.length + 1,
+              separatorBuilder: (context, index) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return CreateNewSavedListWidget();
+                }
 
-          final savedList = savedListState.savedLists[index - 1];
-          return SavedListTile(savedList: savedList);
-        },
-      ),
+                final savedList = savedListState.savedLists[index - 1];
+                return SavedListTile(savedList: savedList);
+              },
+            ),
+          ),
+      ],
     );
   }
 }

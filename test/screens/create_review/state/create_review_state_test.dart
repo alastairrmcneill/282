@@ -211,27 +211,20 @@ void main() {
         expect(createReviewState.status, CreateReviewStatus.loaded);
       });
 
-      test('should handle null user data gracefully', () async {
+      test('should set error and skip upload when currentUser is null', () async {
         // Arrange
         when(mockUserState.currentUser).thenReturn(null);
         createReviewState.setMunrosToReview = [sampleMunros.first];
         createReviewState.setMunroRating(1, 5);
         createReviewState.setMunroReview(1, 'Test review');
 
-        Review? capturedReview;
-        when(mockReviewsRepository.create(review: anyNamed('review'))).thenAnswer((invocation) async {
-          capturedReview = invocation.namedArguments[#review] as Review;
-        });
-        when(mockMunroState.loadMunros()).thenAnswer((_) async => {});
-
         // Act
         await createReviewState.createReview();
 
         // Assert
-        expect(capturedReview, isNotNull);
-        expect(capturedReview!.authorId, '');
-        expect(capturedReview!.authorDisplayName, '');
-        expect(capturedReview!.authorProfilePictureURL, isNull);
+        expect(createReviewState.status, CreateReviewStatus.error);
+        expect(createReviewState.error.message, 'You must be logged in to post a review.');
+        verifyNever(mockReviewsRepository.create(review: anyNamed('review')));
       });
     });
 

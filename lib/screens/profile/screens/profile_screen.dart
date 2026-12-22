@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -16,8 +18,9 @@ class ProfileScreenArgs {
 
 class ProfileScreen extends StatefulWidget {
   final String userId;
+  final ScrollController? controller;
   static const String route = '/profile';
-  const ProfileScreen({super.key, required this.userId});
+  const ProfileScreen({super.key, required this.userId, this.controller});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -25,7 +28,7 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final ScrollController _outerScrollController = ScrollController();
+  late final ScrollController _outerScrollController = widget.controller ?? ScrollController();
 
   @override
   void initState() {
@@ -38,7 +41,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   void dispose() {
     _tabController.removeListener(_onTabChange);
     _tabController.dispose();
-    _outerScrollController.dispose();
+    if (widget.controller == null) _outerScrollController.dispose();
     super.dispose();
   }
 
@@ -106,26 +109,59 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
           ? null
           : IconButton(
               icon: Icon(PhosphorIconsRegular.caretLeft),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                Navigator.of(context).pop();
+              },
             ),
       actions: [
         profileState.isCurrentUser
             ? IconButton(
-                onPressed: () => Navigator.of(context).pushNamed(SettingsScreen.route),
+                onPressed: () {
+                  context.read<AppHaptics>().success();
+                  Navigator.of(context).pushNamed(SettingsScreen.route);
+                },
                 icon: Icon(PhosphorIconsRegular.gear),
               )
             : IconButton(
                 icon: Icon(PhosphorIconsBold.dotsThreeVertical, color: context.colors.textMuted),
-                onPressed: () => _showActionsDialog(context),
+                onPressed: () {
+                  context.read<AppHaptics>().success();
+                  _showActionsDialog(context);
+                },
               ),
       ],
     );
+  }
+
+  bool _canViewYearInReview(
+      RemoteConfigState remoteConfig, ProfileState profileState, List<MunroCompletion>? munroCompletions) {
+    final int year = remoteConfig.config.yearInReviewYear;
+
+    DateTime now = DateTime.now();
+    DateTime startDate = DateTime(year, 12, 1);
+    DateTime endDate = DateTime(year + 1, 1, 31);
+
+    if (now.isBefore(startDate) || now.isAfter(endDate)) return false;
+
+    // Checked if the profile belongs to the current user
+    if (!profileState.isCurrentUser) return false;
+
+    // Check number of munros done this year
+    if (munroCompletions == null) return false;
+    if (munroCompletions.where((e) => e.dateTimeCompleted.year == year).length < 2) return false;
+
+    return true;
   }
 
   Widget _buildScreen(BuildContext context, ProfileState profileState) {
     final currentUserFollowerState = context.watch<CurrentUserFollowerState>();
     final userLikeState = context.read<UserLikeState>();
     final canViewContent = profileState.isCurrentUser || currentUserFollowerState.isFollowing(widget.userId);
+    final remoteConfig = context.read<RemoteConfigState>();
+    final munroCompletions = context.read<MunroCompletionState>().munroCompletions;
+
+    final bool canViewYearInReview = _canViewYearInReview(remoteConfig, profileState, munroCompletions);
 
     if (!canViewContent) {
       return Scaffold(
@@ -144,49 +180,51 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
 
     return Scaffold(
       appBar: _buildAppBar(context, profileState),
-      body: RefreshIndicator(
-        onRefresh: () async => profileState.loadProfileFromUserId(userId: widget.userId),
-        child: NestedScrollView(
-          controller: _outerScrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          headerSliverBuilder: (context, innerBoxIsScrolled) => [
-            const SliverToBoxAdapter(child: ProfileHeaderSection()),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: [
-                    const ProfileMunroProgressCard(),
-                    const SizedBox(height: 12),
-                    if (profileState.isCurrentUser) ...[
-                      const ProfileLogPastCard(),
-                      const SizedBox(height: 12),
-                    ],
-                    const ProfileChallengeCard(),
-                    const SizedBox(height: 12),
-                    if (profileState.isCurrentUser) ...[
-                      const ProfileAchievementsCard(),
-                      const SizedBox(height: 8),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            SliverOverlapAbsorber(
-              handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-              sliver: SliverPersistentHeader(
-                pinned: true,
-                delegate: _TabBarDelegate(_tabController),
-              ),
-            ),
-          ],
-          body: TabBarView(
-            controller: _tabController,
-            children: [
-              _PostsTab(profileState: profileState, userLikeState: userLikeState),
-              const ProfilePhotosWidget(),
-            ],
+      body: NestedScrollView(
+        controller: _outerScrollController,
+        physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+        headerSliverBuilder: (context, innerBoxIsScrolled) => [
+          CupertinoSliverRefreshControl(
+            onRefresh: () async {
+              context.read<AppHaptics>().light();
+              await profileState.loadProfileFromUserId(userId: widget.userId, isRefresh: true);
+            },
           ),
+          const SliverToBoxAdapter(child: ProfileHeaderSection()),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Column(
+                spacing: 16,
+                children: [
+                  if (canViewYearInReview) const ProfileYearInReviewCard(),
+                  const ProfileMunroProgressCard(),
+                  if (profileState.isCurrentUser) ...[
+                    const ProfileLogPastCard(),
+                  ],
+                  const ProfileChallengeCard(),
+                  if (profileState.isCurrentUser) ...[
+                    const ProfileAchievementsCard(),
+                  ],
+                  const SizedBox.shrink(),
+                ],
+              ),
+            ),
+          ),
+          SliverOverlapAbsorber(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+            sliver: SliverPersistentHeader(
+              pinned: true,
+              delegate: _TabBarDelegate(_tabController),
+            ),
+          ),
+        ],
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            _PostsTab(profileState: profileState, userLikeState: userLikeState),
+            const ProfilePhotosWidget(),
+          ],
         ),
       ),
     );
@@ -209,6 +247,7 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
       color: Theme.of(context).scaffoldBackgroundColor,
       child: TabBar(
         controller: tabController,
+        onTap: (_) => context.read<AppHaptics>().selection(),
         tabs: const [Tab(text: 'Posts'), Tab(text: 'Photos')],
       ),
     );
@@ -260,38 +299,41 @@ class _PostsTab extends StatelessWidget {
             delegate: SliverChildBuilderDelegate(
               (context, index) {
                 final post = profileState.posts[index];
-                return PostWidget(
-                  post: post,
-                  inFeed: false,
-                  onEdit: () async {
-                    final createPostState = context.read<CreatePostState>();
-                    final settingsState = context.read<SettingsState>();
-                    createPostState.reset();
-                    createPostState.loadPost = post;
-                    createPostState.setPostPrivacy = settingsState.defaultPostVisibility;
-                    final result = await Navigator.of(context).pushNamed(CreatePostScreen.route);
-                    if (result is Post) {
-                      context.read<ProfileState>().updatePost(result);
-                    }
-                  },
-                  onDelete: () async {
-                    final createPostState = context.read<CreatePostState>();
-                    await createPostState.deletePost(post: post);
-                    context.read<ProfileState>().removePost(post);
-                  },
-                  onLikeTap: () async {
-                    if (userLikeState.likedPosts.contains(post.uid)) {
-                      userLikeState.unLikePost(
-                        post: post,
-                        onPostUpdated: context.read<ProfileState>().updatePost,
-                      );
-                    } else {
-                      userLikeState.likePost(
-                        post: post,
-                        onPostUpdated: context.read<ProfileState>().updatePost,
-                      );
-                    }
-                  },
+                return Padding(
+                  padding: EdgeInsets.only(top: index == 0 ? 16 : 0),
+                  child: PostWidget(
+                    post: post,
+                    inFeed: false,
+                    onEdit: () async {
+                      final createPostState = context.read<CreatePostState>();
+                      final settingsState = context.read<SettingsState>();
+                      createPostState.reset();
+                      createPostState.loadPost = post;
+                      createPostState.setPostPrivacy = settingsState.defaultPostVisibility;
+                      final result = await Navigator.of(context).pushNamed(CreatePostScreen.route);
+                      if (result is Post) {
+                        context.read<ProfileState>().updatePost(result);
+                      }
+                    },
+                    onDelete: () async {
+                      final createPostState = context.read<CreatePostState>();
+                      await createPostState.deletePost(post: post);
+                      context.read<ProfileState>().removePost(post);
+                    },
+                    onLikeTap: () async {
+                      if (userLikeState.likedPosts.contains(post.uid)) {
+                        userLikeState.unLikePost(
+                          post: post,
+                          onPostUpdated: context.read<ProfileState>().updatePost,
+                        );
+                      } else {
+                        userLikeState.likePost(
+                          post: post,
+                          onPostUpdated: context.read<ProfileState>().updatePost,
+                        );
+                      }
+                    },
+                  ),
                 );
               },
               childCount: profileState.posts.length,

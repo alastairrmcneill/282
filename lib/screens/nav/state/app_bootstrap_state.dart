@@ -84,6 +84,10 @@ class AppBootstrapState extends ChangeNotifier {
       _startupOverlayPolicies.maybeEnqueueAppSurvey();
       _startupOverlayPolicies.maybeEnqueueStravaActivity();
       _startupOverlayPolicies.maybeEnqueueStravaConnect();
+      _startupOverlayPolicies.maybeEnqueueYearInReview(
+        userId: uid,
+        munroCompletions: _munroCompletionState.munroCompletions,
+      );
     } catch (error, stacktrace) {
       _logger.error('Startup init failed', error: error, stackTrace: stacktrace);
       _status = AppBootstrapStatus.error;

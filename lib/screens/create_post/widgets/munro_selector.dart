@@ -5,6 +5,7 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/create_post/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class MunroSelector extends StatefulWidget {
   const MunroSelector({super.key});
@@ -40,6 +41,8 @@ class _MunroSelectorState extends State<MunroSelector> {
                             dense: true,
                             visualDensity: VisualDensity.compact,
                             onTap: () {
+                              context.read<AppHaptics>().selection();
+
                               if (createPostState.selectedMunroIds.contains(munro.id)) {
                                 createPostState.removeMunro(munro.id);
                               } else {
@@ -109,6 +112,8 @@ class _MunroSelectorState extends State<MunroSelector> {
                             ),
                             InkWell(
                               onTap: () {
+                                context.read<AppHaptics>().selection();
+
                                 createPostState.removeMunro(munro.id);
                                 setState(() {});
                                 formState.didChange(createPostState.selectedMunroIds);
@@ -152,6 +157,7 @@ class _MunroSelectorState extends State<MunroSelector> {
               height: 48,
               child: OutlinedButton.icon(
                 onPressed: () {
+                  context.read<AppHaptics>().success();
                   munroState.setCreatePostFilterString = "";
                   _showModalSheet(munroState, createPostState, formState);
                 },

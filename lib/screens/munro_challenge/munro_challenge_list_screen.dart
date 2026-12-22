@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class MunroChallengeListScreen extends StatelessWidget {
   static const String route = '/munro_challenges';
@@ -36,6 +37,8 @@ class MunroChallengeListScreen extends StatelessWidget {
               trailing: achievement.completed ? const Icon(Icons.check) : null,
               onTap: int.parse(achievement.criteriaValue ?? "0") == DateTime.now().year
                   ? () {
+                      context.read<AppHaptics>().selection();
+
                       achievementsState.reset();
                       achievementsState.setCurrentAchievement = achievement;
                       Navigator.of(context).pushNamed(MunroChallengeDetailScreen.route);

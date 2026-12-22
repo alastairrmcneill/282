@@ -41,6 +41,7 @@ void main() {
         expect(remoteConfigState.config.hardUpdateBuildNumber, defaultConfig.hardUpdateBuildNumber);
         expect(remoteConfigState.config.whatsNew, defaultConfig.whatsNew);
         expect(remoteConfigState.config.groupFilterNewIcon, defaultConfig.groupFilterNewIcon);
+        expect(remoteConfigState.config.yearInReviewYear, defaultConfig.yearInReviewYear);
       });
     });
 
@@ -51,12 +52,14 @@ void main() {
         required int hardUpdateBuildNumber,
         required String whatsNew,
         required bool groupFilterNewIcon,
+        int yearInReviewYear = 2026,
       }) {
         when(mockRemoteConfigRespository.getInt(RCFields.feedbackSurveyNumber)).thenReturn(feedbackSurveyNumber);
         when(mockRemoteConfigRespository.getString(RCFields.latestAppVersion)).thenReturn(latestAppVersion);
         when(mockRemoteConfigRespository.getInt(RCFields.hardUpdateBuildNumber)).thenReturn(hardUpdateBuildNumber);
         when(mockRemoteConfigRespository.getString(RCFields.whatsNew)).thenReturn(whatsNew);
         when(mockRemoteConfigRespository.getBool(RCFields.groupFilterNewIcon)).thenReturn(groupFilterNewIcon);
+        when(mockRemoteConfigRespository.getInt(RCFields.yearInReviewYear)).thenReturn(yearInReviewYear);
       }
 
       test('should set loading then loaded and read snapshot on success', () async {
@@ -94,6 +97,7 @@ void main() {
           mockRemoteConfigRespository.getInt(RCFields.hardUpdateBuildNumber),
           mockRemoteConfigRespository.getString(RCFields.whatsNew),
           mockRemoteConfigRespository.getBool(RCFields.groupFilterNewIcon),
+          mockRemoteConfigRespository.getInt(RCFields.yearInReviewYear),
         ]);
 
         verifyNever(mockLogger.error(any, error: anyNamed('error'), stackTrace: anyNamed('stackTrace')));
@@ -140,6 +144,7 @@ void main() {
         verify(mockRemoteConfigRespository.getInt(RCFields.hardUpdateBuildNumber)).called(1);
         verify(mockRemoteConfigRespository.getString(RCFields.whatsNew)).called(1);
         verify(mockRemoteConfigRespository.getBool(RCFields.groupFilterNewIcon)).called(1);
+        verify(mockRemoteConfigRespository.getInt(RCFields.yearInReviewYear)).called(1);
       });
 
       test('should notify listeners exactly twice (loading + final)', () async {

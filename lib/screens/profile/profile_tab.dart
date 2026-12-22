@@ -4,7 +4,6 @@ import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/screens/photo_gallery/state/photo_gallery_state.dart';
 import 'package:two_eight_two/screens/profile/screens/screens.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -49,7 +48,7 @@ class ProfileTab extends StatelessWidget {
           )..loadInitital(),
         ),
       ],
-      child: ProfileScreen(userId: userId),
+      child: ProfileScreen(userId: userId, controller: PrimaryScrollController.maybeOf(context)),
     );
   }
 }

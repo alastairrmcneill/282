@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
@@ -49,6 +50,7 @@ Future<void> openSupportEmail(BuildContext context, {String subject = '282 Feedb
   } on Exception catch (error, stackTrace) {
     if (!context.mounted) return;
     context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+    context.read<AppHaptics>().light();
     Clipboard.setData(const ClipboardData(text: supportEmail));
     showSnackBar(context, 'Copied email address. Go to email app to send.');
   }

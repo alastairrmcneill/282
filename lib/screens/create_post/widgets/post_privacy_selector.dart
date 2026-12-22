@@ -5,6 +5,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/create_post/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class PostPrivacySelector extends StatelessWidget {
@@ -21,6 +22,13 @@ class PostPrivacySelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final settingsState = context.watch<SettingsState>();
     final createPostState = context.watch<CreatePostState>();
+    final userState = context.watch<UserState>();
+
+    if (userState.currentUser == null) return const SizedBox.shrink();
+    if (userState.currentUser!.profileVisibility == Privacy.hidden) {
+      createPostState.setPostPrivacy = Privacy.private;
+      return const SizedBox.shrink();
+    }
 
     controller.text = createPostState.postPrivacy?.capitalize() ?? settingsState.defaultPostVisibility.capitalize();
 
@@ -56,6 +64,7 @@ class PostPrivacySelector extends StatelessWidget {
           labelText: "Post Visibility",
           hintText: "Post Visibility Selector",
           onTap: () async {
+            context.read<AppHaptics>().selection();
             final selectorContext = context;
             await showModalBottomSheet(
               context: context,

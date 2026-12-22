@@ -34,3 +34,4 @@ export 'strava_connections_repo.dart';
 export 'munro_matches_repository.dart';
 export 'strava_functions_repository.dart';
 export 'strava_activities_repository.dart';
+export 'year_in_review_repository.dart';

@@ -52,6 +52,7 @@ void main() {
       hardUpdateBuildNumber: 0,
       whatsNew: 'New features',
       groupFilterNewIcon: true,
+      yearInReviewYear: 2026,
     ));
 
     // `maybeEnqueueWhatsNew()` calls this before checking `firstAppVersion`.
@@ -69,6 +70,7 @@ void main() {
           hardUpdateBuildNumber: 101,
           whatsNew: 'New features',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
 
         // Act
@@ -91,6 +93,7 @@ void main() {
           hardUpdateBuildNumber: 101,
           whatsNew: 'New features',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
 
         // Act
@@ -109,6 +112,7 @@ void main() {
           hardUpdateBuildNumber: 101,
           whatsNew: 'New features',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
 
         // Act
@@ -129,6 +133,7 @@ void main() {
           hardUpdateBuildNumber: 0,
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
 
         // Act
@@ -147,6 +152,7 @@ void main() {
           hardUpdateBuildNumber: 0,
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
 
         final today = DateFormat('dd/MM/yyyy').format(DateTime.now());
@@ -168,6 +174,7 @@ void main() {
           hardUpdateBuildNumber: 0,
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
 
         final oldEnough = DateFormat('dd/MM/yyyy').format(
@@ -200,6 +207,7 @@ void main() {
           hardUpdateBuildNumber: 0,
           whatsNew: 'Big update',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
 
         final oldEnough = DateFormat('dd/MM/yyyy').format(
@@ -291,6 +299,7 @@ void main() {
           hardUpdateBuildNumber: 0,
           whatsNew: 'x',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(-1);
         when(mockAppFlagsRepository.feedbackSurveyOpenCountVersion).thenReturn(-1);
@@ -314,6 +323,7 @@ void main() {
           hardUpdateBuildNumber: 0,
           whatsNew: 'x',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(5);
 
@@ -332,6 +342,7 @@ void main() {
           hardUpdateBuildNumber: 0,
           whatsNew: 'x',
           groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(5);
         // Simulate this being the 3rd app open while survey 6 is pending, so
@@ -352,6 +363,139 @@ void main() {
         ).called(1);
       });
     });
+    group('maybeEnqueueYearInReview', () {
+      late List<MunroCompletion> sampleCompletions;
+
+      setUp(() {
+        when(mockRemoteConfigState.config).thenReturn(const RemoteConfig(
+          feedbackSurveyNumber: 1,
+          latestAppVersion: '1.0.0',
+          hardUpdateBuildNumber: 0,
+          whatsNew: 'x',
+          groupFilterNewIcon: true,
+          yearInReviewYear: 2026,
+        ));
+        when(mockAppFlagsRepository.hasShownYearInReviewPrompt(any)).thenReturn(false);
+
+        sampleCompletions = [
+          MunroCompletion(userId: 'user', munroId: 1, dateTimeCompleted: DateTime(2026, 3, 1)),
+          MunroCompletion(userId: 'user', munroId: 2, dateTimeCompleted: DateTime(2026, 7, 10)),
+        ];
+      });
+
+      test('should enqueue YearInReviewOverlayIntent when eligible', () {
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: sampleCompletions, now: DateTime(2026, 12, 15));
+
+        // Assert
+        verify(
+          mockOverlayIntentState.enqueue(
+            argThat(isA<YearInReviewOverlayIntent>().having((i) => i.year, 'year', 2026)),
+          ),
+        ).called(1);
+      });
+
+      test('should use the year from remote config', () {
+        // Arrange
+        when(mockRemoteConfigState.config).thenReturn(const RemoteConfig(
+          feedbackSurveyNumber: 1,
+          latestAppVersion: '1.0.0',
+          hardUpdateBuildNumber: 0,
+          whatsNew: 'x',
+          groupFilterNewIcon: true,
+          yearInReviewYear: 2025,
+        ));
+        final completions2025 = [
+          MunroCompletion(userId: 'user', munroId: 1, dateTimeCompleted: DateTime(2025, 3, 1)),
+          MunroCompletion(userId: 'user', munroId: 2, dateTimeCompleted: DateTime(2025, 4, 1)),
+        ];
+
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: completions2025, now: DateTime(2025, 12, 20));
+
+        // Assert
+        verify(mockAppFlagsRepository.hasShownYearInReviewPrompt(2025)).called(1);
+        verify(
+          mockOverlayIntentState.enqueue(
+            argThat(isA<YearInReviewOverlayIntent>().having((i) => i.year, 'year', 2025)),
+          ),
+        ).called(1);
+      });
+
+      test('should enqueue on the first day of the window', () {
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: sampleCompletions, now: DateTime(2026, 12, 1));
+
+        // Assert
+        verify(mockOverlayIntentState.enqueue(any)).called(1);
+      });
+
+      test('should enqueue in January of the following year', () {
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: sampleCompletions, now: DateTime(2027, 1, 15));
+
+        // Assert
+        verify(mockOverlayIntentState.enqueue(any)).called(1);
+      });
+
+      test('should not enqueue before the window opens', () {
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: sampleCompletions, now: DateTime(2026, 11, 30, 23, 59));
+
+        // Assert
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('should not enqueue after the window closes', () {
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: sampleCompletions, now: DateTime(2027, 2, 1));
+
+        // Assert
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('should not enqueue when the prompt has already been shown this year', () {
+        // Arrange
+        when(mockAppFlagsRepository.hasShownYearInReviewPrompt(2026)).thenReturn(true);
+
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: sampleCompletions, now: DateTime(2026, 12, 15));
+
+        // Assert
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('should not enqueue when there is no logged in user', () {
+        // Act
+        policies.maybeEnqueueYearInReview(userId: null, munroCompletions: sampleCompletions, now: DateTime(2026, 12, 15));
+
+        // Assert
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('should not enqueue when munro completions are null', () {
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: null, now: DateTime(2026, 12, 15));
+
+        // Assert
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('should not enqueue with fewer than 2 completions this year', () {
+        // Arrange
+        final completions = [
+          MunroCompletion(userId: 'user', munroId: 1, dateTimeCompleted: DateTime(2026, 3, 1)),
+          MunroCompletion(userId: 'user', munroId: 2, dateTimeCompleted: DateTime(2025, 3, 1)),
+          MunroCompletion(userId: 'user', munroId: 3, dateTimeCompleted: DateTime(2025, 4, 1)),
+        ];
+
+        // Act
+        policies.maybeEnqueueYearInReview(userId: 'user', munroCompletions: completions, now: DateTime(2026, 12, 15));
+
+        // Assert
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+    });
 
     group('maybeEnqueueStravaActivity', () {
       test('should not enqueue when there is no logged in user', () async {
@@ -362,14 +506,14 @@ void main() {
         await policies.maybeEnqueueStravaActivity();
 
         // Assert
-        verifyNever(mockMunroMatchesRepository.getPendingUserMunroMatches(userId: anyNamed('userId')));
+        verifyNever(mockMunroMatchesRepository.getUsersPendingActivityReviews(userId: anyNamed('userId')));
         verifyNever(mockOverlayIntentState.enqueue(any));
       });
 
       test('should not enqueue when there are no pending matches', () async {
         // Arrange
         when(mockAuthState.currentUserId).thenReturn('user-123');
-        when(mockMunroMatchesRepository.getPendingUserMunroMatches(userId: 'user-123')).thenAnswer((_) async => []);
+        when(mockMunroMatchesRepository.getUsersPendingActivityReviews(userId: 'user-123')).thenAnswer((_) async => []);
 
         // Act
         await policies.maybeEnqueueStravaActivity();
@@ -381,15 +525,26 @@ void main() {
       test('should enqueue StravaReviewActivityIntent when there are pending matches', () async {
         // Arrange
         when(mockAuthState.currentUserId).thenReturn('user-123');
-        when(mockMunroMatchesRepository.getPendingUserMunroMatches(userId: 'user-123')).thenAnswer(
+        when(mockMunroMatchesRepository.getUsersPendingActivityReviews(userId: 'user-123')).thenAnswer(
           (_) async => [
-            MunroMatch(
-              id: '1',
-              userId: 'user-123',
-              munroId: 1,
-              stravaActivityId: 1,
-              status: MunroMatchStatus.pending,
-              detectedAt: DateTime.now(),
+            PendingActivityReview(
+              activity: StravaActivity(
+                id: 1,
+                userId: 'user-123',
+                activityType: 'Hike',
+                name: 'Morning hike',
+                startDate: DateTime(2026, 6, 1),
+              ),
+              matches: [
+                MunroMatch(
+                  id: '1',
+                  userId: 'user-123',
+                  munroId: 1,
+                  stravaActivityId: 1,
+                  status: MunroMatchStatus.pending,
+                  detectedAt: DateTime(2026, 6, 1),
+                ),
+              ],
             ),
           ],
         );

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:two_eight_two/extensions/extensions.dart';
 
 class ShimmerBox extends StatelessWidget {
   final double width;
@@ -16,13 +17,13 @@ class ShimmerBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[300]!,
-      highlightColor: Colors.grey[100]!,
+      baseColor: context.colors.divider.withAlpha(160),
+      highlightColor: context.colors.divider.withAlpha(60),
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: Colors.grey[300],
+          color: context.colors.divider,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),
