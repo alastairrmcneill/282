@@ -33,3 +33,4 @@ export 'munro_match_model.dart';
 export 'strava_activity_model.dart';
 export 'pending_activity_review_model.dart';
 export 'strava_matching_config_model.dart';
+export 'year_in_review_model.dart';

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -43,6 +44,17 @@ class NavigationIntentCoordinator extends StatelessWidget {
         munroState.setSelectedMunroId = munro.id;
 
         navigatorKey.currentState!.pushNamed(MunroScreen.route, arguments: MunroScreenArgs(munro: munro));
+        return;
+
+      case OpenYearInReviewIntent(:final year):
+        final achievementsState = context.read<AchievementsState>();
+
+        // The annual goal slide needs these, and a cold start can beat the home screen to them
+        if (achievementsState.achievements.isEmpty) {
+          await achievementsState.getUserAchievements();
+        }
+
+        navigatorKey.currentState!.pushNamed(YearInReviewScreen.route, arguments: YearInReviewScreenArgs(year: year, source: AnalyticsSource.shareLink));
         return;
 
       case OpenNotificationsIntent():

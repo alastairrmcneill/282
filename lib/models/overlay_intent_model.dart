@@ -88,3 +88,11 @@ final class StravaConnectIntent extends OverlayIntent {
   @override
   String get dedupeKey => 'strava_connect';
 }
+
+final class YearInReviewOverlayIntent extends OverlayIntent {
+  final int year;
+  const YearInReviewOverlayIntent({required this.year});
+
+  @override
+  String get dedupeKey => 'year_in_review:$year';
+}

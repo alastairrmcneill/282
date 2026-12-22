@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
@@ -98,6 +99,7 @@ class _MunroDetailsTabsState extends State<MunroDetailsTabs> with SingleTickerPr
       children: [
         TabBar(
           controller: _tabController,
+          onTap: (_) => context.read<AppHaptics>().selection(),
           dividerHeight: 0.7,
           dividerColor: context.colors.divider,
           labelStyle: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w500, height: 1),

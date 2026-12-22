@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class PostPrivacySelector extends StatelessWidget {
@@ -55,6 +56,8 @@ class PostPrivacySelector extends StatelessWidget {
           labelText: "Post Visibility",
           hintText: "Post Visibility Selector",
           onTap: () async {
+            context.read<AppHaptics>().selection();
+
             // Show bottom sheet with 3 options
             await showModalBottomSheet(
               context: context,

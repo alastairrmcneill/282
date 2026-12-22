@@ -64,7 +64,7 @@ class AchievementProgressCard extends StatelessWidget {
                   textAlign: TextAlign.end,
                   style: textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: isCompleted ? colors.accent : colors.textMuted,
+                    color: colors.accent,
                   ),
                 ),
               ),
@@ -74,14 +74,19 @@ class AchievementProgressCard extends StatelessWidget {
             const SizedBox(height: 12),
             ClipRRect(
               borderRadius: BorderRadius.circular(999),
-              child: LinearProgressIndicator(
-                value: progressPct,
-                minHeight: 10,
-                backgroundColor: colors.border.withValues(alpha: 0.5),
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  isCompleted ? colors.accent : colors.middleGrey,
-                ),
-              ),
+              child: TweenAnimationBuilder(
+                  tween: Tween<double>(begin: 0, end: progressPct),
+                  duration: context.motion.celebrate,
+                  builder: (context, value, child) {
+                    return LinearProgressIndicator(
+                      value: value,
+                      minHeight: 10,
+                      backgroundColor: context.colors.border,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        colors.accent,
+                      ),
+                    );
+                  }),
             ),
             const SizedBox(height: 8),
             Row(
@@ -95,9 +100,7 @@ class AchievementProgressCard extends StatelessWidget {
           if (criteriaCount == 0 && !isMonthly) ...[
             const SizedBox(height: 4),
             Text(
-              isCompleted
-                  ? 'Achievement earned — well done.'
-                  : 'Keep climbing to unlock this badge.',
+              isCompleted ? 'Achievement earned — well done.' : 'Keep climbing to unlock this badge.',
               style: textTheme.bodySmall?.copyWith(color: colors.middleGrey),
             ),
           ],

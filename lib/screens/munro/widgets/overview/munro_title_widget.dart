@@ -1,10 +1,10 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/screens/munro/widgets/overview/munro_name_copy_text.dart';
 
 class MunroTitle extends StatelessWidget {
   final Munro munro;
@@ -22,23 +22,7 @@ class MunroTitle extends StatelessWidget {
       children: [
         SizedBox(
           width: MediaQuery.sizeOf(context).width - 115,
-          child: AutoSizeText(
-            munro.name,
-            style: textTheme.headlineLarge?.copyWith(
-              color: Colors.white,
-              letterSpacing: -0.5,
-            ),
-            maxLines: 1,
-            minFontSize: 22,
-            overflowReplacement: AutoSizeText(
-              munro.name,
-              style: textTheme.headlineLarge?.copyWith(
-                color: Colors.white,
-                letterSpacing: -0.5,
-              ),
-              maxLines: 2,
-            ),
-          ),
+          child: MunroNameCopyText(name: munro.name),
         ),
         const SizedBox(height: 2),
         Row(
@@ -99,7 +83,7 @@ class MunroTitle extends StatelessWidget {
               ),
             ),
           ],
-        )
+        ),
       ],
     );
   }

@@ -27,6 +27,7 @@ class RemoteConfigState extends ChangeNotifier {
     try {
       await _remoteConfigRepository.init();
       _config = _readConfigSnapshot();
+
       _status = RemoteConfigStatus.loaded;
     } catch (error, stackTrace) {
       _error = Error(message: error.toString());
@@ -47,6 +48,7 @@ class RemoteConfigState extends ChangeNotifier {
       hardUpdateBuildNumber: _remoteConfigRepository.getInt(RCFields.hardUpdateBuildNumber),
       whatsNew: _remoteConfigRepository.getString(RCFields.whatsNew),
       groupFilterNewIcon: _remoteConfigRepository.getBool(RCFields.groupFilterNewIcon),
+      yearInReviewYear: _remoteConfigRepository.getInt(RCFields.yearInReviewYear),
     );
   }
 }

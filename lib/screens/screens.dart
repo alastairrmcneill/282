@@ -39,3 +39,4 @@ export 'group_filter/group_filter_tab.dart';
 export 'found_on_strava/found_on_strava_screen.dart';
 export 'strava/strava_connected_screen.dart';
 export 'strava/strava_scanning_screen.dart';
+export 'year_in_review/year_in_review_screen.dart';

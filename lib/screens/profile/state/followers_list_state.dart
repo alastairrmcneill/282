@@ -19,6 +19,8 @@ class FollowersListState extends ChangeNotifier {
   List<FollowingRelationship> _followers = [];
   List<FollowingRelationship> _following = [];
   Error _error = Error();
+  bool _followersHasReachedEnd = false;
+  bool _followingHasReachedEnd = false;
 
   FollowersListStatus get status => _status;
   List<FollowingRelationship> get followers => _followers;
@@ -27,6 +29,8 @@ class FollowersListState extends ChangeNotifier {
 
   Future<void> loadInitialFollowersAndFollowing({required String userId}) async {
     UserState userState = _userState;
+    _followersHasReachedEnd = false;
+    _followingHasReachedEnd = false;
 
     List<String> blockedUsers = userState.blockedUsers;
 
@@ -60,15 +64,21 @@ class FollowersListState extends ChangeNotifier {
     List<String> blockedUsers = userState.blockedUsers;
 
     try {
+      if (_followersHasReachedEnd) return;
       _status = FollowersListStatus.paginating;
       notifyListeners();
 
       // Add followers from database
-      _followers.addAll(await _repository.getFollowersFromUid(
+      List<FollowingRelationship> newFollowers = await _repository.getFollowersFromUid(
         targetId: userId,
         excludedUserIds: blockedUsers,
         offset: _followers.length,
-      ));
+      );
+
+      if (newFollowers.isEmpty) {
+        _followersHasReachedEnd = true;
+      }
+      _followers.addAll(newFollowers);
 
       _status = FollowersListStatus.loaded;
       notifyListeners();
@@ -84,15 +94,21 @@ class FollowersListState extends ChangeNotifier {
     List<String> blockedUsers = userState.blockedUsers;
 
     try {
+      if (_followingHasReachedEnd) return;
       _status = FollowersListStatus.paginating;
       notifyListeners();
 
-      // Add followers from database
-      _following.addAll(await _repository.getFollowingFromUid(
+      // Add following from database
+      List<FollowingRelationship> newFollowing = await _repository.getFollowingFromUid(
         sourceId: userId,
         excludedUserIds: blockedUsers,
         offset: _following.length,
-      ));
+      );
+
+      if (newFollowing.isEmpty) {
+        _followingHasReachedEnd = true;
+      }
+      _following.addAll(newFollowing);
 
       _status = FollowersListStatus.loaded;
       notifyListeners();
@@ -141,6 +157,10 @@ class FollowersListState extends ChangeNotifier {
   void reset() {
     _status = FollowersListStatus.initial;
     _error = Error();
+    _followers = [];
+    _following = [];
+    _followersHasReachedEnd = false;
+    _followingHasReachedEnd = false;
     clear();
   }
 }

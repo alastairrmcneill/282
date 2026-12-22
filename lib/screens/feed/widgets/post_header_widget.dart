@@ -5,6 +5,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class PostHeader extends StatelessWidget {
@@ -76,6 +77,8 @@ class PostHeader extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: () {
+                    context.read<AppHaptics>().selection();
+
                     Navigator.of(context).pushNamed(
                       ProfileScreen.route,
                       arguments: ProfileScreenArgs(userId: post.authorId),
@@ -109,7 +112,10 @@ class PostHeader extends StatelessWidget {
               PhosphorIconsBold.dotsThreeVertical,
               color: context.colors.textMuted,
             ),
-            onPressed: () => _showActionsDialog(context),
+            onPressed: () {
+              context.read<AppHaptics>().success();
+              _showActionsDialog(context);
+            },
           ),
         )
       ],

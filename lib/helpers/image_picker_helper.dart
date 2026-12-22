@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
@@ -73,7 +75,10 @@ class ImagePickerHelper {
           content: Text(message),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                context.read<AppHaptics>().success();
+                Navigator.of(context).pop();
+              },
               child: const Text('OK'),
             ),
           ],

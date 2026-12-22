@@ -1,14 +1,11 @@
-import 'dart:ui';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/repos/repos.dart';
-import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
-import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -26,29 +23,25 @@ class MunroQuestionScreen extends StatefulWidget {
 class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTickerProviderStateMixin {
   int get _stepNumber => widget.source == AnalyticsSource.inAppOnboarding ? 1 : 4;
 
-  void _handleYes() {
+  void _trackAnswer(String response) {
     context.read<Analytics>().track(
       AnalyticsEvent.munroQuestionAnswered,
       props: {
-        AnalyticsProp.response: AnalyticsResponse.yes,
+        AnalyticsProp.response: response,
         AnalyticsProp.source: widget.source,
         AnalyticsProp.stepNumber: _stepNumber,
         AnalyticsProp.stepName: 'munro_question',
       },
     );
+  }
+
+  void _handleYes() {
+    _trackAnswer(AnalyticsResponse.yes);
     widget.onYes();
   }
 
   void _handleNo() {
-    context.read<Analytics>().track(
-      AnalyticsEvent.munroQuestionAnswered,
-      props: {
-        AnalyticsProp.response: AnalyticsResponse.no,
-        AnalyticsProp.source: widget.source,
-        AnalyticsProp.stepNumber: _stepNumber,
-        AnalyticsProp.stepName: 'munro_question',
-      },
-    );
+    _trackAnswer(AnalyticsResponse.no);
     widget.onNo();
   }
 
@@ -64,7 +57,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
               Image.network(
                 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080',
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(color: const Color(0xFF0f4c35)),
+                errorBuilder: (_, _, _) => Container(color: const Color(0xFF0f4c35)),
                 height: 400,
               ),
               // Gradient to background
@@ -76,7 +69,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        context.colors.background.withOpacity(0.1),
+                        context.colors.background.withValues(alpha: 0.1),
                         context.colors.background,
                       ],
                       stops: [0.0, 0.4, 1.0],
@@ -171,6 +164,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                           const SizedBox(height: 16),
                           ConnectWithStravaButton(
                             onPressed: () async {
+                              _trackAnswer(AnalyticsResponse.yes);
                               final authRepo = context.read<AuthRepository>();
                               print(
                                   "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId: ${authRepo.currentUserId}");
@@ -219,15 +213,8 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                         CtaButton(
                           height: 52,
                           backgroundColor: context.colors.background,
-                          borderColor: context.colors.middleGrey.withOpacity(0.5),
-                          onPressed: () {
-                            // Navigate to the bulk munro selection screen, don't create an annonymous account yet
-                            // When they finish selecting their munros, we can then create an account for them to save their data
-
-                            if (mounted) {
-                              Navigator.pushNamed(context, OnboardingBulkLogScreen.route);
-                            }
-                          },
+                          borderColor: context.colors.middleGrey.withValues(alpha: 0.5),
+                          onPressed: _handleYes,
                           child: Text(
                             'Choose manually',
                             style: Theme.of(context).textTheme.titleLarge?.copyWith(color: context.colors.textSubtitle),
@@ -241,9 +228,9 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                 Align(
                   alignment: Alignment.center,
                   child: TextButton(
-                    onPressed: () async {
-                      // User doesn't have any munros to log yet, lets just put them through to the main app
-                      await context.read<OnboardingState>().markOnboardingCompleted(branch: 'no');
+                    onPressed: () {
+                      context.read<AppHaptics>().selection();
+                      _handleNo();
                     },
                     child: Text(
                       "I'm starting from zero",

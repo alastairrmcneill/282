@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sliding_up_panel/sliding_up_panel.dart';
@@ -6,6 +7,7 @@ import 'package:two_eight_two/screens/explore/screens/screens.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
+import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class ExploreTab extends StatefulWidget {
@@ -67,42 +69,50 @@ class _ExploreTabState extends State<ExploreTab> {
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          SlidingUpPanel(
-            controller: panelController,
-            color: context.colors.background,
-            minHeight: munroState.selectedMunroId == null ? 60 : 0,
-            maxHeight: screenHeight - bottomNavBarHeight - headerHeight - topPadding,
-            header: const SlidingPanelHeader(),
-            borderRadius: borderRadius,
-            collapsed: SlidingPanelCollapsed(panelController: panelController),
-            onPanelSlide: (position) => setState(() {
-              if (position > 0.95 && !_hasLoggedPanelOpen) {
-                _hasLoggedPanelOpen = true;
-                _isMunroListViewVisible = true;
-                borderRadius = BorderRadius.zero;
-
-                context.read<AppRouteObserver>().updateCurrentScreen(MunroListScreen.route);
-              } else if (position < 0.8) {
-                _hasLoggedPanelOpen = false;
-                _isMunroListViewVisible = false;
-                borderRadius = const BorderRadius.vertical(top: Radius.circular(24));
-                if (_searchFocusNode.hasFocus) {
-                  _searchFocusNode.unfocus();
-                }
-              }
-            }),
-            panelBuilder: (sc) {
-              return MunroListScreen(
-                scrollController: sc,
-                panelController: panelController,
-              );
-            },
-            body: Container(
-              margin: EdgeInsets.only(
-                bottom: bottomNavBarHeight + bottomPadding,
-              ),
+          TweenAnimationBuilder<double>(
+            tween: Tween(end: munroState.selectedMunroId == null ? 60 : 0),
+            duration: context.motion.base,
+            curve: context.motion.standard,
+            child: Container(
+              margin: EdgeInsets.only(bottom: bottomNavBarHeight + bottomPadding),
               child: MapboxMapScreen(searchFocusNode: _searchFocusNode),
             ),
+            builder: (context, collapsedHeight, child) {
+              return SlidingUpPanel(
+                controller: panelController,
+                color: context.colors.background,
+                minHeight: collapsedHeight,
+                maxHeight: screenHeight - bottomNavBarHeight - headerHeight - topPadding,
+                header: const SlidingPanelHeader(),
+                borderRadius: borderRadius,
+                collapsed: SlidingPanelCollapsed(panelController: panelController),
+                onPanelOpened: () => context.read<AppHaptics>().selection(),
+                onPanelClosed: () => context.read<AppHaptics>().selection(),
+                onPanelSlide: (position) => setState(() {
+                  if (position > 0.95 && !_hasLoggedPanelOpen) {
+                    _hasLoggedPanelOpen = true;
+                    _isMunroListViewVisible = true;
+                    borderRadius = BorderRadius.zero;
+
+                    context.read<AppRouteObserver>().updateCurrentScreen(MunroListScreen.route);
+                  } else if (position < 0.8) {
+                    _hasLoggedPanelOpen = false;
+                    _isMunroListViewVisible = false;
+                    borderRadius = const BorderRadius.vertical(top: Radius.circular(24));
+                    if (_searchFocusNode.hasFocus) {
+                      _searchFocusNode.unfocus();
+                    }
+                  }
+                }),
+                panelBuilder: (sc) {
+                  return MunroListScreen(
+                    scrollController: sc,
+                    panelController: panelController,
+                  );
+                },
+                body: child,
+              );
+            },
           ),
           Positioned(
             top: topPadding + headerHeight,

@@ -1,4 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -6,10 +8,10 @@ class ConfirmPasswordFormField extends StatefulWidget {
   final TextEditingController confirmPassword_TextEditingController;
   final TextEditingController password_TextEditingController;
   const ConfirmPasswordFormField({
-    Key? key,
+    super.key,
     required this.confirmPassword_TextEditingController,
     required this.password_TextEditingController,
-  }) : super(key: key);
+  });
 
   @override
   State<ConfirmPasswordFormField> createState() => _PasswordFormFieldState();
@@ -26,6 +28,7 @@ class _PasswordFormFieldState extends State<ConfirmPasswordFormField> {
       textCapitalization: TextCapitalization.none,
       suffixIcon: IconButton(
         onPressed: () {
+          context.read<AppHaptics>().success();
           setState(() {
             _obscureText = !_obscureText;
           });

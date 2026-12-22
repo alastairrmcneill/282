@@ -5,6 +5,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class NotificationTile extends StatelessWidget {
@@ -19,6 +20,8 @@ class NotificationTile extends StatelessWidget {
 
     return InkWell(
       onTap: () {
+        context.read<AppHaptics>().selection();
+
         context.read<Analytics>().track(
           AnalyticsEvent.notificationTapped,
           props: {AnalyticsProp.notificationType: notification.type},

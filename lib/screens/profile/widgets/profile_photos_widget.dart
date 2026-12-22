@@ -43,7 +43,7 @@ class ProfilePhotosWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             sliver: SliverGrid(
               delegate: SliverChildBuilderDelegate(
-                (_, __) => ShimmerBox(width: double.infinity, height: 100, borderRadius: 12),
+                (_, _) => ShimmerBox(width: double.infinity, height: 100, borderRadius: 12),
                 childCount: 12,
               ),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -7,10 +9,10 @@ class ErrorDialog extends StatelessWidget {
   final String title;
   final String message;
   const ErrorDialog({
-    Key? key,
+    super.key,
     required this.title,
     required this.message,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,10 @@ class ErrorDialog extends StatelessWidget {
       actions: [
         TextButton(
           child: const Text('Ok'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            context.read<AppHaptics>().success();
+            Navigator.of(context).pop();
+          },
         ),
       ],
     );
@@ -37,14 +42,17 @@ class ErrorDialog extends StatelessWidget {
       actions: [
         CupertinoDialogAction(
           child: const Text('Ok'),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            context.read<AppHaptics>().success();
+            Navigator.of(context).pop();
+          },
         ),
       ],
     );
   }
 }
 
-showErrorDialog(
+void showErrorDialog(
   BuildContext context, {
   String title = 'Error',
   required String message,

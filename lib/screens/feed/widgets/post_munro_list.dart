@@ -5,6 +5,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class PostMunroList extends StatelessWidget {
   final Post post;
@@ -28,6 +29,8 @@ class PostMunroList extends StatelessWidget {
             .map(
               (m) => InkWell(
                 onTap: () {
+                  context.read<AppHaptics>().selection();
+
                   munroState.setSelectedMunroId = m.id;
                   Navigator.of(context).pushNamed(MunroScreen.route, arguments: MunroScreenArgs(munro: m));
                 },

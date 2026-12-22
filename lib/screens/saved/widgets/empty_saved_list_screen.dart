@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -55,7 +57,10 @@ class _EmptySavedListScreenState extends State<EmptySavedListScreen> {
           ),
           const SizedBox(height: 30),
           FilledButton(
-            onPressed: () => setState(() => _isCreating = true),
+            onPressed: () {
+              context.read<AppHaptics>().success();
+              setState(() => _isCreating = true);
+            },
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

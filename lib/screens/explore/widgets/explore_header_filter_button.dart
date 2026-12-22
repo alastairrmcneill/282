@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -21,6 +22,7 @@ class ExploreHeaderFilterButton extends StatelessWidget {
           IconButton(
             icon: Icon(PhosphorIconsRegular.slidersHorizontal, color: context.colors.accent, size: 18),
             onPressed: () {
+              context.read<AppHaptics>().success();
               context.read<Analytics>().track(AnalyticsEvent.exploreFilterButtonTapped);
               Navigator.of(context).pushNamed(FilterScreen.route);
             },

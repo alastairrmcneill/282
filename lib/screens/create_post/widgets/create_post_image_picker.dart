@@ -3,6 +3,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -62,8 +63,8 @@ class CreatePostImagePicker extends StatelessWidget {
                   Text(
                     'Add photo',
                     style: Theme.of(context).textTheme.bodySmall!.copyWith(
-                          color: context.colors.middleGrey,
-                        ),
+                      color: context.colors.middleGrey,
+                    ),
                   ),
                 ],
               ),
@@ -89,12 +90,7 @@ class CreatePostImagePicker extends StatelessWidget {
                             height: height, // Set a fixed height
                             width: height, // Set a fixed width
                             fit: BoxFit.cover, // Determine how the image should be displayed
-                            placeholder: (context, url) => Image.asset(
-                              'assets/images/post_image_placeholder.png',
-                              fit: BoxFit.cover,
-                              width: MediaQuery.of(context).size.width,
-                              height: 300,
-                            ),
+                            placeholder: (context, url) => const PostImagePlaceholder(),
                             fadeInDuration: Duration.zero,
                             errorWidget: (context, url, error) {
                               context.read<Logger>().logPossibleNetworkError(
@@ -188,11 +184,10 @@ class CreatePostImagePicker extends StatelessWidget {
                                 ),
                                 Text(
                                   'Add a photo',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall!
-                                      .copyWith(color: context.colors.middleGrey, fontSize: 11),
-                                )
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.bodySmall!.copyWith(color: context.colors.middleGrey, fontSize: 11),
+                                ),
                               ],
                             ),
                           ),

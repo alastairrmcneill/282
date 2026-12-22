@@ -26,6 +26,8 @@ class FeedState extends ChangeNotifier {
   Error _friendsError = Error();
   List<Post> _friendsPosts = [];
   List<Post> _globalPosts = [];
+  bool _globalHasReachedEnd = false;
+  bool _friendsHasReachedEnd = false;
 
   FeedStatus get globalStatus => _globalStatus;
   FeedStatus get friendsStatus => _friendsStatus;
@@ -34,30 +36,32 @@ class FeedState extends ChangeNotifier {
   List<Post> get friendsPosts => _friendsPosts;
   List<Post> get globalPosts => _globalPosts;
 
-  Future getFriendsFeed() async {
+  Future<void> getFriendsFeed({bool isRefresh = false}) async {
     if (_userState.currentUser == null) {
       // Not logged in
       setFriendsError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
       return;
     }
 
+    _friendsHasReachedEnd = false;
+
     List<String> blockedUsers = _userState.blockedUsers;
 
     try {
-      setFriendsStatus = FeedStatus.loading;
-
+      if (!isRefresh) setFriendsStatus = FeedStatus.loading;
       List<Post> posts = await _postsRepository.getFriendsFeed(
         excludedAuthorIds: blockedUsers,
       );
 
-      // Check likes
-      _userLikeState.reset();
+      // Check likes (no reset on refresh, or hearts flicker on visible posts)
+      if (!isRefresh) _userLikeState.reset();
       _userLikeState.getLikedPostIds(posts: posts);
 
       _friendsPosts = posts;
       setFriendsStatus = FeedStatus.loaded;
     } catch (error, stackTrace) {
       _logger.logPossibleNetworkError('Failed to fetch friends feed', error, stackTrace: stackTrace);
+      if (isRefresh) return;
       setFriendsError = Error(
         code: error.toString(),
         message: "There was an issue retreiving your posts. Please try again.",
@@ -69,6 +73,8 @@ class FeedState extends ChangeNotifier {
     if (_friendsStatus == FeedStatus.paginating) {
       return;
     }
+    if (_friendsHasReachedEnd) return;
+
     if (_userState.currentUser == null) {
       // Not logged in
       setFriendsError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
@@ -84,6 +90,9 @@ class FeedState extends ChangeNotifier {
         excludedAuthorIds: blockedUsers,
         lastPost: friendsPosts.isEmpty ? null : friendsPosts.last,
       );
+      if (newPosts.isEmpty) {
+        _friendsHasReachedEnd = true;
+      }
 
       // Check likes
       _userLikeState.getLikedPostIds(posts: newPosts);
@@ -103,28 +112,32 @@ class FeedState extends ChangeNotifier {
     }
   }
 
-  Future getGlobalFeed() async {
+  Future<void> getGlobalFeed({bool isRefresh = false}) async {
     if (_userState.currentUser == null) {
       // Not logged in
       setGlobalError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
       return;
     }
+
+    _globalHasReachedEnd = false;
+
     try {
-      setGlobalStatus = FeedStatus.loading;
+      if (!isRefresh) setGlobalStatus = FeedStatus.loading;
       List<String> blockedUsers = _userState.blockedUsers;
 
       List<Post> posts = await _postsRepository.getGlobalFeed(
         excludedAuthorIds: blockedUsers,
       );
 
-      // Check likes
-      _userLikeState.reset();
+      // Check likes (no reset on refresh, or hearts flicker on visible posts)
+      if (!isRefresh) _userLikeState.reset();
       _userLikeState.getLikedPostIds(posts: posts);
 
       _globalPosts = posts;
       setGlobalStatus = FeedStatus.loaded;
     } catch (error, stackTrace) {
       _logger.logPossibleNetworkError('Failed to fetch global feed', error, stackTrace: stackTrace);
+      if (isRefresh) return;
       setGlobalError = Error(
         code: error.toString(),
         message: "There was an issue retreiving your posts. Please try again.",
@@ -136,6 +149,8 @@ class FeedState extends ChangeNotifier {
     if (_globalStatus == FeedStatus.paginating) {
       return;
     }
+    if (_globalHasReachedEnd) return;
+
     if (_userState.currentUser == null) {
       // Not logged in
       setGlobalError = Error(message: "Log in and follow fellow munro baggers to see their posts.");
@@ -151,6 +166,10 @@ class FeedState extends ChangeNotifier {
         excludedAuthorIds: blockedUsers,
         lastPost: globalPosts.isEmpty ? null : globalPosts.last,
       );
+
+      if (newPosts.isEmpty) {
+        _globalHasReachedEnd = true;
+      }
 
       // Check likes
       _userLikeState.getLikedPostIds(posts: newPosts);
@@ -225,7 +244,7 @@ class FeedState extends ChangeNotifier {
     notifyListeners();
   }
 
-  removePost(Post post) {
+  void removePost(Post post) {
     if (_friendsPosts.contains(post)) {
       _friendsPosts.remove(post);
     }
@@ -233,6 +252,18 @@ class FeedState extends ChangeNotifier {
     if (_globalPosts.contains(post)) {
       _globalPosts.remove(post);
     }
+    notifyListeners();
+  }
+
+  void reset() {
+    _globalPosts.clear();
+    _friendsPosts.clear();
+    _globalStatus = FeedStatus.initial;
+    _friendsStatus = FeedStatus.initial;
+    _globalError = Error(message: '');
+    _friendsError = Error(message: '');
+    _globalHasReachedEnd = false;
+    _friendsHasReachedEnd = false;
     notifyListeners();
   }
 }

@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -5,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class BulkMunroMapSummaryCard extends StatelessWidget {
   final int munroId;
@@ -100,6 +102,7 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       onPressed: () {
+                        context.read<AppHaptics>().success();
                         final DateTime now = DateTime.now();
                         bulkMunroUpdateState.addMunroCompleted(MunroCompletion(
                           userId: userState.currentUser?.uid ?? "",
@@ -119,7 +122,10 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                         side: BorderSide(color: context.colors.accent),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                      onPressed: () => bulkMunroUpdateState.removeMunroCompletion(munroId),
+                      onPressed: () {
+                        context.read<AppHaptics>().success();
+                        bulkMunroUpdateState.removeMunroCompletion(munroId);
+                      },
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -137,7 +143,7 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                   Divider(height: 20, thickness: 0.5, color: Colors.grey[300]),
                   InkWell(
                     onTap: () async {
-                      final DateTime? picked = await showDatePicker(
+                      final DateTime? picked = await showAppDatePicker(
                         context: context,
                         initialDate: isDefaultDate ? DateTime.now() : firstSummitedDate,
                         firstDate: DateTime(1900),

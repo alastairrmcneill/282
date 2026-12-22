@@ -8,7 +8,7 @@ import 'package:two_eight_two/widgets/widgets.dart';
 
 class PrivacySettingsScreen extends StatelessWidget {
   static const String route = '${SettingsScreen.route}/privacy';
-  PrivacySettingsScreen({super.key});
+  const PrivacySettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

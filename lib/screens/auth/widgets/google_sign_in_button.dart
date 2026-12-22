@@ -11,7 +11,7 @@ import 'package:two_eight_two/widgets/widgets.dart';
 class GoogleSignInButton extends StatelessWidget {
   final void Function(String)? onError;
   final String? gateSource;
-  const GoogleSignInButton({Key? key, this.onError, this.gateSource}) : super(key: key);
+  const GoogleSignInButton({super.key, this.onError, this.gateSource});
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,4 @@
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -5,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/screens/auth/auth_home_screen.dart';
+import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/munro/helpers/log_climb_navigation.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -21,7 +24,18 @@ class MunroBottomButtons extends StatelessWidget {
       children: [
         Expanded(
           child: CtaButton(
-            onPressed: () => navigateToLogClimb(context: context, munro: munro),
+            scale: 0.97,
+            onPressed: () {
+              if (context.read<AuthState>().currentUserId == null) {
+                Navigator.pushNamed(
+                  context,
+                  AuthHomeScreen.route,
+                  arguments: const AuthHomeScreenArgs(gateSource: 'munro_log_climb'),
+                );
+                return;
+              }
+              navigateToLogClimb(context: context, munro: munro);
+            },
             child: Text(isBagged ? 'Log Another Climb' : 'Log A Climb'),
           ),
         ),
@@ -38,6 +52,7 @@ class MunroBottomButtons extends StatelessWidget {
               );
             } on Exception catch (error, stackTrace) {
               context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+              context.read<AppHaptics>().light();
               Clipboard.setData(ClipboardData(text: munro.link));
               showSnackBar(context, 'Copied link. Go to browser to open.');
             }
@@ -57,6 +72,7 @@ class MunroBottomButtons extends StatelessWidget {
               );
             } on Exception catch (error, stackTrace) {
               context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+              context.read<AppHaptics>().light();
               Clipboard.setData(ClipboardData(text: munro.startingPointURL));
               showSnackBar(context, 'Copied link. Go to browser to open.');
             }

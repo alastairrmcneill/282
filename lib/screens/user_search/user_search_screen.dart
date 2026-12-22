@@ -7,6 +7,7 @@ import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/profile/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/screens/user_search/widgets/widgets.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -85,16 +86,18 @@ class _UserSearchScreenState extends State<UserSearchScreen> {
                   switch (userSearchState.status) {
                     case SearchStatus.initial:
                       return const EmptyUserSearch();
-                    case SearchStatus.loading:
-                      return _buildLoadingScreen();
                     case SearchStatus.error:
                       return CenterText(text: userSearchState.error.message);
                     default:
-                      return _buildScreen(
-                        context,
-                        userSearchState: userSearchState,
-                        scrollController: _scrollController,
-                        currentUserId: currentUserId,
+                      return LoadingSwitcher(
+                        isLoading: userSearchState.status == SearchStatus.loading,
+                        skeleton: _buildLoadingScreen(),
+                        builder: (context) => _buildScreen(
+                          context,
+                          userSearchState: userSearchState,
+                          scrollController: _scrollController,
+                          currentUserId: currentUserId,
+                        ),
                       );
                   }
                 },
@@ -154,6 +157,7 @@ class _UserSearchTile extends StatelessWidget {
 
     return InkWell(
       onTap: () {
+        context.read<AppHaptics>().selection();
         context.read<Analytics>().track(AnalyticsEvent.userSearchResultTapped);
         Navigator.of(context).pushNamed(
           ProfileScreen.route,

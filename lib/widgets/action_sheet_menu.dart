@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/widgets/sheet_drag_handle.dart';
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 
 class ActionMenuItems {
   final String title;
@@ -24,6 +26,15 @@ void showActionSheet(BuildContext context, List<ActionMenuItems> items) {
   }
 }
 
+void _tapHaptic(BuildContext context, ActionMenuItems item) {
+  final haptics = context.read<AppHaptics>();
+  if (item.isDestructive) {
+    haptics.warning();
+  } else {
+    haptics.selection();
+  }
+}
+
 void _showIOSActionSheet(BuildContext context, List<ActionMenuItems> items) {
   showCupertinoModalPopup(
     context: context,
@@ -32,6 +43,7 @@ void _showIOSActionSheet(BuildContext context, List<ActionMenuItems> items) {
           .map(
             (item) => CupertinoActionSheetAction(
               onPressed: () {
+                _tapHaptic(context, item);
                 Navigator.pop(context);
                 item.onPressed();
               },
@@ -63,6 +75,7 @@ void _showAndroidBottomSheet(BuildContext context, List<ActionMenuItems> items) 
               leading: item.isDestructive ? const Icon(Icons.delete, color: Colors.red) : null,
               title: Text(item.title),
               onTap: () {
+                _tapHaptic(context, item);
                 Navigator.pop(context);
                 item.onPressed();
               },

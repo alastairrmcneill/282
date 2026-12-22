@@ -39,28 +39,30 @@ class MunroDetailState extends ChangeNotifier {
       final blockedUsers = _userState.blockedUsers;
 
       Future.wait([
-        _munroPicturesRepository.readMunroPictures(
-          munroId: munro.id,
-          excludedAuthorIds: blockedUsers,
-          offset: 0,
-          count: 4,
-        ),
-        _reviewsRepository.readReviewsFromMunro(
-          munroId: munro.id,
-          excludedAuthorIds: blockedUsers,
-          offset: 0,
-        ),
-      ]).then((results) {
-        _munroPictures = results[0] as List<MunroPicture>;
-        _reviews = results[1] as List<Review>;
-        _status = MunroDetailStatus.loaded;
-        notifyListeners();
-      }).catchError((error, stackTrace) {
-        _logger.error(error.toString(), stackTrace: stackTrace);
-        _error = Error(message: "There was an issue loading data for this munro. Please try again.");
-        _status = MunroDetailStatus.error;
-        notifyListeners();
-      });
+            _munroPicturesRepository.readMunroPictures(
+              munroId: munro.id,
+              excludedAuthorIds: blockedUsers,
+              offset: 0,
+              count: 4,
+            ),
+            _reviewsRepository.readReviewsFromMunro(
+              munroId: munro.id,
+              excludedAuthorIds: blockedUsers,
+              offset: 0,
+            ),
+          ])
+          .then((results) {
+            _munroPictures = results[0] as List<MunroPicture>;
+            _reviews = results[1] as List<Review>;
+            _status = MunroDetailStatus.loaded;
+            notifyListeners();
+          })
+          .catchError((error, stackTrace) {
+            _logger.error(error.toString(), stackTrace: stackTrace);
+            _error = Error(message: "There was an issue loading data for this munro. Please try again.");
+            _status = MunroDetailStatus.error;
+            notifyListeners();
+          });
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
       _error = Error(message: "There was an issue loading data for this munro. Please try again.");
@@ -69,4 +71,4 @@ class MunroDetailState extends ChangeNotifier {
   }
 }
 
-enum MunroDetailStatus { initial, loading, loaded, paginating, error }
+enum MunroDetailStatus { initial, loading, loaded, error }

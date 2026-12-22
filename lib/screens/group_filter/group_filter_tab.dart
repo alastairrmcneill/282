@@ -6,8 +6,8 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 import 'package:two_eight_two/screens/group_filter/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/app_route_observer.dart';
-import 'package:two_eight_two/widgets/pagination_loader.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class GroupFilterTab extends StatefulWidget {
@@ -19,31 +19,39 @@ class GroupFilterTab extends StatefulWidget {
 }
 
 class _GroupFilterTabState extends State<GroupFilterTab> {
-  late ScrollController _scrollController;
+  ScrollController? _scrollController;
   final FocusNode _focusNode = FocusNode();
   String _currentQuery = '';
 
   @override
   void initState() {
-    final groupFilterState = context.read<GroupFilterState>();
-
     context.read<AppRouteObserver>().updateCurrentScreen(GroupFilterTab.route);
-
-    _scrollController = ScrollController();
-    _scrollController.addListener(() {
-      if (_scrollController.offset >= _scrollController.position.maxScrollExtent &&
-          !_scrollController.position.outOfRange &&
-          groupFilterState.status != GroupFilterStatus.paginating) {
-        groupFilterState.paginateSearch(query: _currentQuery);
-      }
-    });
 
     super.initState();
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = PrimaryScrollController.of(context);
+    if (controller == _scrollController) return;
+    _scrollController?.removeListener(_onScroll);
+    _scrollController = controller..addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    final controller = _scrollController!;
+    final groupFilterState = context.read<GroupFilterState>();
+    if (controller.offset >= controller.position.maxScrollExtent &&
+        !controller.position.outOfRange &&
+        groupFilterState.status != GroupFilterStatus.paginating) {
+      groupFilterState.paginateSearch(query: _currentQuery);
+    }
+  }
+
+  @override
   void dispose() {
-    _scrollController.dispose();
+    _scrollController?.removeListener(_onScroll);
     _focusNode.dispose();
     super.dispose();
   }
@@ -84,15 +92,16 @@ class _GroupFilterTabState extends State<GroupFilterTab> {
                   )
                 : Consumer<GroupFilterState>(
                     builder: (context, state, child) {
-                      if (state.status == GroupFilterStatus.loading) {
-                        return _FriendListLoading();
-                      }
                       if (state.status == GroupFilterStatus.error) {
                         return CenterText(text: state.error.message);
                       }
-                      return _FriendList(
-                        groupFilterState: state,
-                        scrollController: _scrollController,
+                      return LoadingSwitcher(
+                        isLoading: state.status == GroupFilterStatus.loading,
+                        skeleton: _FriendListLoading(),
+                        builder: (context) => _FriendList(
+                          groupFilterState: state,
+                          scrollController: _scrollController!,
+                        ),
                       );
                     },
                   ),
@@ -129,8 +138,8 @@ class _GroupFilterTabState extends State<GroupFilterTab> {
                 Text(
                   "${state.selectedFriendsUids.length} selected",
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.colors.textSubtitle,
-                      ),
+                    color: context.colors.textSubtitle,
+                  ),
                 ),
             ],
           );
@@ -147,8 +156,8 @@ class _FriendListLoading extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       itemCount: 12,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
-      itemBuilder: (_, __) => const ShimmerListTile(),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (_, _) => const ShimmerListTile(),
     );
   }
 }
@@ -175,7 +184,7 @@ class _FriendList extends StatelessWidget {
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       itemCount: groupFilterState.friends.length + 1,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         if (index == groupFilterState.friends.length) {
           return groupFilterState.status == GroupFilterStatus.paginating
@@ -188,6 +197,8 @@ class _FriendList extends StatelessWidget {
           friend: friend,
           isSelected: isSelected,
           onTap: () {
+            context.read<AppHaptics>().selection();
+
             if (isSelected) {
               groupFilterState.removeSelectedFriend(uid: friend.targetId);
             } else {

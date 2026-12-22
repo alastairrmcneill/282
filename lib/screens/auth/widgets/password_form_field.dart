@@ -1,10 +1,12 @@
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class PasswordFormField extends StatefulWidget {
   final TextEditingController textEditingController;
   final String? Function(String?)? validator;
-  const PasswordFormField({Key? key, required this.textEditingController, this.validator}) : super(key: key);
+  const PasswordFormField({super.key, required this.textEditingController, this.validator});
 
   @override
   State<PasswordFormField> createState() => _PasswordFormFieldState();
@@ -22,6 +24,7 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
       textCapitalization: TextCapitalization.none,
       suffixIcon: IconButton(
         onPressed: () {
+          context.read<AppHaptics>().success();
           setState(() {
             _obscureText = !_obscureText;
           });

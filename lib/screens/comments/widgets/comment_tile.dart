@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 import '../../screens.dart';
@@ -44,54 +45,64 @@ class CommentTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 15, top: 10, bottom: 15),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircularProfilePicture(
-            radius: 15,
-            profilePictureURL: comment.authorProfilePictureURL,
-            profileUid: comment.authorId,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 1,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).pushNamed(
-                      ProfileScreen.route,
-                      arguments: ProfileScreenArgs(userId: comment.authorId),
-                    );
-                  },
-                  child: Text(
-                    "${comment.authorDisplayName} - ${comment.dateTime.timeAgoShort()}",
-                    style: Theme.of(context).textTheme.bodyLarge!.copyWith(height: 1.2),
+    return Opacity(
+      opacity: comment.uid == null ? 0.5 : 1,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 15, top: 10, bottom: 15),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CircularProfilePicture(
+              radius: 15,
+              profilePictureURL: comment.authorProfilePictureURL,
+              profileUid: comment.authorId,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      context.read<AppHaptics>().selection();
+                      Navigator.of(context).pushNamed(
+                        ProfileScreen.route,
+                        arguments: ProfileScreenArgs(userId: comment.authorId),
+                      );
+                    },
+                    child: Text(
+                      "${comment.authorDisplayName} - ${comment.uid == null ? 'posting' : comment.dateTime.timeAgoShort()}",
+                      style: Theme.of(context).textTheme.bodyLarge!.copyWith(height: 1.2),
+                    ),
                   ),
-                ),
-                Text(
-                  comment.commentText,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: 32,
-            height: 32,
-            child: IconButton(
-              padding: EdgeInsets.all(0),
-              icon: Icon(
-                PhosphorIconsBold.dotsThreeVertical,
-                color: context.colors.textMuted,
+                  const SizedBox(height: 8),
+                  Text(
+                    comment.commentText,
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ],
               ),
-              onPressed: () => _showActionsDialog(context),
             ),
-          )
-        ],
+            SizedBox(
+              width: 32,
+              height: 32,
+              child: IconButton(
+                padding: EdgeInsets.all(0),
+                icon: Icon(
+                  PhosphorIconsBold.dotsThreeVertical,
+                  color: context.colors.textMuted,
+                ),
+                onPressed: comment.uid == null
+                    ? null
+                    : () {
+                        context.read<AppHaptics>().success();
+                        _showActionsDialog(context);
+                      },
+              ),
+            )
+          ],
+        ),
       ),
     );
   }

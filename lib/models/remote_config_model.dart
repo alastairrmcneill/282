@@ -4,6 +4,7 @@ class RemoteConfig {
   final int hardUpdateBuildNumber;
   final String whatsNew;
   final bool groupFilterNewIcon;
+  final int yearInReviewYear;
 
   const RemoteConfig({
     required this.feedbackSurveyNumber,
@@ -11,6 +12,7 @@ class RemoteConfig {
     required this.hardUpdateBuildNumber,
     required this.whatsNew,
     required this.groupFilterNewIcon,
+    required this.yearInReviewYear,
   });
 
   static RemoteConfig get defaultConfig => RemoteConfig(
@@ -19,6 +21,7 @@ class RemoteConfig {
         hardUpdateBuildNumber: 0,
         whatsNew: "No new features this time. We are working hard to bring you new features soon.",
         groupFilterNewIcon: true,
+        yearInReviewYear: 2026,
       );
 
   @override
@@ -29,6 +32,7 @@ class RemoteConfig {
                 hardUpdateBuildNumber: $hardUpdateBuildNumber, 
                 whatsNew: $whatsNew, 
                 groupFilterNewIcon: $groupFilterNewIcon, 
+                yearInReviewYear: $yearInReviewYear,
               )''';
   }
 }
@@ -39,4 +43,5 @@ class RCFields {
   static const hardUpdateBuildNumber = "hard_update_build_number";
   static const whatsNew = "whats_new";
   static const groupFilterNewIcon = "group_filter_new_icon";
+  static const yearInReviewYear = "year_in_review_year";
 }

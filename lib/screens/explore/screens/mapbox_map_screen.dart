@@ -10,8 +10,10 @@ import 'package:two_eight_two/helpers/helpers.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/explore/screens/map_shimmer_loader.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 class MapboxMapScreen extends StatefulWidget {
   final FocusNode searchFocusNode;
@@ -50,7 +52,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
   bool showTerrain = false;
   String? _lastMapStyle;
 
-  CameraOptions startingCamera = CameraOptions(
+  CameraViewportState startingCamera = CameraViewportState(
     center: Point(coordinates: Position(-4.559, 57.334)),
     zoom: 6.15,
   );
@@ -87,6 +89,14 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     try {
       final mapStyle = context.read<SettingsState>().mapStyleSetting;
       _mapboxMap = mapboxMap;
+      mapboxMap.addInteraction(TapInteraction.onMap((mapContext) {
+        widget.searchFocusNode.unfocus();
+        handleMapTap(
+          mapContext.touchPosition,
+          munroState,
+          munroCompletionState,
+        );
+      }));
       await mapboxMap.compass.updateSettings(CompassSettings(enabled: false));
       await mapboxMap.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
       await mapboxMap.gestures.updateSettings(
@@ -189,6 +199,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     _isHandlingTap = true;
     try {
       final mapStyle = context.read<SettingsState>().mapStyleSetting;
+      final haptics = context.read<AppHaptics>();
       const double threshold = 40.0;
 
       int? closestMunroId;
@@ -216,6 +227,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
         }
       }
 
+      if (closestAnnotation != null) haptics.selection();
       final previouslySelectedMunroId = munroState.selectedMunroId;
       await deselectAnnotation(munroState, munroCompletionState.munroCompletions, mapStyle);
       // Don't re-select if the user tapped the already-selected munro — just leave it deselected.
@@ -342,28 +354,22 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
 
                 return Stack(
                   children: [
-                    MapWidget(
-                      onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.exploreMap, data),
-                      key: const ValueKey("mapWidget"),
-                      onMapCreated: (MapboxMap mapboxMap) => _onMapCreated(
-                        mapboxMap,
-                        munroState,
-                        munroCompletionState,
-                      ),
-                      styleUri: _activeStyleUri(context),
-                      cameraOptions: startingCamera,
-                      onTapListener: (context) {
-                        widget.searchFocusNode.unfocus();
-                        handleMapTap(
-                          context.touchPosition,
+                    HideWhenCovered(
+                      child: MapWidget(
+                        onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.exploreMap, data),
+                        key: const ValueKey("mapWidget"),
+                        onMapCreated: (MapboxMap mapboxMap) => _onMapCreated(
+                          mapboxMap,
                           munroState,
                           munroCompletionState,
-                        );
-                      },
+                        ),
+                        styleUri: _activeStyleUri(context),
+                        viewport: startingCamera,
+                      ),
                     ),
                     Align(
                       alignment: Alignment.bottomCenter,
-                      child: MunroSummaryTile(munroId: munroState.selectedMunroId),
+                      child: AnimatedMunroSummaryTile(munroId: munroState.selectedMunroId),
                     ),
                   ],
                 );
