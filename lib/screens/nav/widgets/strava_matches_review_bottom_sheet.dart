@@ -52,9 +52,17 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
       confirmedMatchIds: stravaActivityReviewState.selectedMatchIds,
     );
 
-    context.read<CreatePostState>()
-      ..reset()
-      ..prefillFromStravaActivity(munroIds: confirmedMunroIds, activity: review.activity);
+    final createPostState = context.read<CreatePostState>();
+    createPostState.reset();
+    for (final munroId in confirmedMunroIds) {
+      createPostState.addMunro(munroId);
+    }
+
+    final startDate = review.activity.startDate;
+    createPostState.setCompletionDate = DateTime(startDate.year, startDate.month, startDate.day);
+    createPostState.setCompletionStartTime = TimeOfDay.fromDateTime(review.activity.startDate);
+    createPostState.setCompletionDuration =
+        review.activity.durationS != null ? Duration(seconds: review.activity.durationS!.toInt()) : null;
 
     onSubmit();
     Navigator.of(context).pop();

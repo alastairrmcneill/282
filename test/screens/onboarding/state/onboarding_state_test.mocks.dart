@@ -10,11 +10,13 @@ import 'dart:async' as _i5;
 import 'package:listen/src/listen.dart' as _i7;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i6;
-import 'package:two_eight_two/analytics/analytics.dart' as _i8;
-import 'package:two_eight_two/logging/logging.dart' as _i9;
+import 'package:two_eight_two/analytics/analytics.dart' as _i9;
+import 'package:two_eight_two/logging/logging.dart' as _i10;
 import 'package:two_eight_two/models/models.dart' as _i2;
 import 'package:two_eight_two/repos/repos.dart' as _i4;
 import 'package:two_eight_two/screens/notifiers.dart' as _i3;
+import 'package:two_eight_two/screens/strava/helpers/match_strava_activity.dart'
+    as _i8;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -40,11 +42,6 @@ class _FakeOnboardingTotals_0 extends _i1.SmartFake
 
 class _FakeAuthResult_1 extends _i1.SmartFake implements _i3.AuthResult {
   _FakeAuthResult_1(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeError_2 extends _i1.SmartFake implements _i2.Error {
-  _FakeError_2(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -589,9 +586,12 @@ class MockStravaState extends _i1.Mock implements _i3.StravaState {
           as _i3.StravaScanningStatus);
 
   @override
-  int get activitiesTotal =>
-      (super.noSuchMethod(Invocation.getter(#activitiesTotal), returnValue: 0)
-          as int);
+  List<_i2.StravaActivity> get activities =>
+      (super.noSuchMethod(
+            Invocation.getter(#activities),
+            returnValue: <_i2.StravaActivity>[],
+          )
+          as List<_i2.StravaActivity>);
 
   @override
   int get activitiesScannedCount =>
@@ -602,41 +602,20 @@ class MockStravaState extends _i1.Mock implements _i3.StravaState {
           as int);
 
   @override
-  bool get scanComplete =>
-      (super.noSuchMethod(Invocation.getter(#scanComplete), returnValue: false)
-          as bool);
-
-  @override
-  List<_i2.StravaMunroMatch> get matches =>
+  List<_i8.StravaMunroMatch> get matches =>
       (super.noSuchMethod(
             Invocation.getter(#matches),
-            returnValue: <_i2.StravaMunroMatch>[],
+            returnValue: <_i8.StravaMunroMatch>[],
           )
-          as List<_i2.StravaMunroMatch>);
+          as List<_i8.StravaMunroMatch>);
 
   @override
-  List<_i2.StravaMunroMatch> get selectedMatches =>
+  List<_i8.StravaMunroMatch> get selectedMatches =>
       (super.noSuchMethod(
             Invocation.getter(#selectedMatches),
-            returnValue: <_i2.StravaMunroMatch>[],
+            returnValue: <_i8.StravaMunroMatch>[],
           )
-          as List<_i2.StravaMunroMatch>);
-
-  @override
-  List<_i2.StravaActivity> get cachedActivities =>
-      (super.noSuchMethod(
-            Invocation.getter(#cachedActivities),
-            returnValue: <_i2.StravaActivity>[],
-          )
-          as List<_i2.StravaActivity>);
-
-  @override
-  _i2.Error get error =>
-      (super.noSuchMethod(
-            Invocation.getter(#error),
-            returnValue: _FakeError_2(this, Invocation.getter(#error)),
-          )
-          as _i2.Error);
+          as List<_i8.StravaMunroMatch>);
 
   @override
   bool get hasListeners =>
@@ -670,23 +649,6 @@ class MockStravaState extends _i1.Mock implements _i3.StravaState {
           as _i5.Future<_i3.StravaConnectionStatus>);
 
   @override
-  _i5.Future<_i2.StravaDataDeletion?> disconnectAndDeleteData() =>
-      (super.noSuchMethod(
-            Invocation.method(#disconnectAndDeleteData, []),
-            returnValue: _i5.Future<_i2.StravaDataDeletion?>.value(),
-          )
-          as _i5.Future<_i2.StravaDataDeletion?>);
-
-  @override
-  _i5.Future<void> loadStoredData({required String? userId}) =>
-      (super.noSuchMethod(
-            Invocation.method(#loadStoredData, [], {#userId: userId}),
-            returnValue: _i5.Future<void>.value(),
-            returnValueForMissingStub: _i5.Future<void>.value(),
-          )
-          as _i5.Future<void>);
-
-  @override
   _i5.Future<void> startHistoricalScan() =>
       (super.noSuchMethod(
             Invocation.method(#startHistoricalScan, []),
@@ -696,7 +658,7 @@ class MockStravaState extends _i1.Mock implements _i3.StravaState {
           as _i5.Future<void>);
 
   @override
-  void toggleMatchSelection(_i2.StravaMunroMatch? match) => super.noSuchMethod(
+  void toggleMatchSelection(_i8.StravaMunroMatch? match) => super.noSuchMethod(
     Invocation.method(#toggleMatchSelection, [match]),
     returnValueForMissingStub: null,
   );
@@ -729,7 +691,7 @@ class MockStravaState extends _i1.Mock implements _i3.StravaState {
 /// A class which mocks [Analytics].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAnalytics extends _i1.Mock implements _i8.Analytics {
+class MockAnalytics extends _i1.Mock implements _i9.Analytics {
   MockAnalytics() {
     _i1.throwOnMissingStub(this);
   }
@@ -801,7 +763,7 @@ class MockAnalytics extends _i1.Mock implements _i8.Analytics {
 /// A class which mocks [Logger].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLogger extends _i1.Mock implements _i9.Logger {
+class MockLogger extends _i1.Mock implements _i10.Logger {
   MockLogger() {
     _i1.throwOnMissingStub(this);
   }

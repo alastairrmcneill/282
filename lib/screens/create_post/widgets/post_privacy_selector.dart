@@ -3,7 +3,6 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
-import 'package:two_eight_two/screens/create_post/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -58,7 +57,8 @@ class PostPrivacySelector extends StatelessWidget {
           hintText: "Post Visibility Selector",
           onTap: () async {
             context.read<AppHaptics>().selection();
-            final selectorContext = context;
+
+            // Show bottom sheet with 3 options
             await showModalBottomSheet(
               context: context,
               builder: (BuildContext context) {
@@ -79,17 +79,9 @@ class PostPrivacySelector extends StatelessWidget {
                                     : PrivacyDescriptions.private,
                           ),
                           trailing: createPostState.postPrivacy == option ? const Icon(Icons.check) : null,
-                          onTap: () async {
-                            Navigator.of(context).pop();
-                            if (createPostState.prefilledFromStrava && option != Privacy.private) {
-                              if (!selectorContext.mounted) return;
-                              final consented = await StravaShareConsentDialog.show(
-                                selectorContext,
-                                audience: option == Privacy.public ? 'everyone' : 'your friends',
-                              );
-                              if (!consented) return;
-                            }
+                          onTap: () {
                             createPostState.setPostPrivacy = option;
+                            Navigator.of(context).pop();
                           },
                           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                         );
