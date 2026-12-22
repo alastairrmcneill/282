@@ -7,6 +7,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 import 'package:two_eight_two/support/theme.dart';
+import 'package:two_eight_two/screens/strava/widgets/widgets.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class MunroQuestionScreen extends StatefulWidget {
@@ -14,14 +15,21 @@ class MunroQuestionScreen extends StatefulWidget {
   final VoidCallback onNo;
   final String source;
 
-  const MunroQuestionScreen({super.key, required this.onYes, required this.onNo, required this.source});
+  const MunroQuestionScreen({
+    super.key,
+    required this.onYes,
+    required this.onNo,
+    required this.source,
+  });
 
   @override
   State<MunroQuestionScreen> createState() => _MunroQuestionScreenState();
 }
 
-class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTickerProviderStateMixin {
-  int get _stepNumber => widget.source == AnalyticsSource.inAppOnboarding ? 1 : 4;
+class _MunroQuestionScreenState extends State<MunroQuestionScreen>
+    with SingleTickerProviderStateMixin {
+  int get _stepNumber =>
+      widget.source == AnalyticsSource.inAppOnboarding ? 1 : 4;
 
   void _trackAnswer(String response) {
     context.read<Analytics>().track(
@@ -57,7 +65,8 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
               Image.network(
                 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080',
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(color: const Color(0xFF0f4c35)),
+                errorBuilder: (_, _, _) =>
+                    Container(color: const Color(0xFF0f4c35)),
                 height: 400,
               ),
               // Gradient to background
@@ -118,7 +127,10 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                     ),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 24,
+                    ),
                     child: SizedBox(
                       width: double.infinity,
                       child: Column(
@@ -130,7 +142,10 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                               color: context.colors.stravaBackground,
                             ),
                             child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -142,10 +157,10 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                                   const SizedBox(width: 4),
                                   Text(
                                     'FASTEST',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(color: context.colors.stravaOrange),
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: context.colors.stravaOrange,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -159,33 +174,40 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                           const SizedBox(height: 8),
                           Text(
                             'We read your activity history, work out which summits you crossed, and show you the list to confirm.',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(color: context.colors.textMuted),
                           ),
                           const SizedBox(height: 16),
-                          ConnectWithStravaButton(
-                            onPressed: () async {
-                              _trackAnswer(AnalyticsResponse.yes);
-                              final authRepo = context.read<AuthRepository>();
-                              print(
-                                  "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId: ${authRepo.currentUserId}");
+                          const StravaDataDisclosure(),
+                          const SizedBox(height: 8),
+                          Center(
+                            child: ConnectWithStravaButton(
+                              onPressed: () async {
+                                _trackAnswer(AnalyticsResponse.yes);
+                                final authRepo = context.read<AuthRepository>();
+                                print(
+                                  "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId: ${authRepo.currentUserId}",
+                                );
 
-                              await authRepo.signInAnonymously();
-                              print(
-                                  "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId after signInAnonymously: ${authRepo.currentUserId}");
+                                await authRepo.signInAnonymously();
+                                print(
+                                  "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId after signInAnonymously: ${authRepo.currentUserId}",
+                                );
 
-                              await OnboardingSignInBottomSheet.show(context);
-                              // final connectionStatus = await context
-                              //     .read<OnboardingState>()
-                              //     .connectWithStrava();
+                                await OnboardingSignInBottomSheet.show(context);
+                                // final connectionStatus = await context
+                                //     .read<OnboardingState>()
+                                //     .connectWithStrava();
 
-                              // if (connectionStatus ==
-                              //     StravaConnectionStatus.connected) {
-                              //   if (context.mounted) {
-                              //     Navigator.of(context).pushReplacementNamed(
-                              //         OnboardingStravaConnectedScreen.route);
-                              //   }
-                              // } else {}
-                            },
+                                // if (connectionStatus ==
+                                //     StravaConnectionStatus.connected) {
+                                //   if (context.mounted) {
+                                //     Navigator.of(context).pushReplacementNamed(
+                                //         OnboardingStravaConnectedScreen.route);
+                                //   }
+                                // } else {}
+                              },
+                            ),
                           ),
                         ],
                       ),
@@ -196,7 +218,10 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                 Card(
                   margin: EdgeInsets.zero,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 24,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -207,17 +232,21 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                         const SizedBox(height: 8),
                         Text(
                           'Add your summits manually on the map or list.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: context.colors.textMuted),
                         ),
                         const SizedBox(height: 16),
                         CtaButton(
                           height: 52,
                           backgroundColor: context.colors.background,
-                          borderColor: context.colors.middleGrey.withValues(alpha: 0.5),
+                          borderColor: context.colors.middleGrey.withValues(
+                            alpha: 0.5,
+                          ),
                           onPressed: _handleYes,
                           child: Text(
                             'Choose manually',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: context.colors.textSubtitle),
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(color: context.colors.textSubtitle),
                           ),
                         ),
                       ],

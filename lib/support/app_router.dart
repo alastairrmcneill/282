@@ -430,6 +430,15 @@ class AppRouter {
           settings: settings,
         );
 
+      case StravaDataScreen.route:
+        return MaterialPageRoute(
+          builder: (context) {
+            context.read<StravaState>().loadStoredData(userId: context.read<UserState>().currentUser?.uid ?? '');
+            return const StravaDataScreen();
+          },
+          settings: settings,
+        );
+
       case YearInReviewScreen.route:
         final args = settings.arguments as YearInReviewScreenArgs;
         return MaterialPageRoute(
