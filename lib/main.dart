@@ -47,19 +47,10 @@ Future<void> main() async {
     accessToken: () async {
       final firebaseUser = FirebaseAuth.instance.currentUser;
       if (firebaseUser == null) {
-        if (kDebugMode) {
-          debugPrint('Supabase accessToken: no Firebase currentUser, falling back to anon key');
-        }
         return null;
       }
       try {
         final token = await withNetworkRetry(() => firebaseUser.getIdToken(false));
-        if (kDebugMode) {
-          debugPrint(
-            'Supabase accessToken: uid=${firebaseUser.uid} isAnonymous=${firebaseUser.isAnonymous} '
-            'tokenPresent=${token != null}',
-          );
-        }
         return token;
       } catch (error, stackTrace) {
         // Falls back to the anon key for this request rather than crashing the

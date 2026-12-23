@@ -12,15 +12,17 @@ import 'package:two_eight_two/widgets/widgets.dart';
 class LoginScreenArgs {
   final bool fromOnboarding;
   final String? gateSource;
-  const LoginScreenArgs({this.fromOnboarding = false, this.gateSource});
+  final Future<void> Function(BuildContext, String) onSuccess;
+  const LoginScreenArgs({required this.onSuccess, this.fromOnboarding = false, this.gateSource});
 }
 
 class LoginScreen extends StatefulWidget {
   static const String route = '${AuthHomeScreen.authRoute}/login';
-  const LoginScreen({super.key, this.fromOnboarding = false, this.gateSource});
+  const LoginScreen({super.key, required this.onSuccess, this.fromOnboarding = false, this.gateSource});
 
   final bool fromOnboarding;
   final String? gateSource;
+  final Future<void> Function(BuildContext, String) onSuccess;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -58,11 +60,11 @@ class _LoginScreenState extends State<LoginScreen> {
     _formKey.currentState!.save();
 
     final result = await context.read<AuthState>().signInWithEmail(
-          email: _emailController.text.trim(),
-          password: _passwordController.text.trim(),
-          source: widget.fromOnboarding ? AnalyticsSource.firstRunOnboarding : AnalyticsSource.inAppOnboarding,
-          gateSource: widget.gateSource,
-        );
+      email: _emailController.text.trim(),
+      password: _passwordController.text.trim(),
+      source: widget.fromOnboarding ? AnalyticsSource.firstRunOnboarding : AnalyticsSource.inAppOnboarding,
+      gateSource: widget.gateSource,
+    );
 
     if (!mounted) return;
 
@@ -73,20 +75,8 @@ class _LoginScreenState extends State<LoginScreen> {
       haptics.error();
     }
 
-    if (result.success && widget.fromOnboarding) {
-      await context.read<MunroCompletionState>().loadUserMunroCompletions();
-      if (mounted) {
-        Navigator.pushNamed(context, OnboardingNotificationsScreen.route);
-      }
-    } else if (result.success && result.showOnboarding && result.userId != null) {
-      Navigator.pushNamed(
-        context,
-        InAppOnboardingScreen.route,
-        arguments: InAppOnboardingScreenArgs(userId: result.userId!, gateSource: widget.gateSource),
-      );
-    } else if (result.success) {
-      await context.read<MunroCompletionState>().loadUserMunroCompletions();
-      Navigator.pushNamedAndRemoveUntil(context, HomeScreen.route, (route) => false);
+    if (result.success) {
+      await widget.onSuccess(context, result.userId!);
     } else {
       setState(() => _error = mapAuthErrorMessage(result.errorMessage));
     }
@@ -166,9 +156,11 @@ class _LoginScreenState extends State<LoginScreen> {
                           AppleSignInButton(
                             onError: (msg) => setState(() => _error = msg),
                             gateSource: widget.gateSource,
+                            onSuccess: widget.onSuccess,
                           ),
                           const SizedBox(height: 10),
                           GoogleSignInButton(
+                            onSuccess: widget.onSuccess,
                             onError: (msg) => setState(() => _error = msg),
                             gateSource: widget.gateSource,
                           ),

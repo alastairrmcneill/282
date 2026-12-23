@@ -39,6 +39,7 @@ class AuthState extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   String? get currentUserId => _authRepo.currentUserId;
+  bool get isAnonymous => _authRepo.firebaseUser?.isAnonymous ?? true;
 
   void _setLoading() {
     _status = AuthStatus.loading;
@@ -162,12 +163,15 @@ class AuthState extends ChangeNotifier {
 
       if (currentUserId != null) await _analytics.identify(currentUserId!);
 
-      _analytics.track(AnalyticsEvent.signUp, props: {
-        AnalyticsProp.method: 'email',
-        AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-        AnalyticsProp.source: ?source,
-        AnalyticsProp.gateSource: ?gateSource,
-      });
+      _analytics.track(
+        AnalyticsEvent.signUp,
+        props: {
+          AnalyticsProp.method: 'email',
+          AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
+          AnalyticsProp.source: ?source,
+          AnalyticsProp.gateSource: ?gateSource,
+        },
+      );
 
       // Load essential user data after successful authentication
       if (currentUserId != null) {
@@ -212,11 +216,14 @@ class AuthState extends ChangeNotifier {
         await _syncAnalyticsProfile(method: 'email', isNewUser: false);
       }
 
-      _analytics.track(AnalyticsEvent.signIn, props: {
-        AnalyticsProp.method: 'email',
-        AnalyticsProp.source: ?source,
-        AnalyticsProp.gateSource: ?gateSource,
-      });
+      _analytics.track(
+        AnalyticsEvent.signIn,
+        props: {
+          AnalyticsProp.method: 'email',
+          AnalyticsProp.source: ?source,
+          AnalyticsProp.gateSource: ?gateSource,
+        },
+      );
 
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
 
@@ -286,18 +293,24 @@ class AuthState extends ChangeNotifier {
       await _userState.createUser(appUser: appUser);
 
       if (isNewUser || wasAnnonymous) {
-        _analytics.track(AnalyticsEvent.signUp, props: {
-          AnalyticsProp.method: 'apple',
-          AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-          AnalyticsProp.source: ?source,
-          AnalyticsProp.gateSource: ?gateSource,
-        });
+        _analytics.track(
+          AnalyticsEvent.signUp,
+          props: {
+            AnalyticsProp.method: 'apple',
+            AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
+            AnalyticsProp.source: ?source,
+            AnalyticsProp.gateSource: ?gateSource,
+          },
+        );
       } else {
-        _analytics.track(AnalyticsEvent.signIn, props: {
-          AnalyticsProp.method: 'apple',
-          AnalyticsProp.source: ?source,
-          AnalyticsProp.gateSource: ?gateSource,
-        });
+        _analytics.track(
+          AnalyticsEvent.signIn,
+          props: {
+            AnalyticsProp.method: 'apple',
+            AnalyticsProp.source: ?source,
+            AnalyticsProp.gateSource: ?gateSource,
+          },
+        );
       }
 
       // Load essential user data after successful authentication
@@ -342,8 +355,9 @@ class AuthState extends ChangeNotifier {
     try {
       final wasAnnonymous = _authRepo.firebaseUser?.isAnonymous ?? false;
       final result = await _authRepo.getGoogleCredential();
-      final cred =
-          wasAnnonymous ? await _authRepo.linkWithCredential(result) : await _authRepo.signInWithCredential(result);
+      final cred = wasAnnonymous
+          ? await _authRepo.linkWithCredential(result.credential)
+          : await _authRepo.signInWithCredential(result.credential);
       final isNewUser = cred.additionalUserInfo?.isNewUser ?? false;
       final firebaseUser = cred.user;
       if (firebaseUser == null) {
@@ -352,7 +366,8 @@ class AuthState extends ChangeNotifier {
 
       if (currentUserId != null) await _analytics.identify(currentUserId!);
 
-      final googleDisplayName = firebaseUser.displayName ?? "";
+      final google = firebaseUser.providerData.where((p) => p.providerId == 'google.com').firstOrNull;
+      final googleDisplayName = firebaseUser.displayName ?? google?.displayName ?? "";
       final names = googleDisplayName.split(" ");
       String firstName = "";
       String lastName = "";
@@ -368,11 +383,11 @@ class AuthState extends ChangeNotifier {
 
       final appUser = AppUser(
         uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName ?? "New User",
+        displayName: googleDisplayName,
         firstName: firstName,
         lastName: lastName,
-        searchName: (firebaseUser.displayName ?? "new user").toLowerCase(),
-        profilePictureURL: firebaseUser.photoURL,
+        searchName: googleDisplayName.toLowerCase(),
+        profilePictureURL: firebaseUser.photoURL ?? result.photoUrl,
         platform: isIOS ? "iOS" : "Android",
         appVersion: packageInfo.version,
         dateCreated: DateTime.now(),
@@ -383,18 +398,24 @@ class AuthState extends ChangeNotifier {
       await _userState.createUser(appUser: appUser);
 
       if (isNewUser) {
-        _analytics.track(AnalyticsEvent.signUp, props: {
-          AnalyticsProp.method: 'google',
-          AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-          AnalyticsProp.source: ?source,
-          AnalyticsProp.gateSource: ?gateSource,
-        });
+        _analytics.track(
+          AnalyticsEvent.signUp,
+          props: {
+            AnalyticsProp.method: 'google',
+            AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
+            AnalyticsProp.source: ?source,
+            AnalyticsProp.gateSource: ?gateSource,
+          },
+        );
       } else {
-        _analytics.track(AnalyticsEvent.signIn, props: {
-          AnalyticsProp.method: 'google',
-          AnalyticsProp.source: ?source,
-          AnalyticsProp.gateSource: ?gateSource,
-        });
+        _analytics.track(
+          AnalyticsEvent.signIn,
+          props: {
+            AnalyticsProp.method: 'google',
+            AnalyticsProp.source: ?source,
+            AnalyticsProp.gateSource: ?gateSource,
+          },
+        );
       }
 
       // Load essential user data after successful authentication

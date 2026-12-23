@@ -1,3 +1,5 @@
+import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -142,10 +144,9 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                                   const SizedBox(width: 4),
                                   Text(
                                     'FASTEST',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(color: context.colors.stravaOrange),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall?.copyWith(color: context.colors.stravaOrange),
                                   ),
                                 ],
                               ),
@@ -165,26 +166,16 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                           ConnectWithStravaButton(
                             onPressed: () async {
                               _trackAnswer(AnalyticsResponse.yes);
-                              final authRepo = context.read<AuthRepository>();
-                              print(
-                                  "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId: ${authRepo.currentUserId}");
 
-                              await authRepo.signInAnonymously();
-                              print(
-                                  "🎯 ~ _MunroQuestionScreenState ~ authRepo.currentUserId after signInAnonymously: ${authRepo.currentUserId}");
+                              final connectionStatus = await context.read<OnboardingState>().connectWithStrava();
 
-                              await OnboardingSignInBottomSheet.show(context);
-                              // final connectionStatus = await context
-                              //     .read<OnboardingState>()
-                              //     .connectWithStrava();
-
-                              // if (connectionStatus ==
-                              //     StravaConnectionStatus.connected) {
-                              //   if (context.mounted) {
-                              //     Navigator.of(context).pushReplacementNamed(
-                              //         OnboardingStravaConnectedScreen.route);
-                              //   }
-                              // } else {}
+                              if (connectionStatus == StravaConnectionStatus.connected) {
+                                if (context.mounted) {
+                                  Navigator.of(context).pushReplacementNamed(
+                                    OnboardingStravaConnectedScreen.route,
+                                  );
+                                }
+                              } else {}
                             },
                           ),
                         ],

@@ -88,13 +88,18 @@ class OnboardingState extends ChangeNotifier {
 
   Future<StravaConnectionStatus> connectWithStrava() async {
     // Create annonymous account
-    final authResult = await _authState.signInAnonymously();
-    if (!authResult.success) {
-      _logger.error("Failed to create anonymous account");
-      return StravaConnectionStatus.error;
+    String? userId = _authState.currentUserId;
+
+    if (_authState.currentUserId == null) {
+      final authResult = await _authState.signInAnonymously();
+      if (!authResult.success) {
+        _logger.error("Failed to create anonymous account");
+        return StravaConnectionStatus.error;
+      }
+      userId = _authState.currentUserId;
     }
 
-    return _stravaState.connectWithStrava(userId: authResult.userId ?? "");
+    return _stravaState.connectWithStrava(userId: userId ?? "");
   }
 
   void nextPage() {

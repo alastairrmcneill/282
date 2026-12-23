@@ -82,7 +82,7 @@ class AuthRepository {
 
   // ---- Google Sign In ----
 
-  Future<OAuthCredential> getGoogleCredential() async {
+  Future<({OAuthCredential credential, String? photoUrl})> getGoogleCredential() async {
     if (!_googleSignIn.supportsAuthenticate()) {
       throw Exception(
         "Platform doesn't support authenticate(). Use platform-specific sign-in method.",
@@ -97,7 +97,7 @@ class AuthRepository {
       idToken: googleAuth.idToken,
     );
 
-    return credential;
+    return (credential: credential, photoUrl: googleUser.photoUrl);
   }
 
   // Annonymous Sign In

@@ -6,7 +6,6 @@ import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
-import 'package:two_eight_two/screens/strava/helpers/match_strava_activity.dart';
 import 'package:two_eight_two/screens/strava/widgets/widgets.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -15,14 +14,73 @@ class StravaScanningScreen extends StatelessWidget {
 
   const StravaScanningScreen({super.key});
 
+  Future<void> _saveSelectedMatches(BuildContext context, StravaState stravaState) async {
+    final authState = context.read<AuthState>();
+    final munroCompletionState = context.read<MunroCompletionState>();
+
+    // Already signed in when retrying after a failed save.
+    if (authState.isAnonymous) {
+      var signedIn = false;
+      await OnboardingSignInBottomSheet.show(
+        context,
+        onSuccess: (sheetContext, _) async {
+          signedIn = true;
+          Navigator.of(sheetContext).pop();
+        },
+      );
+      if (!signedIn || !context.mounted) return;
+    }
+
+    // An existing account may already have completions.
+    await munroCompletionState.loadUserMunroCompletions();
+    final existingCompletions = munroCompletionState.munroCompletions;
+    if (!context.mounted) return;
+
+    if (munroCompletionState.status != MunroCompletionsStatus.error) {
+      final completions = stravaState.selectedMatches.map((match) {
+        final activity = match.stravaActivity;
+        return MunroCompletion(
+          munroId: match.munro.id,
+          completionDate: activity.startDate,
+          dateTimeCompleted: activity.startDate,
+          userId: authState.currentUserId ?? '',
+          completionDuration: activity.durationS == null ? null : Duration(seconds: activity.durationS!.toInt()),
+          completionStartTime: TimeOfDay.fromDateTime(activity.startDate),
+        );
+      }).toList();
+
+      final toAdd = completions
+          .where(
+            (candidate) => !existingCompletions.any(
+              (logged) =>
+                  logged.munroId == candidate.munroId &&
+                  DateUtils.isSameDay(
+                    logged.completionDate ?? logged.dateTimeCompleted,
+                    candidate.completionDate ?? candidate.dateTimeCompleted,
+                  ),
+            ),
+          )
+          .toList();
+
+      if (toAdd.isNotEmpty) {
+        await munroCompletionState.addBulkCompletions(munroCompletions: toAdd);
+        if (!context.mounted) return;
+      }
+    }
+
+    if (munroCompletionState.status == MunroCompletionsStatus.error) {
+      showSnackBar(context, munroCompletionState.error.message);
+      return;
+    }
+
+    Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
+  }
+
   Widget _scanningProgressState(BuildContext context, StravaState stravaState) {
     final munroCompletionState = context.read<MunroCompletionState>();
-    final userState = context.read<UserState>();
     final activitiesCount = stravaState.activities.length;
     final activitiesScannedCount = stravaState.activitiesScannedCount;
     final munroMatches = stravaState.matches;
-
-    final userId = userState.currentUser?.uid;
 
     return Padding(
       padding: const EdgeInsets.only(left: 16, right: 16, top: 32),
@@ -46,9 +104,9 @@ class StravaScanningScreen extends StatelessWidget {
               Text(
                 '${munroMatches.length}',
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                      color: context.colors.accent,
-                      fontSize: 72,
-                    ),
+                  color: context.colors.accent,
+                  fontSize: 72,
+                ),
               ),
               const SizedBox(width: 8),
               Padding(
@@ -109,31 +167,7 @@ class StravaScanningScreen extends StatelessWidget {
             disabled:
                 stravaState.scanningStatus != StravaScanningStatus.completed || stravaState.selectedMatches.isEmpty,
             height: 56,
-            onPressed: () async {
-              await OnboardingSignInBottomSheet.show(context);
-
-              // List<MunroCompletion> completions = [];
-
-              // for (StravaMunroMatch match in stravaState.selectedMatches) {
-              //   final completion = MunroCompletion(
-              //     munroId: match.munro.id,
-              //     completionDate: match.stravaActivity.startDate,
-              //     dateTimeCompleted: match.stravaActivity.startDate,
-              //     userId: userId ?? '',
-              //     completionDuration: match.stravaActivity.durationS == null
-              //         ? null
-              //         : Duration(seconds: match.stravaActivity.durationS!.toInt()),
-              //     completionStartTime: TimeOfDay.fromDateTime(match.stravaActivity.startDate),
-              //   );
-              //   completions.add(completion);
-              // }
-
-              // await munroCompletionState.addBulkCompletions(munroCompletions: completions);
-
-              // if (context.mounted) {
-              //   Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
-              // }
-            },
+            onPressed: () => _saveSelectedMatches(context, stravaState),
             child: Text("Add ${stravaState.selectedMatches.length} to my map"),
           ),
           const SizedBox(height: 16),

@@ -32,11 +32,17 @@ Deno.serve(async (req) => {
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       );
 
-      await supabase.from("jobs").insert({
+      const { error } = await supabase.from("jobs").insert({
         job_type: "strava_webhook_activity",
         payload: event,
       });
+      if (error) {
+        console.error("Failed to queue Strava event:", error);
+        return new Response("Failed to queue event", { status: 500 });
+      }
     }
+
+    return new Response("ok");
   }
 
   return new Response("Method Not Allowed", { status: 405 });

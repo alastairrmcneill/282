@@ -32,7 +32,19 @@ class UserState extends ChangeNotifier {
     _status = UserStatus.loading;
     notifyListeners();
     try {
-      await userRepository.create(appUser: appUser);
+      final existing = await userRepository.readUserFromUid(uid: appUser.uid ?? "");
+      if (existing != null && existing.signInMethod == 'anonymous' && appUser.signInMethod != 'anonymous') {
+        await userRepository.update(
+          appUser: existing.copyWith(
+            firstName: appUser.firstName,
+            lastName: appUser.lastName,
+            profilePictureURL: appUser.profilePictureURL,
+            signInMethod: appUser.signInMethod,
+          ),
+        );
+      } else {
+        await userRepository.create(appUser: appUser);
+      }
       _status = UserStatus.loaded;
       notifyListeners();
     } catch (error, stackTrace) {

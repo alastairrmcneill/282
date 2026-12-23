@@ -80,6 +80,10 @@ void main() {
     });
 
     group('createUser', () {
+      setUp(() {
+        when(mockUserRepository.readUserFromUid(uid: anyNamed('uid'))).thenAnswer((_) async => null);
+      });
+
       test('should create user successfully and update status', () async {
         // Arrange
         final newUser = sampleUsers[0];
@@ -92,6 +96,21 @@ void main() {
         expect(userState.status, UserStatus.loaded);
         verify(mockUserRepository.create(appUser: newUser)).called(1);
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
+      });
+
+      test('should replace guest details when a guest signs in', () async {
+        final guest = sampleUsers[1].copyWith(firstName: 'Guest', lastName: 'Guest', signInMethod: 'anonymous');
+        when(mockUserRepository.readUserFromUid(uid: anyNamed('uid'))).thenAnswer((_) async => guest);
+
+        await userState.createUser(appUser: sampleUsers[0].copyWith(uid: guest.uid));
+
+        final updated =
+            verify(mockUserRepository.update(appUser: captureAnyNamed('appUser'))).captured.single as AppUser;
+        expect(updated.firstName, 'John');
+        expect(updated.signInMethod, 'google sign in');
+        expect(updated.profileVisibility, Privacy.private);
+        expect(updated.bio, guest.bio);
+        verifyNever(mockUserRepository.create(appUser: anyNamed('appUser')));
       });
 
       test('should handle error during user creation', () async {

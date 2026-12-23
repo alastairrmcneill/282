@@ -5,13 +5,13 @@ import 'package:provider/provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/screens/screens.dart';
 
 class AppleSignInButton extends StatelessWidget {
   final SignInWithAppleButtonStyle? style;
+  final Future<void> Function(BuildContext, String) onSuccess;
   final void Function(String)? onError;
   final String? gateSource;
-  const AppleSignInButton({super.key, this.style, this.onError, this.gateSource});
+  const AppleSignInButton({super.key, this.style, required this.onSuccess, this.onError, this.gateSource});
 
   @override
   Widget build(BuildContext context) {
@@ -23,21 +23,14 @@ class AppleSignInButton extends StatelessWidget {
         onPressed: () async {
           context.read<AppHaptics>().success();
           final authResult = await context.read<AuthState>().signInWithApple(
-              source: gateSource != null ? AnalyticsSource.inAppOnboarding : null, gateSource: gateSource);
-          if (authResult.success && authResult.showOnboarding && authResult.userId != null) {
-            Navigator.pushNamed(
-              context,
-              InAppOnboardingScreen.route,
-              arguments: InAppOnboardingScreenArgs(userId: authResult.userId!, gateSource: gateSource),
-            );
-          } else if (authResult.success) {
-            // Load munro completions before navigating to home
-            await context.read<MunroCompletionState>().loadUserMunroCompletions();
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              HomeScreen.route,
-              (route) => false,
-            );
+            source: gateSource != null ? AnalyticsSource.inAppOnboarding : null,
+            gateSource: gateSource,
+          );
+
+          if (!context.mounted) return;
+
+          if (authResult.success && authResult.userId != null) {
+            await onSuccess(context, authResult.userId!);
           } else if (!authResult.canceled) {
             onError?.call('Sign in failed. Please try again.');
           }

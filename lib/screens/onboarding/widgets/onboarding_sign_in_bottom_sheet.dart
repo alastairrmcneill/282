@@ -7,15 +7,34 @@ import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class OnboardingSignInBottomSheet extends StatelessWidget {
-  const OnboardingSignInBottomSheet({super.key});
+  final Future<void> Function(BuildContext, String) onSuccess;
+  const OnboardingSignInBottomSheet({super.key, required this.onSuccess});
 
   static Future<void> show(
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    required Future<void> Function(BuildContext, String) onSuccess,
+  }) async {
     await showAppBottomSheet(
       context: context,
-      builder: (context) => OnboardingSignInBottomSheet(),
+      builder: (context) => OnboardingSignInBottomSheet(onSuccess: onSuccess),
     );
+  }
+
+  Future<void> _continueWithEmail(BuildContext context, {required bool logIn}) async {
+    String? userId;
+    Future<void> closeScreen(BuildContext screenContext, String id) async {
+      userId = id;
+      Navigator.of(screenContext).pop();
+    }
+
+    await Navigator.pushNamed(
+      context,
+      logIn ? LoginScreen.route : SignUpScreen.route,
+      arguments: logIn ? LoginScreenArgs(onSuccess: closeScreen) : SignUpScreenArgs(onSuccess: closeScreen),
+    );
+
+    // Run with the sheet's context, the same as the Apple and Google buttons.
+    if (userId != null && context.mounted) await onSuccess(context, userId!);
   }
 
   @override
@@ -41,25 +60,30 @@ class OnboardingSignInBottomSheet extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        AppleSignInButton(),
+        AppleSignInButton(
+          onSuccess: onSuccess,
+        ),
         const SizedBox(height: 12),
-        GoogleSignInButton(),
+        GoogleSignInButton(
+          onSuccess: onSuccess,
+        ),
         const SizedBox(height: 12),
         CtaButton(
           backgroundColor: context.colors.authButtonBackground,
           foregroundColor: context.colors.authButtonText,
           borderColor: context.colors.authButtonBorder,
-          onPressed: () {
-            // Go to sign in screen
-            Navigator.pushNamed(context, SignUpScreen.route);
-          },
+          onPressed: () => _continueWithEmail(context, logIn: false),
           child: AuthButtonLabel(
             icon: Icon(PhosphorIconsRegular.envelope, size: 22, color: context.colors.authButtonText),
             label: 'Continue with email',
           ),
         ),
+        TextButton(
+          onPressed: () => _continueWithEmail(context, logIn: true),
+          child: const Text('Already have an account? Log in'),
+        ),
         const SizedBox(height: 16),
-        ConsentText(),
+        const ConsentText(),
         const SizedBox(height: 24),
       ],
     );

@@ -69,11 +69,12 @@ class AppRouter {
           settings: settings,
         );
       case LoginScreen.route:
-        final args = settings.arguments as LoginScreenArgs?;
+        final args = settings.arguments as LoginScreenArgs;
         return MaterialPageRoute(
           builder: (_) => LoginScreen(
-            fromOnboarding: args?.fromOnboarding ?? false,
-            gateSource: args?.gateSource,
+            fromOnboarding: args.fromOnboarding,
+            gateSource: args.gateSource,
+            onSuccess: args.onSuccess,
           ),
           settings: settings,
         );
@@ -247,11 +248,12 @@ class AppRouter {
           settings: settings,
         );
       case SignUpScreen.route:
-        final args = settings.arguments as SignUpScreenArgs?;
+        final args = settings.arguments as SignUpScreenArgs;
         return MaterialPageRoute(
           builder: (_) => SignUpScreen(
-            fromOnboarding: args?.fromOnboarding ?? false,
-            gateSource: args?.gateSource,
+            fromOnboarding: args.fromOnboarding,
+            gateSource: args.gateSource,
+            onSuccess: args.onSuccess,
           ),
           settings: settings,
         );

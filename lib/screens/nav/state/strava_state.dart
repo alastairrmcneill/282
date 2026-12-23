@@ -38,7 +38,7 @@ class StravaState extends ChangeNotifier {
   Future<StravaConnectionStatus> getStravaConnectionStatus({required String userId}) async {
     try {
       final stravaConnection = await _stravaConnectionsRepository.stravaConnectionForUser(userId: userId);
-      print("🎯 ~ StravaState ~ getStravaConnectionStatus ~ stravaConnection: $stravaConnection");
+      print("🎯 ~ StravaState ~ getStravaConnectionStatus ~ stravaConnection: ${stravaConnection?.toJSON()}");
       _connectionStatus = stravaConnection != null && stravaConnection.revokedAt == null
           ? StravaConnectionStatus.connected
           : StravaConnectionStatus.disconnected;
@@ -100,7 +100,7 @@ class StravaState extends ChangeNotifier {
     final matchingConfig = await _stravaMatchingConfigRepository.getStravaMatchingConfig();
 
     for (StravaActivity activity in _activities) {
-      await Future.delayed(const Duration(milliseconds: 20));
+      await Future.delayed(const Duration(milliseconds: 10));
       final matches = matchStravaActivity(
         activity: activity,
         config: matchingConfig,

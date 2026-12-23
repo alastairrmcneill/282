@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
+import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/screens/onboarding_notifications_screen.dart';
@@ -216,7 +217,10 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                         Navigator.pushNamed(
                           context,
                           SignUpScreen.route,
-                          arguments: const SignUpScreenArgs(fromOnboarding: true),
+                          arguments: const SignUpScreenArgs(
+                            fromOnboarding: true,
+                            onSuccess: navigateAfterOnboardingSignIn,
+                          ),
                         );
                       },
                       child: const Text(
@@ -253,7 +257,10 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                                 Navigator.pushNamed(
                                   context,
                                   LoginScreen.route,
-                                  arguments: const LoginScreenArgs(fromOnboarding: true),
+                                  arguments: const LoginScreenArgs(
+                            fromOnboarding: true,
+                            onSuccess: navigateAfterOnboardingSignIn,
+                          ),
                                 );
                               },
                           ),

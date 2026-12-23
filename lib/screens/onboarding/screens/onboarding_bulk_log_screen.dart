@@ -3,6 +3,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/screens/bulk_munro_updates/widgets/widgets.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 import 'package:two_eight_two/screens/nav/home_screen.dart';
@@ -184,7 +185,7 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
       // Navigate to home screen
       Navigator.pushNamed(context, HomeScreen.route);
     } else {
-      await OnboardingSignInBottomSheet.show(context);
+      await OnboardingSignInBottomSheet.show(context, onSuccess: navigateAfterSignIn);
     }
   }
 

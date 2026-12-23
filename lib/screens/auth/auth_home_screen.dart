@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
+import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -36,9 +37,10 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
-                  image: AssetImage("assets/images/login_background1.png"),
-                  fit: BoxFit.cover,
-                  alignment: Alignment.bottomCenter),
+                image: AssetImage("assets/images/login_background1.png"),
+                fit: BoxFit.cover,
+                alignment: Alignment.bottomCenter,
+              ),
             ),
           ),
           SafeArea(
@@ -57,9 +59,10 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                         children: [
                           Container(
                             decoration: BoxDecoration(
-                                border: Border.all(width: 0.3, color: Colors.black54),
-                                color: Colors.white,
-                                shape: BoxShape.circle),
+                              border: Border.all(width: 0.3, color: Colors.black54),
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
                             child: IconButton(
                               constraints: const BoxConstraints(),
                               padding: const EdgeInsets.all(2),
@@ -91,9 +94,18 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                       ), // Not centered
                     ),
                     const SizedBox(height: 30),
-                    AppleSignInButton(style: SignInWithAppleButtonStyle.white, gateSource: widget.gateSource),
+                    AppleSignInButton(
+                      style: SignInWithAppleButtonStyle.white,
+                      gateSource: widget.gateSource,
+                      onSuccess: (context, userId) =>
+                          navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
+                    ),
                     const SizedBox(height: 20),
-                    GoogleSignInButton(gateSource: widget.gateSource),
+                    GoogleSignInButton(
+                      gateSource: widget.gateSource,
+                      onSuccess: (context, userId) =>
+                          navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
+                    ),
                     const SizedBox(height: 15),
                     const TextDivider(text: "or", color: Colors.white),
                     const SizedBox(height: 15),
@@ -115,7 +127,10 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                               ..onTap = () {
                                 Navigator.of(context).pushNamed(
                                   LoginScreen.route,
-                                  arguments: LoginScreenArgs(gateSource: widget.gateSource),
+                                  arguments: LoginScreenArgs(
+                                    gateSource: widget.gateSource,
+                                    onSuccess: (context, userId) => navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
+                                  ),
                                 );
                               },
                           ),

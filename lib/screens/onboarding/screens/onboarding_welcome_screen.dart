@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/repos/repos.dart';
+import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
+import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -191,41 +194,43 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
                     const SizedBox(height: 32),
                     // Stats row
                     AnimatedBuilder(
-                        animation: _subtitleAnimation,
-                        builder: (context, child) {
-                          return Transform.translate(
-                            offset: Offset(0, 30 * (1 - _subtitleAnimation.value)),
-                            child: Opacity(
-                              opacity: _subtitleAnimation.value,
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: Column(
-                          children: [
-                            Divider(
-                              color: AppColors.light.divider.withOpacity(0.5),
-                              thickness: 0.8,
-                            ),
-                            SizedBox(height: 16),
-                            Row(
-                              children: [
-                                buildStatItem('282', 'Munros'),
-                                const SizedBox(width: 24),
-                                buildStatItem((onboardingState.totals?.totalMunroCompletions ?? 0).shortenedThousands(),
-                                    'summits logged'),
-                                const SizedBox(width: 24),
-                                buildStatItem(
-                                    (onboardingState.totals?.totalUsers ?? 0).shortenedThousands(), 'baggers'),
-                              ],
-                            ),
-                            SizedBox(height: 16),
-                            Divider(
-                              color: AppColors.light.divider.withOpacity(0.5),
-                              thickness: 0.8,
-                            ),
-                          ],
-                        )),
+                      animation: _subtitleAnimation,
+                      builder: (context, child) {
+                        return Transform.translate(
+                          offset: Offset(0, 30 * (1 - _subtitleAnimation.value)),
+                          child: Opacity(
+                            opacity: _subtitleAnimation.value,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Column(
+                        children: [
+                          Divider(
+                            color: AppColors.light.divider.withOpacity(0.5),
+                            thickness: 0.8,
+                          ),
+                          SizedBox(height: 16),
+                          Row(
+                            children: [
+                              buildStatItem('282', 'Munros'),
+                              const SizedBox(width: 24),
+                              buildStatItem(
+                                (onboardingState.totals?.totalMunroCompletions ?? 0).shortenedThousands(),
+                                'summits logged',
+                              ),
+                              const SizedBox(width: 24),
+                              buildStatItem((onboardingState.totals?.totalUsers ?? 0).shortenedThousands(), 'baggers'),
+                            ],
+                          ),
+                          SizedBox(height: 16),
+                          Divider(
+                            color: AppColors.light.divider.withOpacity(0.5),
+                            thickness: 0.8,
+                          ),
+                        ],
+                      ),
+                    ),
                     const SizedBox(height: 32),
                     // Button
                     AnimatedBuilder(
@@ -273,7 +278,13 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
                           );
                         },
                         child: TextButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.pushNamed(
+                              context,
+                              LoginScreen.route,
+                              arguments: const LoginScreenArgs(onSuccess: navigateAfterSignIn),
+                            );
+                          },
                           child: Text(
                             "I already have an account",
                             style: TextStyle(
