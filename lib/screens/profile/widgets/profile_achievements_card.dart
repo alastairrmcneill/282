@@ -104,6 +104,8 @@ class _AchievementsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
+      // Otherwise it attaches to the tab's PrimaryScrollController, which drives the outer profile scroll view
+      primary: false,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
