@@ -545,6 +545,7 @@ class AuthState extends ChangeNotifier {
       await _analytics.track(AnalyticsEvent.deleteAccount);
 
       await _userState.deleteUser(appUser: appUser);
+      if (_userState.status == UserStatus.error) throw Exception(_userState.error.message);
       await _authRepo.deleteAuthUser();
       await _analytics.reset();
       _status = AuthStatus.initial;

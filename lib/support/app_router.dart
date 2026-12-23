@@ -344,11 +344,17 @@ class AppRouter {
 
       case SettingsScreen.route:
         return MaterialPageRoute(
+          builder: (_) => const SettingsScreen(),
+          settings: settings,
+        );
+
+      case ConnectionsSettingsScreen.route:
+        return MaterialPageRoute(
           builder: (context) {
             context.read<StravaState>().getStravaConnectionStatus(
                   userId: context.read<UserState>().currentUser?.uid ?? '',
                 );
-            return const SettingsScreen();
+            return const ConnectionsSettingsScreen();
           },
           settings: settings,
         );

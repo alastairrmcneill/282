@@ -12,4 +12,9 @@ class StravaConnectionsRepository {
     final response = await _table.select().eq(StravaConnectionFields.userId, userId).maybeSingle();
     return response != null ? StravaConnection.fromJSON(response) : null;
   }
+
+  // Revokes access with Strava and deletes the stored Strava data.
+  Future<void> disconnect() async {
+    await _db.functions.invoke('strava-disconnect');
+  }
 }

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { handleDeauthorisation } from "../_shared/strava-deletion.ts";
 // A shared secret only you and Strava know — pick any string, you'll reuse it in step 4
 const VERIFY_TOKEN = Deno.env.get("STRAVA_VERIFY_TOKEN") ?? "STRAVA_TEST_TOKEN";
 console.log("🎯 ~ VERIFY_TOKEN:", VERIFY_TOKEN);
@@ -26,12 +27,22 @@ Deno.serve(async (req) => {
     const event = await req.json();
     console.log("Strava webhook event:", JSON.stringify(event));
 
-    if (event.aspect_type === "create" || event.aspect_type === "update") { // TODO find way of handling removing account from strava side. Comes through as an update {"aspect_type":"update","event_time":1787205955,"object_id":13865404,"object_type":"athlete","owner_id":13865404,"subscription_id":365010,"updates":{"authorized":"false"}}
-      const supabase = createClient(
-        Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      );
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
 
+    if (event.object_type === "athlete") {
+      if (String(event.updates?.authorized) === "false") {
+        try {
+          await handleDeauthorisation(supabase, event.owner_id);
+        } catch (e) {
+          // Strava retries on a non-200.
+          console.error("Failed to handle Strava deauthorisation:", e);
+          return new Response("Failed to handle event", { status: 500 });
+        }
+      }
+    } else if (event.aspect_type === "create" || event.aspect_type === "update") {
       const { error } = await supabase.from("jobs").insert({
         job_type: "strava_webhook_activity",
         payload: event,

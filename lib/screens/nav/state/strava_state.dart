@@ -28,7 +28,10 @@ class StravaState extends ChangeNotifier {
   List<StravaMunroMatch> _matches = [];
   List<StravaMunroMatch> _selectedMatches = [];
 
+  StravaConnection? _connection;
+
   StravaConnectionStatus get connectionStatus => _connectionStatus;
+  StravaConnection? get connection => _connection;
   StravaScanningStatus get scanningStatus => _scanningStatus;
   List<StravaActivity> get activities => _activities;
   int get activitiesScannedCount => _activitiesScannedCount;
@@ -38,10 +41,9 @@ class StravaState extends ChangeNotifier {
   Future<StravaConnectionStatus> getStravaConnectionStatus({required String userId}) async {
     try {
       final stravaConnection = await _stravaConnectionsRepository.stravaConnectionForUser(userId: userId);
-      print("🎯 ~ StravaState ~ getStravaConnectionStatus ~ stravaConnection: ${stravaConnection?.toJSON()}");
-      _connectionStatus = stravaConnection != null && stravaConnection.revokedAt == null
-          ? StravaConnectionStatus.connected
-          : StravaConnectionStatus.disconnected;
+      final isConnected = stravaConnection != null && stravaConnection.revokedAt == null;
+      _connection = isConnected ? stravaConnection : null;
+      _connectionStatus = isConnected ? StravaConnectionStatus.connected : StravaConnectionStatus.disconnected;
       notifyListeners();
     } catch (error, stackTrace) {
       _logger.error(error.toString(), stackTrace: stackTrace);
@@ -89,8 +91,20 @@ class StravaState extends ChangeNotifier {
 
   Future<void> startHistoricalScan() async {
     _scanningStatus = StravaScanningStatus.loading;
+    _clearScan();
     notifyListeners();
 
+    try {
+      await _scanHistory();
+      _scanningStatus = StravaScanningStatus.completed;
+    } catch (error, stackTrace) {
+      _logger.error('Strava history scan failed', error: error, stackTrace: stackTrace);
+      _scanningStatus = StravaScanningStatus.error;
+    }
+    notifyListeners();
+  }
+
+  Future<void> _scanHistory() async {
     final response = await Supabase.instance.client.functions.invoke('strava-scan-activities');
 
     _activities = (response.data as List<dynamic>).map((r) => StravaActivity.fromJSON(r)).toList();
@@ -112,9 +126,28 @@ class StravaState extends ChangeNotifier {
       _activitiesScannedCount++;
       notifyListeners();
     }
+  }
 
-    _scanningStatus = StravaScanningStatus.completed;
+  void _clearScan() {
+    _activities = [];
+    _activitiesScannedCount = 0;
+    _matches = [];
+    _selectedMatches = [];
+  }
+
+  Future<bool> disconnect() async {
+    try {
+      await _stravaConnectionsRepository.disconnect();
+    } catch (error, stackTrace) {
+      _logger.error('Failed to disconnect Strava', error: error, stackTrace: stackTrace);
+      return false;
+    }
+    _connection = null;
+    _clearScan();
+    _scanningStatus = StravaScanningStatus.initial;
+    _connectionStatus = StravaConnectionStatus.disconnected;
     notifyListeners();
+    return true;
   }
 
   void toggleMatchSelection(StravaMunroMatch match) {

@@ -9,7 +9,6 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/settings/screens/screens.dart';
-import 'package:two_eight_two/screens/settings/widgets/strava_historical_scan_list_item.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/contact_support.dart';
 import 'package:two_eight_two/support/legal_urls.dart';
@@ -35,10 +34,18 @@ class SettingsScreen extends StatelessWidget {
           SettingsGroup(
             title: 'Connect',
             children: [
-              StravaConnectListItem(userId: user!.uid!),
+              ListTile(
+                onTap: () {
+                  context.read<AppHaptics>().selection();
+
+                  Navigator.of(context).pushNamed(ConnectionsSettingsScreen.route);
+                },
+                title: const Text("Connections"),
+                leading: Icon(PhosphorIconsRegular.plugsConnected, color: context.colors.accent),
+                trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
+              ),
             ],
           ),
-          StravaHistoricalScanListItem(),
           SettingsGroup(
             title: 'Account',
             children: [
@@ -225,8 +232,18 @@ class SettingsScreen extends StatelessWidget {
                     context,
                     message: "Are you sure you want to delete account and all associated data?",
                     onConfirm: () async {
-                      await context.read<AuthState>().deleteUser(user!);
+                      // Revoke with Strava first, while the user can still authenticate.
+                      final stravaState = context.read<StravaState>();
+                      final authState = context.read<AuthState>();
+                      final stravaStatus = await stravaState.getStravaConnectionStatus(userId: user!.uid!);
+                      if (stravaStatus == StravaConnectionStatus.connected) await stravaState.disconnect();
+
+                      final result = await authState.deleteUser(user);
                       if (!context.mounted) return;
+                      if (!result.success) {
+                        showSnackBar(context, "Couldn't delete your account. Please try again.");
+                        return;
+                      }
                       context.read<MunroCompletionState>().reset();
                       context.read<SavedListState>().reset();
                       Navigator.of(context).pushReplacementNamed(HomeScreen.route);

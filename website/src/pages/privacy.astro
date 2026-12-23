@@ -54,11 +54,13 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
       </p>
       <h3>What we collect</h3>
       <p>
-        With your permission (the <code>activity:read</code> scope), 282 reads your Strava athlete
+        With your permission (the <code>activity:read_all</code> scope), 282 reads your Strava athlete
         ID and your activities: name, sport type, date and start time, elapsed time, distance,
         elevation and the recording device. It also reads each activity's route, but only uses it
         to check which Munros it passed. The route and start/end locations are never stored.
-        Activities you've set to "Only You" on Strava are not visible to 282. Your Strava access
+        This includes activities
+        you've set to "Only You" on Strava, because many hill days are recorded that way. They are
+        only used to find Munros and are shown only to you. Your Strava access
         tokens are stored encrypted.
       </p>
       <h3>How we collect it</h3>
@@ -83,8 +85,8 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
       </p>
       <h3>Seeing your data, withdrawing consent and deletion</h3>
       <p>
-        You can see everything 282 currently holds from Strava in Settings → Your Strava data. You
-        can withdraw consent at any time by tapping Disconnect from Strava in Settings, or by
+        You
+        can withdraw consent at any time by tapping Disconnect from Strava in Settings → Connections, or by
         revoking 282 in your
         <a href="https://www.strava.com/settings/apps" rel="noopener">Strava settings</a>. Either
         way, 282 permanently deletes all data it obtained from Strava for you, usually immediately

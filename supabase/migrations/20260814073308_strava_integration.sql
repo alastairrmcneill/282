@@ -7,7 +7,7 @@ create table public.strava_connections (
   token_expires_at timestamptz not null,
   scope text not null,
   connected_at timestamptz not null default now(),
-  revoked_at timestamptz null,
+  revoked_at timestamptz null
 );
 
 -- Activity summaries pulled from Strava, and the outcome of matching

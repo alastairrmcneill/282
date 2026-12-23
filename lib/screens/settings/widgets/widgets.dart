@@ -1,2 +1,3 @@
 export 'settings_group.dart';
-export 'strava_connect_list_item.dart';
+export 'strava_connection_section.dart';
+export 'strava_disconnect_tile.dart';
