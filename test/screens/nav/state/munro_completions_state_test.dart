@@ -27,6 +27,9 @@ void main() {
   late List<MunroCompletion> sampleMunroCompletions;
   late AppUser sampleUser;
 
+  Future<List<MunroCompletion>> returnCreated(Invocation invocation) async =>
+      invocation.positionalArguments.first as List<MunroCompletion>;
+
   setUp(() {
     // Sample user for testing
     sampleUser = AppUser(
@@ -191,7 +194,7 @@ void main() {
             dateTimeCompleted: DateTime(2024, 8, 1, 15, 30),
           ),
         ];
-        when(mockMunroCompletionsRepository.create(any)).thenAnswer((_) async => {});
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer(returnCreated);
 
         // Act
         await munroCompletionState.addBulkCompletions(munroCompletions: newCompletions);
@@ -222,7 +225,7 @@ void main() {
             dateTimeCompleted: DateTime(2024, 9, 1, 10, 0),
           ),
         ];
-        when(mockMunroCompletionsRepository.create(any)).thenAnswer((_) async => {});
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer(returnCreated);
 
         // Act
         await munroCompletionState.addBulkCompletions(munroCompletions: newCompletions);
@@ -284,7 +287,7 @@ void main() {
         final munroIds = [10, 11, 12];
         final summitDateTime = DateTime(2024, 10, 5, 14, 30);
         final postId = 'post5';
-        when(mockMunroCompletionsRepository.create(any)).thenAnswer((_) async => {});
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer(returnCreated);
 
         // Act
         await munroCompletionState.markMunrosAsCompleted(
@@ -302,11 +305,35 @@ void main() {
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
 
+      test('should keep the database ids so a new completion can be removed', () async {
+        // Arrange
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer((invocation) async {
+          final completions = invocation.positionalArguments.first as List<MunroCompletion>;
+          return completions.map((c) => c.copyWith(id: 'db-${c.munroId}')).toList();
+        });
+        when(mockMunroCompletionsRepository.delete(
+          munroCompletionId: anyNamed('munroCompletionId'),
+        )).thenAnswer((_) async {});
+
+        // Act
+        await munroCompletionState.markMunrosAsCompleted(
+          munroIds: [10, 11],
+          dateTimeCompleted: DateTime(2024, 10, 5),
+        );
+        await munroCompletionState.removeMunroCompletion(
+          munroCompletion: munroCompletionState.munroCompletions.first,
+        );
+
+        // Assert
+        verify(mockMunroCompletionsRepository.delete(munroCompletionId: 'db-10')).called(1);
+        expect(munroCompletionState.completedMunroIds, {11});
+      });
+
       test('should mark munros as completed without postId', () async {
         // Arrange
         final munroIds = [20, 21];
         final summitDateTime = DateTime(2024, 11, 10, 9, 15);
-        when(mockMunroCompletionsRepository.create(any)).thenAnswer((_) async => {});
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer(returnCreated);
 
         // Act
         await munroCompletionState.markMunrosAsCompleted(
@@ -366,7 +393,7 @@ void main() {
 
         final munroIds = [25];
         final summitDateTime = DateTime(2024, 12, 1, 12, 0);
-        when(mockMunroCompletionsRepository.create(any)).thenAnswer((_) async => {});
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer(returnCreated);
 
         // Act
         await munroCompletionState.markMunrosAsCompleted(
@@ -930,7 +957,7 @@ void main() {
         munroCompletionState.reset();
         final emptyMunroIds = <int>[];
         final summitDateTime = DateTime.now();
-        when(mockMunroCompletionsRepository.create(any)).thenAnswer((_) async => {});
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer(returnCreated);
 
         // Act
         await munroCompletionState.markMunrosAsCompleted(
@@ -1001,7 +1028,7 @@ void main() {
             dateTimeCompleted: DateTime.now(),
           ),
         ];
-        when(mockMunroCompletionsRepository.create(any)).thenAnswer((_) async => {});
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer(returnCreated);
 
         bool notified = false;
         munroCompletionState.addListener(() => notified = true);
@@ -1015,7 +1042,7 @@ void main() {
 
       test('should notify listeners when marking munros as completed', () async {
         // Arrange
-        when(mockMunroCompletionsRepository.create(any)).thenAnswer((_) async => {});
+        when(mockMunroCompletionsRepository.create(any)).thenAnswer(returnCreated);
 
         bool notified = false;
         munroCompletionState.addListener(() => notified = true);
