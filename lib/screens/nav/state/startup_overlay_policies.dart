@@ -153,7 +153,7 @@ class StartupOverlayPolicies {
     final pendingMatches = await _munroMatchesRepository.getUsersPendingActivityReviews(userId: userId);
 
     if (pendingMatches.isNotEmpty) {
-      _overlayIntentState.enqueue(StravaReviewActivityIntent());
+      _overlayIntentState.enqueue(StravaReviewActivityIntent(latestActivityId: pendingMatches.first.activity.id));
     }
   }
 }

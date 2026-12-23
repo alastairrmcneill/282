@@ -96,6 +96,15 @@ class AppBootstrapState extends ChangeNotifier {
     }
   }
 
+  Future<void> onResume() async {
+    if (!isReady) return;
+    try {
+      await _startupOverlayPolicies.maybeEnqueueStravaActivity();
+    } catch (error, stacktrace) {
+      _logger.error('Failed to check Strava activities on resume', error: error, stackTrace: stacktrace);
+    }
+  }
+
   Future<void> retry() async {
     _started = false;
     await init();

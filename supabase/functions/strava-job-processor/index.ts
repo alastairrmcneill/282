@@ -1,6 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getValidAccessToken } from "../_shared/strava-token.ts";
-import { toStravaActivityRow } from "../_shared/strava-activity.ts";
 
 function decodePolyline(str: string) {
   let index = 0, lat = 0, lng = 0;
@@ -156,13 +155,20 @@ Deno.serve(async () => {
 
         const { error: activityError } = await supabase.from(
           "strava_activities",
-        ).upsert(
-          toStravaActivityRow(
-            activity,
-            conn.user_id,
-            matches.length ? "matched" : "no_match",
-          ),
-        );
+        ).upsert({
+          id: activity.id,
+          user_id: conn.user_id,
+          source: "webhook",
+          activity_type: activity.type,
+          name: activity.name,
+          start_date: activity.start_date_local,
+          duration_s: activity.elapsed_time,
+          distance_m: activity.distance,
+          elevation_gain_m: activity.total_elevation_gain,
+          elev_high_m: activity.elev_high,
+          polyline: activity.map?.polyline,
+          match_status: matches.length ? "matched" : "no_match",
+        });
         if (activityError) throw activityError;
 
         for (const m of matches) {

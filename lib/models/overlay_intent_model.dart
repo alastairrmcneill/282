@@ -76,10 +76,13 @@ final class ReviewPromptIntent extends OverlayIntent {
 }
 
 final class StravaReviewActivityIntent extends OverlayIntent {
-  const StravaReviewActivityIntent();
+  const StravaReviewActivityIntent({required this.latestActivityId});
 
+  final int latestActivityId;
+
+  // Keyed by activity so one arriving mid-session is still shown.
   @override
-  String get dedupeKey => 'strava_review_activity';
+  String get dedupeKey => 'strava_review_activity_$latestActivityId';
 }
 
 final class StravaConnectIntent extends OverlayIntent {
