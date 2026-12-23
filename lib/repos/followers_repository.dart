@@ -21,7 +21,11 @@ class FollowersRepository {
   }
 
   Future create({required FollowingRelationship followingRelationship}) async {
-    await _table.insert(followingRelationship.toJSON());
+    await _table.upsert(
+      followingRelationship.toJSON(),
+      onConflict: '${FollowingRelationshipFields.sourceId},${FollowingRelationshipFields.targetId}',
+      ignoreDuplicates: true,
+    );
   }
 
   Future delete({required String sourceId, required String targetId}) async {
@@ -65,6 +69,7 @@ class FollowersRepository {
     return response.map((doc) => FollowingRelationship.fromJSON(doc)).toList();
   }
 
+  // Reads the table, not the view: the view computes profile stats per row and times out for large lists
   Future<List<FollowingRelationship>> getAllFollowingFromUid({
     required String sourceId,
     required List<String> excludedUserIds,
@@ -75,11 +80,11 @@ class FollowersRepository {
     final List<FollowingRelationship> all = [];
 
     while (true) {
-      final response = await _view
+      final response = await _table
           .select()
           .not(FollowingRelationshipFields.targetId, 'in', excludedUserIds)
           .eq(FollowingRelationshipFields.sourceId, sourceId)
-          .order(FollowingRelationshipFields.targetDisplayName, ascending: true)
+          .order(FollowingRelationshipFields.targetId, ascending: true)
           .range(offset, offset + pageSize - 1);
 
       final page = response.map((doc) => FollowingRelationship.fromJSON(doc)).toList();

@@ -8,7 +8,11 @@ class LikesRepository {
   SupabaseQueryBuilder get _view => _db.from('vu_likes');
 
   Future create({required Like like}) async {
-    await _table.insert(like.toJSON());
+    await _table.upsert(
+      like.toJSON(),
+      onConflict: '${LikeFields.userId},${LikeFields.postId}',
+      ignoreDuplicates: true,
+    );
   }
 
   Future delete({
