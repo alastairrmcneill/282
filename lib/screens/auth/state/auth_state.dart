@@ -202,7 +202,25 @@ class AuthState extends ChangeNotifier {
     _setLoading();
 
     try {
-      await _authRepo.signInWithEmail(email: email, password: password);
+      final cred = await _authRepo.signInWithEmail(email: email, password: password);
+      final firebaseUser = cred.user;
+
+      // No-op when the profile exists; restores it if sign-up or account deletion was interrupted
+      if (firebaseUser != null) {
+        final packageInfo = await PackageInfo.fromPlatform();
+        await _userState.createUser(
+          appUser: AppUser(
+            uid: firebaseUser.uid,
+            displayName: firebaseUser.displayName ?? "New User",
+            searchName: (firebaseUser.displayName ?? "new user").toLowerCase(),
+            signInMethod: "email",
+            platform: Platform.isIOS ? "iOS" : "Android",
+            appVersion: packageInfo.version,
+            dateCreated: DateTime.now(),
+            profileVisibility: Privacy.public,
+          ),
+        );
+      }
 
       // Load essential user data after successful authentication
       if (currentUserId != null) {
@@ -482,7 +500,13 @@ class AuthState extends ChangeNotifier {
       await _analytics.track(AnalyticsEvent.deleteAccount);
 
       await _userState.deleteUser(appUser: appUser);
-      await _authRepo.deleteAuthUser();
+      try {
+        await _authRepo.deleteAuthUser();
+      } catch (e, st) {
+        // The profile is already gone, so don't leave a signed-in session without one
+        _logAuthError(e, st);
+        await _authRepo.signOut();
+      }
       await _analytics.reset();
       _status = AuthStatus.initial;
       notifyListeners();

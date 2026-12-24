@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics_base.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -46,7 +47,7 @@ class FeedbackSurveyDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userId = context.read<AuthState>().currentUserId;
+    final userId = context.read<UserState>().currentUser?.uid;
     final feedbackRepository = context.read<FeedbackRepository>();
 
     return PopScope(
@@ -111,16 +112,25 @@ class FeedbackSurveyDialog extends StatelessWidget {
                   final response1 = _feedbackController1.text;
                   final response2 = _feedbackController2.text;
                   final analytics = context.read<Analytics>();
+                  final logger = context.read<Logger>();
                   final navigator = Navigator.of(context);
 
-                  final saved = await _submit(feedbackRepository, surveyNumber, userId, response1, response2);
-                  if (saved) {
-                    analytics.track(
-                      AnalyticsEvent.surveyAnswers,
-                      props: {
-                        AnalyticsProp.surveyNumber: surveyNumber,
-                      },
-                    );
+                  try {
+                    final saved = await _submit(feedbackRepository, surveyNumber, userId, response1, response2);
+                    if (saved) {
+                      analytics.track(
+                        AnalyticsEvent.surveyAnswers,
+                        props: {
+                          AnalyticsProp.surveyNumber: surveyNumber,
+                        },
+                      );
+                    }
+                  } catch (error, stackTrace) {
+                    logger.logPossibleNetworkError('Failed to submit survey', error, stackTrace: stackTrace);
+                    if (context.mounted) {
+                      showSnackBar(context, 'There was an issue sending your feedback. Please try again.');
+                    }
+                    return;
                   }
                   if (context.mounted) showSnackBar(context, 'Thank you for your feedback! 🙏');
                   navigator.pop();

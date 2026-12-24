@@ -7,8 +7,8 @@
 
 import 'dart:async' as _i4;
 import 'dart:io' as _i7;
-import 'dart:ui' as _i8;
 
+import 'package:listen/src/listen.dart' as _i8;
 import 'package:material_ui/material_ui.dart' as _i5;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i11;
@@ -199,13 +199,16 @@ class MockMunroCompletionsRepository extends _i1.Mock
   }
 
   @override
-  _i4.Future<void> create(List<_i3.MunroCompletion>? munroCompletions) =>
+  _i4.Future<List<_i3.MunroCompletion>> create(
+    List<_i3.MunroCompletion>? munroCompletions,
+  ) =>
       (super.noSuchMethod(
             Invocation.method(#create, [munroCompletions]),
-            returnValue: _i4.Future<void>.value(),
-            returnValueForMissingStub: _i4.Future<void>.value(),
+            returnValue: _i4.Future<List<_i3.MunroCompletion>>.value(
+              <_i3.MunroCompletion>[],
+            ),
           )
-          as _i4.Future<void>);
+          as _i4.Future<List<_i3.MunroCompletion>>);
 
   @override
   _i4.Future<List<_i3.MunroCompletion>> getUserMunroCompletions({

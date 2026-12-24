@@ -57,10 +57,10 @@ class MunroCompletionState extends ChangeNotifier {
       return;
     }
     try {
-      await repository.create(munroCompletions);
+      final createdCompletions = await repository.create(munroCompletions);
       _munroCompletions = [
         ..._munroCompletions,
-        ...munroCompletions,
+        ...createdCompletions,
       ];
       notifyListeners();
       _analytics.track(AnalyticsEvent.bulkMunroCompletionsAdded, props: {
@@ -105,11 +105,11 @@ class MunroCompletionState extends ChangeNotifier {
           )
           .toList();
 
-      await repository.create(newCompletions);
+      final createdCompletions = await repository.create(newCompletions);
 
       _munroCompletions = [
         ..._munroCompletions,
-        ...newCompletions,
+        ...createdCompletions,
       ];
       notifyListeners();
     } catch (e, st) {

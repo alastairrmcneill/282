@@ -9,8 +9,10 @@ class MunroCompletionsRepository {
 
   SupabaseQueryBuilder get _table => _db.from('munro_completions');
 
-  Future<void> create(List<MunroCompletion> munroCompletions) async {
-    await _table.insert(munroCompletions.map((e) => e.toJSON()).toList());
+  Future<List<MunroCompletion>> create(List<MunroCompletion> munroCompletions) async {
+    final response = await _table.insert(munroCompletions.map((e) => e.toJSON()).toList()).select();
+
+    return response.map((doc) => MunroCompletion.fromJSON(doc)).toList();
   }
 
   Future<List<MunroCompletion>> getUserMunroCompletions({required String userId}) async {
