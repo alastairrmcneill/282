@@ -101,8 +101,10 @@ class AuthRepository {
   }
 
   // Annonymous Sign In
-  Future<UserCredential> signInAnonymously() async {
+  Future<UserCredential> signInAnonymously({void Function(String uid)? onSignedIn}) async {
     final cred = await _auth.signInAnonymously();
+    final uid = cred.user?.uid;
+    if (uid != null) onSignedIn?.call(uid);
     await _waitForAuthenticatedClaim(cred.user);
     return cred;
   }

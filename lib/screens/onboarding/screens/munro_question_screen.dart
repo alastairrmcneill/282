@@ -6,8 +6,6 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
-import 'package:two_eight_two/repos/repos.dart';
-import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -60,6 +58,9 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080',
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(color: const Color(0xFF0f4c35)),
+                frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
+                    ? child
+                    : AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: context.motion.slow, child: child),
                 height: 400,
               ),
               // Gradient to background
@@ -86,15 +87,18 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "How many have\nyou already done?",
-                    style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      color: context.colors.textPrimary,
-                      height: 1,
+                StaggeredEntrance(
+                  index: 0,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "How many have\nyou already done?",
+                      style: TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                        color: context.colors.textPrimary,
+                        height: 1,
+                      ),
                     ),
                   ),
                 ),
@@ -110,108 +114,117 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                   ),
                 ),
                 const SizedBox(height: 24),
-                Card(
-                  margin: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                    side: BorderSide(
-                      color: context.colors.stravaOrange,
-                      width: 1,
+                StaggeredEntrance(
+                  index: 2,
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                      side: BorderSide(
+                        color: context.colors.stravaOrange,
+                        width: 1,
+                      ),
                     ),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(100),
-                              color: context.colors.stravaBackground,
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    PhosphorIconsFill.lightning,
-                                    size: 12,
-                                    color: context.colors.stravaOrange,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    'FASTEST',
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodySmall?.copyWith(color: context.colors.stravaOrange),
-                                  ),
-                                ],
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(100),
+                                color: context.colors.stravaBackground,
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      PhosphorIconsFill.lightning,
+                                      size: 12,
+                                      color: context.colors.stravaOrange,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      'FASTEST',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall?.copyWith(color: context.colors.stravaOrange),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Find them from Strava',
-                            style: Theme.of(context).textTheme.headlineMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'We read your activity history, work out which summits you crossed, and show you the list to confirm.',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
-                          ),
-                          const SizedBox(height: 16),
-                          ConnectWithStravaButton(
-                            onPressed: () async {
-                              _trackAnswer(AnalyticsResponse.yes);
+                            const SizedBox(height: 16),
+                            Text(
+                              'Find them from Strava',
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'We read your activity history, work out which summits you crossed, and show you the list to confirm.',
+                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
+                            ),
+                            const SizedBox(height: 16),
+                            ConnectWithStravaButton(
+                              onPressed: () async {
+                                _trackAnswer(AnalyticsResponse.yes);
 
-                              final connectionStatus = await context.read<OnboardingState>().connectWithStrava();
+                                final connectionStatus = await context.read<OnboardingState>().connectWithStrava();
 
-                              if (connectionStatus == StravaConnectionStatus.connected) {
-                                if (context.mounted) {
-                                  Navigator.of(context).pushReplacementNamed(
-                                    OnboardingStravaConnectedScreen.route,
-                                  );
+                                if (connectionStatus == StravaConnectionStatus.connected) {
+                                  if (context.mounted) {
+                                    Navigator.of(context).pushReplacementNamed(
+                                      OnboardingStravaConnectedScreen.route,
+                                    );
+                                  }
                                 }
-                              } else {}
-                            },
-                          ),
-                        ],
+                                return connectionStatus;
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Card(
-                  margin: EdgeInsets.zero,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Pick them on a map',
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Add your summits manually on the map or list.',
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
-                        ),
-                        const SizedBox(height: 16),
-                        CtaButton(
-                          height: 52,
-                          backgroundColor: context.colors.background,
-                          borderColor: context.colors.middleGrey.withValues(alpha: 0.5),
-                          onPressed: _handleYes,
-                          child: Text(
-                            'Choose manually',
-                            style: Theme.of(context).textTheme.titleLarge?.copyWith(color: context.colors.textSubtitle),
+                StaggeredEntrance(
+                  index: 4,
+                  child: Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Pick them on a map',
+                            style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 8),
+                          Text(
+                            'Add your summits manually on the map or list.',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
+                          ),
+                          const SizedBox(height: 16),
+                          CtaButton(
+                            height: 52,
+                            backgroundColor: context.colors.background,
+                            borderColor: context.colors.middleGrey.withValues(alpha: 0.5),
+                            onPressed: _handleYes,
+                            child: Text(
+                              'Choose manually',
+                              style: Theme.of(
+                                context,
+                              ).textTheme.titleLarge?.copyWith(color: context.colors.textSubtitle),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

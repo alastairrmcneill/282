@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class StravaReviewMunroTile extends StatelessWidget {
@@ -21,7 +22,10 @@ class StravaReviewMunroTile extends StatelessWidget {
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
-        onTap: () => stravaActivityReviewState.toggleMatchSelection(munroMatch.id),
+        onTap: () {
+          context.read<AppHaptics>().light();
+          stravaActivityReviewState.toggleMatchSelection(munroMatch.id);
+        },
         child: Card(
           margin: EdgeInsets.zero,
           shape: RoundedRectangleBorder(
@@ -57,9 +61,10 @@ class StravaReviewMunroTile extends StatelessWidget {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Text('•',
-                                style:
-                                    Theme.of(context).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted)),
+                            child: Text(
+                              '•',
+                              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted),
+                            ),
                           ),
                           Text(
                             munro.area,
@@ -73,7 +78,7 @@ class StravaReviewMunroTile extends StatelessWidget {
               ),
               CustomCheckbox(
                 value: selected,
-                onChanged: (value) {},
+                onChanged: (_) => stravaActivityReviewState.toggleMatchSelection(munroMatch.id),
               ),
             ],
           ),

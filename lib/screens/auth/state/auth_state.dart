@@ -71,6 +71,8 @@ class AuthState extends ChangeNotifier {
     'requires-recent-login',
     'too-many-requests',
     'email-already-in-use',
+    'credential-already-in-use',
+    'account-exists-with-different-credential',
     'weak-password',
     'invalid-email',
   };
@@ -344,7 +346,7 @@ class AuthState extends ChangeNotifier {
         errorMessage: e.message,
       );
     } catch (e, st) {
-      _logger.error(e.toString(), stackTrace: st);
+      _logAuthError(e, st);
       _setError(e.toString());
       return AuthResult(success: false, errorMessage: e.toString());
     }
@@ -449,16 +451,16 @@ class AuthState extends ChangeNotifier {
         errorMessage: "There was an error signing in with Google.",
       );
     } catch (e, st) {
-      _logger.error(e.toString(), stackTrace: st);
+      _logAuthError(e, st);
       _setError(e.toString());
       return AuthResult(success: false, errorMessage: e.toString());
     }
   }
 
-  Future<AuthResult> signInAnonymously() async {
+  Future<AuthResult> signInAnonymously({void Function(String uid)? onSignedIn}) async {
     _setLoading();
     try {
-      final userCredential = await _authRepo.signInAnonymously();
+      final userCredential = await _authRepo.signInAnonymously(onSignedIn: onSignedIn);
       final user = userCredential.user;
 
       if (user == null) {

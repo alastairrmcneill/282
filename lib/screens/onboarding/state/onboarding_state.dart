@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/logging/logging.dart';
@@ -87,19 +89,21 @@ class OnboardingState extends ChangeNotifier {
   }
 
   Future<StravaConnectionStatus> connectWithStrava() async {
-    // Create annonymous account
-    String? userId = _authState.currentUserId;
+    final currentUserId = _authState.currentUserId;
+    if (currentUserId != null) return _stravaState.connectWithStrava(userId: currentUserId);
 
-    if (_authState.currentUserId == null) {
-      final authResult = await _authState.signInAnonymously();
-      if (!authResult.success) {
-        _logger.error("Failed to create anonymous account");
-        return StravaConnectionStatus.error;
-      }
-      userId = _authState.currentUserId;
-    }
+    // Setting up the anonymous account is slow, so Strava opens as soon as there's a uid.
+    final uid = Completer<String?>();
+    final account = _authState.signInAnonymously(onSignedIn: uid.complete).then((result) {
+      if (!result.success) _logger.error("Failed to create anonymous account");
+      if (!uid.isCompleted) uid.complete(null);
+      return result.success;
+    });
 
-    return _stravaState.connectWithStrava(userId: userId ?? "");
+    final userId = await uid.future;
+    if (userId == null) return StravaConnectionStatus.error;
+
+    return _stravaState.connectWithStrava(userId: userId, accountReady: account);
   }
 
   void nextPage() {

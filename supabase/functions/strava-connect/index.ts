@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
-  const { error } = await supabase.from("strava_connections").upsert({
+  const saveConnection = () => supabase.from("strava_connections").upsert({
     user_id: userId,
     strava_athlete_id: tokens.athlete.id,
     access_token: tokens.access_token, // Vault-encrypt before storing, see Part 6
@@ -58,6 +58,13 @@ Deno.serve(async (req) => {
     scope: tokens.scope ?? "activity:read_all",
     revoked_at: null,
   }, { onConflict: "user_id" });
+
+  let { error } = await saveConnection();
+  // A new anonymous account may still be writing its users row (foreign key violation).
+  for (let attempt = 0; attempt < 10 && error?.code === "23503"; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    ({ error } = await saveConnection());
+  }
 
   if (error) {
     console.error("🎯 ~ strava_connections upsert failed:", error);

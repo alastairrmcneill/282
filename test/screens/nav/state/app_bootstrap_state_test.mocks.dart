@@ -713,6 +713,11 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
           as _i3.AuthStatus);
 
   @override
+  bool get isAnonymous =>
+      (super.noSuchMethod(Invocation.getter(#isAnonymous), returnValue: false)
+          as bool);
+
+  @override
   bool get hasListeners =>
       (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
           as bool);
@@ -821,13 +826,19 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
           as _i5.Future<_i3.AuthResult>);
 
   @override
-  _i5.Future<_i3.AuthResult> signInAnonymously() =>
+  _i5.Future<_i3.AuthResult> signInAnonymously({
+    void Function(String)? onSignedIn,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#signInAnonymously, []),
+            Invocation.method(#signInAnonymously, [], {
+              #onSignedIn: onSignedIn,
+            }),
             returnValue: _i5.Future<_i3.AuthResult>.value(
               _FakeAuthResult_2(
                 this,
-                Invocation.method(#signInAnonymously, []),
+                Invocation.method(#signInAnonymously, [], {
+                  #onSignedIn: onSignedIn,
+                }),
               ),
             ),
           )

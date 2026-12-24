@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/screens/nav/helpers/report_review_failure.dart';
 import 'package:two_eight_two/screens/nav/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -20,6 +20,7 @@ class StravaMatchesSummaryBottomSheet extends StatelessWidget {
   static Future<void> show(BuildContext context) async {
     final state = context.read<StravaActivityReviewState>();
     bool confirmed = false;
+    final messenger = ScaffoldMessenger.of(context);
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -30,7 +31,7 @@ class StravaMatchesSummaryBottomSheet extends StatelessWidget {
     );
 
     if (!confirmed) {
-      await state.rejectReviews(reviews: state.pendingReviews);
+      await reportReviewFailure(messenger, state.rejectReviews(reviews: state.pendingReviews));
     }
   }
 
@@ -85,7 +86,7 @@ class StravaMatchesSummaryBottomSheet extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             CtaButton(
-              child: Text('Review them >'),
+              child: Text('Review them'),
               onPressed: () {
                 onSubmit();
                 Navigator.of(context).pop();
@@ -94,12 +95,7 @@ class StravaMatchesSummaryBottomSheet extends StatelessWidget {
             ),
             TextButton(
               child: Text('Dismiss', style: TextStyle(color: context.colors.textMuted)),
-              onPressed: () {
-                Navigator.of(context).pop();
-                stravaActivityReviewState.rejectReviews(
-                  reviews: stravaActivityReviewState.pendingReviews,
-                );
-              },
+              onPressed: () => Navigator.of(context).pop(),
             ),
             const SizedBox(height: 20),
           ],

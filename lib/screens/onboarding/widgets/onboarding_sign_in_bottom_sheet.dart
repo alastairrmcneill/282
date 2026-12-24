@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
+import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
+import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/support/theme.dart';
 
 import 'package:two_eight_two/widgets/widgets.dart';
 
-class OnboardingSignInBottomSheet extends StatelessWidget {
+class OnboardingSignInBottomSheet extends StatefulWidget {
   final Future<void> Function(BuildContext, String) onSuccess;
   const OnboardingSignInBottomSheet({super.key, required this.onSuccess});
 
@@ -18,6 +21,22 @@ class OnboardingSignInBottomSheet extends StatelessWidget {
       context: context,
       builder: (context) => OnboardingSignInBottomSheet(onSuccess: onSuccess),
     );
+  }
+
+  @override
+  State<OnboardingSignInBottomSheet> createState() => _OnboardingSignInBottomSheetState();
+}
+
+class _OnboardingSignInBottomSheetState extends State<OnboardingSignInBottomSheet> {
+  String? _error;
+
+  void _setError(String? error) {
+    if (mounted) setState(() => _error = error);
+  }
+
+  Future<void> _onProviderSuccess(BuildContext context, String userId) async {
+    _setError(null);
+    await widget.onSuccess(context, userId);
   }
 
   Future<void> _continueWithEmail(BuildContext context, {required bool logIn}) async {
@@ -34,12 +53,13 @@ class OnboardingSignInBottomSheet extends StatelessWidget {
     );
 
     // Run with the sheet's context, the same as the Apple and Google buttons.
-    if (userId != null && context.mounted) await onSuccess(context, userId!);
+    if (userId != null && context.mounted) await widget.onSuccess(context, userId!);
   }
 
   @override
   Widget build(BuildContext context) {
-    return AppBottomSheet(
+    final isLoading = context.watch<AuthState>().status == AuthStatus.loading;
+    final sheet = AppBottomSheet(
       isDismissible: true,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       children: [
@@ -61,11 +81,13 @@ class OnboardingSignInBottomSheet extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         AppleSignInButton(
-          onSuccess: onSuccess,
+          onSuccess: _onProviderSuccess,
+          onError: _setError,
         ),
         const SizedBox(height: 12),
         GoogleSignInButton(
-          onSuccess: onSuccess,
+          onSuccess: _onProviderSuccess,
+          onError: _setError,
         ),
         const SizedBox(height: 12),
         CtaButton(
@@ -82,9 +104,29 @@ class OnboardingSignInBottomSheet extends StatelessWidget {
           onPressed: () => _continueWithEmail(context, logIn: true),
           child: const Text('Already have an account? Log in'),
         ),
+        AnimatedSize(
+          duration: context.motion.base,
+          curve: context.motion.standard,
+          child: _error == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    _error!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.warning),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+        ),
         const SizedBox(height: 16),
         const ConsentText(),
         const SizedBox(height: 24),
+      ],
+    );
+    return Stack(
+      children: [
+        sheet,
+        if (isLoading) const BlockingLoadingOverlay(),
       ],
     );
   }

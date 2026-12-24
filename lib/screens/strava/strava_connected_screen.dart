@@ -33,23 +33,48 @@ class StravaConnectedScreen extends StatelessWidget {
                 const Spacer(),
                 CheckMarkWidget(),
                 const SizedBox(height: 24),
-                Text(
-                  "Strava's connected",
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: StravaConnectedColors.textPrimary),
-                  textAlign: TextAlign.center,
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 2,
+                  child: Text(
+                    "Strava's connected",
+                    style: Theme.of(
+                      context,
+                    ).textTheme.headlineMedium?.copyWith(color: StravaConnectedColors.textPrimary),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  "That's it — nothing else to do. Go climb something.",
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: StravaConnectedColors.textSubtitle),
-                  textAlign: TextAlign.center,
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 3,
+                  child: Text(
+                    "That's it — nothing else to do. Go climb something.",
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: StravaConnectedColors.textSubtitle),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 const SizedBox(height: 28),
-                const StravaConnectedStepTile(number: 1, text: 'You record a walk on Strava, same as always'),
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 5,
+                  child: StravaConnectedStepTile(number: 1, text: 'You record a walk on Strava, same as always'),
+                ),
                 const SizedBox(height: 12),
-                const StravaConnectedStepTile(number: 2, text: 'We check it against all 282 summits'),
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 6,
+                  child: StravaConnectedStepTile(number: 2, text: 'We check it against all 282 summits'),
+                ),
                 const SizedBox(height: 12),
-                const StravaConnectedStepTile(number: 3, text: "Next time you open 282, confirm and it's on your map"),
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 7,
+                  child: StravaConnectedStepTile(
+                    number: 3,
+                    text: "Next time you open 282, confirm and it's on your map",
+                  ),
+                ),
                 const Spacer(),
                 CtaButton(
                   height: 56,
@@ -80,10 +105,9 @@ class StravaConnectedScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   'Powered by Strava',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: StravaConnectedColors.textMuted.withValues(alpha: 0.6)),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: StravaConnectedColors.textMuted.withValues(alpha: 0.6)),
                 ),
                 const SizedBox(height: 5),
               ],

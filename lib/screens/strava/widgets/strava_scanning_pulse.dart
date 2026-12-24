@@ -17,7 +17,13 @@ class _StravaScanningPulseState extends State<StravaScanningPulse> with SingleTi
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800))..repeat();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1800));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.disableAnimationsOf(context) ? _controller.stop() : _controller.repeat();
   }
 
   @override

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -29,9 +30,11 @@ class StravaState extends ChangeNotifier {
   List<StravaMunroMatch> _selectedMatches = [];
 
   StravaConnection? _connection;
+  String? _connectErrorMessage;
 
   StravaConnectionStatus get connectionStatus => _connectionStatus;
   StravaConnection? get connection => _connection;
+  String? get connectErrorMessage => _connectErrorMessage;
   StravaScanningStatus get scanningStatus => _scanningStatus;
   List<StravaActivity> get activities => _activities;
   int get activitiesScannedCount => _activitiesScannedCount;
@@ -56,7 +59,8 @@ class StravaState extends ChangeNotifier {
   // Opens the Strava OAuth flow and suspends until the strava-connect edge
   // function redirects back to the app, so callers only resume once the
   // user has actually finished (or abandoned) the browser flow.
-  Future<StravaConnectionStatus> connectWithStrava({required String userId}) async {
+  Future<StravaConnectionStatus> connectWithStrava({required String userId, Future<bool>? accountReady}) async {
+    _connectErrorMessage = null;
     final authUrl = Uri.https('www.strava.com', '/oauth/authorize', {
       'client_id': '270263',
       'redirect_uri': 'https://pqgaczyxzxopkgyjqudk.supabase.co/functions/v1/strava-connect',
@@ -71,25 +75,39 @@ class StravaState extends ChangeNotifier {
         url: authUrl.toString(),
         callbackUrlScheme: _stravaCallbackUrlScheme,
       );
-      final status = Uri.parse(callback).queryParameters['status'];
-      if (status != 'success') {
+      final params = Uri.parse(callback).queryParameters;
+      if (params['status'] != 'success') {
+        _connectErrorMessage = params['message'];
         _logger.error('Strava OAuth callback did not report success: $callback');
         _connectionStatus = StravaConnectionStatus.error;
         notifyListeners();
         return _connectionStatus;
       }
+    } on PlatformException catch (error, stackTrace) {
+      // Dismissing the browser is not an error.
+      final cancelled = error.code == 'CANCELED';
+      if (!cancelled) _logger.error('Strava OAuth flow did not complete', error: error, stackTrace: stackTrace);
+      _connectionStatus = cancelled ? StravaConnectionStatus.disconnected : StravaConnectionStatus.error;
+      notifyListeners();
+      return _connectionStatus;
     } catch (error, stackTrace) {
-      // User likely dismissed the browser before completing the flow.
       _logger.error('Strava OAuth flow did not complete', stackTrace: stackTrace);
       _connectionStatus = StravaConnectionStatus.error;
       notifyListeners();
       return _connectionStatus;
     }
 
+    // The connection can only be read back once the new account is set up.
+    if (accountReady != null && !await accountReady) {
+      _connectionStatus = StravaConnectionStatus.error;
+      notifyListeners();
+      return _connectionStatus;
+    }
     return await getStravaConnectionStatus(userId: userId);
   }
 
   Future<void> startHistoricalScan() async {
+    if (_scanningStatus == StravaScanningStatus.loading || _scanningStatus == StravaScanningStatus.scanning) return;
     _scanningStatus = StravaScanningStatus.loading;
     _clearScan();
     notifyListeners();

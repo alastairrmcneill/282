@@ -23,7 +23,7 @@ class StravaMatchesReviewBottomSheetHeader extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            "${activity.name} · ${getActivityDistance(activity.distanceM!)} · ${activity.elevationGainM!.toInt().thousandsSeparator()}m",
+            "${activity.name} · ${getActivityDistance(activity.distanceM ?? 0)} · ${(activity.elevationGainM ?? 0).toInt().thousandsSeparator()}m",
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textSubtitle),
             textAlign: TextAlign.start,
             maxLines: 1,

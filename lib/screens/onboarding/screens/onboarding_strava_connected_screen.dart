@@ -34,33 +34,51 @@ class OnboardingStravaConnectedScreen extends StatelessWidget {
                 const Spacer(),
                 CheckMarkWidget(),
                 const SizedBox(height: 24),
-                Text(
-                  "Strava is connected!",
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: StravaConnectedColors.textPrimary),
-                  textAlign: TextAlign.center,
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 2,
+                  child: Text(
+                    "Strava is connected!",
+                    style: Theme.of(
+                      context,
+                    ).textTheme.headlineMedium?.copyWith(color: StravaConnectedColors.textPrimary),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  "All your activities are ready to scan",
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: StravaConnectedColors.textSubtitle),
-                  textAlign: TextAlign.center,
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 3,
+                  child: Text(
+                    "All your activities are ready to scan",
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: StravaConnectedColors.textSubtitle),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 const Spacer(),
-                const StravaConnectedTimelineStep(
-                  number: 1,
-                  eyebrow: 'Today',
-                  title: "Scan every activity you have logged",
-                  description:
-                      'We match your history against all 282 summits and hand you the list to confirm. About 30 seconds.',
-                  isActive: true,
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 5,
+                  child: StravaConnectedTimelineStep(
+                    number: 1,
+                    eyebrow: 'Today',
+                    title: "Scan every activity you have logged",
+                    description:
+                        'We match your history against all 282 summits and hand you the list to confirm. About 30 seconds.',
+                    isActive: true,
+                  ),
                 ),
-                const StravaConnectedTimelineStep(
-                  number: 2,
-                  eyebrow: 'Every walk after this',
-                  title: 'They log themselves',
-                  description:
-                      'Record on Strava as usual — new Munros turn up in 282 waiting to be confirmed. Already switched on.',
-                  showConnector: false,
+                StaggeredEntrance(
+                  delay: const Duration(milliseconds: 80),
+                  index: 7,
+                  child: StravaConnectedTimelineStep(
+                    number: 2,
+                    eyebrow: 'Every walk after this',
+                    title: 'They log themselves',
+                    description:
+                        'Record on Strava as usual — new Munros turn up in 282 waiting to be confirmed. Already switched on.',
+                    showConnector: false,
+                  ),
                 ),
                 const Spacer(),
                 CtaButton(
@@ -82,6 +100,9 @@ class OnboardingStravaConnectedScreen extends StatelessWidget {
                 TextButton(
                   onPressed: () async {
                     await context.read<OnboardingState>().markOnboardingCompleted(branch: 'no');
+                    // This screen replaced RootGate, so it won't rebuild into home by itself.
+                    if (!context.mounted) return;
+                    Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
                   },
                   child: Text(
                     'Scan later',

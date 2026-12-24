@@ -3,6 +3,7 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/screens/nav/helpers/report_review_failure.dart';
 import 'package:two_eight_two/screens/nav/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -23,6 +24,7 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
     state.startReviewing(review);
 
     bool confirmed = false;
+    final messenger = ScaffoldMessenger.of(context);
     await showAppBottomSheet(
       context: context,
       builder: (context) => StravaMatchesReviewBottomSheet(
@@ -32,7 +34,7 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
     );
 
     if (!confirmed) {
-      await state.finalizeReview(review: review, confirmedMatchIds: {});
+      await reportReviewFailure(messenger, state.finalizeReview(review: review, confirmedMatchIds: {}));
     }
   }
 
@@ -47,9 +49,12 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
         .map((m) => m.munroId)
         .toList();
 
-    stravaActivityReviewState.finalizeReview(
-      review: review,
-      confirmedMatchIds: stravaActivityReviewState.selectedMatchIds,
+    reportReviewFailure(
+      ScaffoldMessenger.of(context),
+      stravaActivityReviewState.finalizeReview(
+        review: review,
+        confirmedMatchIds: stravaActivityReviewState.selectedMatchIds,
+      ),
     );
 
     final createPostState = context.read<CreatePostState>();
@@ -61,8 +66,9 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
     final startDate = review.activity.startDate;
     createPostState.setCompletionDate = DateTime(startDate.year, startDate.month, startDate.day);
     createPostState.setCompletionStartTime = TimeOfDay.fromDateTime(review.activity.startDate);
-    createPostState.setCompletionDuration =
-        review.activity.durationS != null ? Duration(seconds: review.activity.durationS!.toInt()) : null;
+    createPostState.setCompletionDuration = review.activity.durationS != null
+        ? Duration(seconds: review.activity.durationS!.toInt())
+        : null;
 
     onSubmit();
     Navigator.of(context).pop();
@@ -82,6 +88,7 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stravaActivityReviewState = context.watch<StravaActivityReviewState>();
+    final nothingSelected = stravaActivityReviewState.selectedMatchIds.isEmpty;
     return AppBottomSheet(
       children: [
         StravaMatchesReviewBottomSheetHeader(activity: review.activity),
@@ -103,6 +110,7 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         CtaButton(
+          disabled: nothingSelected,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -124,23 +132,17 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
           children: [
             TextButton(
               child: Text('Add one we missed', style: TextStyle(color: context.colors.textMuted)),
-              onPressed: () async {
-                _onSuccess(
-                  context,
-                  stravaActivityReviewState: stravaActivityReviewState,
-                  selectMore: true,
-                );
-              },
+              onPressed: nothingSelected
+                  ? null
+                  : () => _onSuccess(
+                      context,
+                      stravaActivityReviewState: stravaActivityReviewState,
+                      selectMore: true,
+                    ),
             ),
             TextButton(
               child: Text('Dismiss', style: TextStyle(color: context.colors.textMuted)),
-              onPressed: () {
-                stravaActivityReviewState.finalizeReview(
-                  review: review,
-                  confirmedMatchIds: {},
-                );
-                Navigator.of(context).pop();
-              },
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
         ),

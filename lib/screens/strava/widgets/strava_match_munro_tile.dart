@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/strava/helpers/match_strava_activity.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
@@ -32,7 +34,10 @@ class StravaMatchMunroTile extends StatelessWidget {
         ),
         color: isSelected ? context.colors.accent.withValues(alpha: 0.05) : Theme.of(context).cardColor,
         child: InkWell(
-          onTap: () => onSelected(!isSelected),
+          onTap: () {
+            context.read<AppHaptics>().light();
+            onSelected(!isSelected);
+          },
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -56,9 +61,10 @@ class StravaMatchMunroTile extends StatelessWidget {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Text('•',
-                                style:
-                                    Theme.of(context).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted)),
+                            child: Text(
+                              '•',
+                              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted),
+                            ),
                           ),
                           isRepeat
                               ? Container(
@@ -70,10 +76,9 @@ class StravaMatchMunroTile extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     child: Text(
                                       'REPEAT',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium!
-                                          .copyWith(color: context.colors.warning),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium!.copyWith(color: context.colors.warning),
                                     ),
                                   ),
                                 )
@@ -81,28 +86,27 @@ class StravaMatchMunroTile extends StatelessWidget {
                                   children: [
                                     Text(
                                       munroMatch.stravaActivity.activityType,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium!
-                                          .copyWith(color: context.colors.textMuted),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted),
                                     ),
                                     munroMatch.stravaActivity.distanceM != null
                                         ? Padding(
                                             padding: const EdgeInsets.symmetric(horizontal: 10),
-                                            child: Text('•',
-                                                style: Theme.of(context)
-                                                    .textTheme
-                                                    .bodyMedium!
-                                                    .copyWith(color: context.colors.textMuted)),
+                                            child: Text(
+                                              '•',
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted),
+                                            ),
                                           )
                                         : const SizedBox.shrink(),
                                     munroMatch.stravaActivity.distanceM != null
                                         ? Text(
                                             '${(munroMatch.stravaActivity.distanceM! / 1000).toStringAsFixed(1)} km',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodyMedium!
-                                                .copyWith(color: context.colors.textMuted),
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted),
                                           )
                                         : SizedBox.shrink(),
                                   ],

@@ -25,9 +25,10 @@ class StravaConnectBottomSheet extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-          color: context.colors.background,
-          borderRadius: BorderRadius.all(Radius.circular(12)),
-          border: Border.all(color: context.colors.border, width: 0.5)),
+        color: context.colors.background,
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+        border: Border.all(color: context.colors.border, width: 0.5),
+      ),
       child: Row(
         children: [
           Container(
@@ -87,8 +88,10 @@ class StravaConnectBottomSheet extends StatelessWidget {
           ],
         ),
         SizedBox(height: 16),
-        Text('Never log a hill by hand again',
-            style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          'Never log a hill by hand again',
+          style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
         SizedBox(height: 12),
         Text(
           'Connect Strava and every walk you record from now on gets checked against all 282 summits. When it finds one, 282 asks you to confirm it. That\'s the whole job.',
@@ -96,21 +99,22 @@ class StravaConnectBottomSheet extends StatelessWidget {
         ),
         const SizedBox(height: 24),
         _featureTile(
-            context,
-            PhosphorIconsRegular.lockSimple,
-            RichText(
-              text: TextSpan(
-                style: Theme.of(context).textTheme.bodyLarge,
-                children: [
-                  TextSpan(text: 'Your '),
-                  TextSpan(
-                    text: '$munrosCount logged Munro${munrosCount == 1 ? '' : 's'}',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  TextSpan(text: ' stay exactly as they are'),
-                ],
-              ),
-            )),
+          context,
+          PhosphorIconsRegular.lockSimple,
+          RichText(
+            text: TextSpan(
+              style: Theme.of(context).textTheme.bodyLarge,
+              children: [
+                TextSpan(text: 'Your '),
+                TextSpan(
+                  text: '$munrosCount logged Munro${munrosCount == 1 ? '' : 's'}',
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                TextSpan(text: ' stay exactly as they are'),
+              ],
+            ),
+          ),
+        ),
         SizedBox(height: 12),
         _featureTile(
           context,
@@ -125,20 +129,19 @@ class StravaConnectBottomSheet extends StatelessWidget {
           onPressed: () async {
             final connectionStatus = await context.read<StravaState>().connectWithStrava(userId: userId);
 
-            if (!context.mounted) return;
-            if (connectionStatus == StravaConnectionStatus.connected) {
+            if (context.mounted && connectionStatus == StravaConnectionStatus.connected) {
               Navigator.of(context).pushReplacementNamed(StravaConnectedScreen.route);
             }
+            return connectionStatus;
           },
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
             'Not just now',
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: context.colors.textMuted, fontWeight: FontWeight.w600),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted, fontWeight: FontWeight.w600),
           ),
         ),
         SizedBox(height: 20),

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
-import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -78,13 +77,17 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            stat,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: context.colors.accent,
-              height: 0,
+          AnimatedSwitcher(
+            duration: context.motion.slow,
+            child: Text(
+              stat,
+              key: ValueKey(stat),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: context.colors.accent,
+                height: 0,
+              ),
             ),
           ),
           Text(
@@ -103,9 +106,15 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
       children: [
         // Background image
         Positioned.fill(
+          child: ColoredBox(color: Colors.grey[800]!),
+        ),
+        Positioned.fill(
           child: Image.network(
             'https://images.unsplash.com/photo-1546706872-9c90b8d0c94f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzY290dGlzaCUyMGhpZ2hsYW5kJTIwbW91bnRhaW4lMjBwZWFrfGVufDF8fHx8MTc3MDIwMzAzNnww&ixlib=rb-4.1.0&q=80&w=1080',
             fit: BoxFit.cover,
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
+                ? child
+                : AnimatedOpacity(opacity: frame == null ? 0 : 1, duration: context.motion.slow, child: child),
             errorBuilder: (context, error, stackTrace) {
               return Container(
                 color: Colors.grey[800],
@@ -216,11 +225,18 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
                               buildStatItem('282', 'Munros'),
                               const SizedBox(width: 24),
                               buildStatItem(
-                                (onboardingState.totals?.totalMunroCompletions ?? 0).shortenedThousands(),
+                                onboardingState.totals == null
+                                    ? '–'
+                                    : onboardingState.totals!.totalMunroCompletions.shortenedThousands(),
                                 'summits logged',
                               ),
                               const SizedBox(width: 24),
-                              buildStatItem((onboardingState.totals?.totalUsers ?? 0).shortenedThousands(), 'baggers'),
+                              buildStatItem(
+                                onboardingState.totals == null
+                                    ? '–'
+                                    : onboardingState.totals!.totalUsers.shortenedThousands(),
+                                'baggers',
+                              ),
                             ],
                           ),
                           SizedBox(height: 16),

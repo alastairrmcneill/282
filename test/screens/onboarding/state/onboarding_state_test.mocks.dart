@@ -386,6 +386,11 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
           as _i3.AuthStatus);
 
   @override
+  bool get isAnonymous =>
+      (super.noSuchMethod(Invocation.getter(#isAnonymous), returnValue: false)
+          as bool);
+
+  @override
   bool get hasListeners =>
       (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
           as bool);
@@ -494,13 +499,19 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
           as _i5.Future<_i3.AuthResult>);
 
   @override
-  _i5.Future<_i3.AuthResult> signInAnonymously() =>
+  _i5.Future<_i3.AuthResult> signInAnonymously({
+    void Function(String)? onSignedIn,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#signInAnonymously, []),
+            Invocation.method(#signInAnonymously, [], {
+              #onSignedIn: onSignedIn,
+            }),
             returnValue: _i5.Future<_i3.AuthResult>.value(
               _FakeAuthResult_1(
                 this,
-                Invocation.method(#signInAnonymously, []),
+                Invocation.method(#signInAnonymously, [], {
+                  #onSignedIn: onSignedIn,
+                }),
               ),
             ),
           )
@@ -639,9 +650,13 @@ class MockStravaState extends _i1.Mock implements _i3.StravaState {
   @override
   _i5.Future<_i3.StravaConnectionStatus> connectWithStrava({
     required String? userId,
+    _i5.Future<bool>? accountReady,
   }) =>
       (super.noSuchMethod(
-            Invocation.method(#connectWithStrava, [], {#userId: userId}),
+            Invocation.method(#connectWithStrava, [], {
+              #userId: userId,
+              #accountReady: accountReady,
+            }),
             returnValue: _i5.Future<_i3.StravaConnectionStatus>.value(
               _i3.StravaConnectionStatus.initial,
             ),
@@ -656,6 +671,14 @@ class MockStravaState extends _i1.Mock implements _i3.StravaState {
             returnValueForMissingStub: _i5.Future<void>.value(),
           )
           as _i5.Future<void>);
+
+  @override
+  _i5.Future<bool> disconnect() =>
+      (super.noSuchMethod(
+            Invocation.method(#disconnect, []),
+            returnValue: _i5.Future<bool>.value(false),
+          )
+          as _i5.Future<bool>);
 
   @override
   void toggleMatchSelection(_i8.StravaMunroMatch? match) => super.noSuchMethod(

@@ -12,7 +12,8 @@ class FoundOnStravaSubtitle extends StatelessWidget {
     final matchCount = reviews.fold<int>(0, (sum, r) => sum + r.matches.length);
 
     return Text(
-      '$activityCount activities $matchCount Munros. Take a look one at a time - nothing saves until you say so.',
+      '$activityCount ${activityCount == 1 ? 'activity' : 'activities'}, '
+      '$matchCount ${matchCount == 1 ? 'Munro' : 'Munros'}. Take a look one at a time - nothing saves until you say so.',
       style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w300),
     );
   }

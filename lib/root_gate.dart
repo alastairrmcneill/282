@@ -12,11 +12,11 @@ class RootGate extends StatelessWidget {
   Widget build(BuildContext context) {
     final onboarding = context.watch<OnboardingState>();
     final auth = context.watch<AuthState>();
+    return const OnboardingScreen();
+    // Anonymous accounts are created mid-onboarding, so they must not end it.
+    final signedIn = auth.currentUserId != null && !auth.isAnonymous;
+    final skipOnboarding = onboarding.hasCompletedOnboarding || signedIn;
 
-    print("🎯 ~ RootGate ~ auth: ${auth.currentUserId}");
-
-    final skipOnboarding = onboarding.hasCompletedOnboarding || auth.currentUserId != null;
-    // return const OnboardingScreen();
     return skipOnboarding
         ? AgeGateScreen(child: HomeScreen(key: homeScreenKey, startingIndex: 0))
         : const OnboardingScreen();

@@ -70,7 +70,7 @@ class StravaActivityReviewState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> finalizeReview({
+  Future<bool> finalizeReview({
     required PendingActivityReview review,
     required Set<String> confirmedMatchIds,
   }) async {
@@ -87,14 +87,16 @@ class StravaActivityReviewState extends ChangeNotifier {
         _munroMatchesRepository.updateMatchesStatus(matchIds: confirmed, status: MunroMatchStatus.confirmed),
         _munroMatchesRepository.updateMatchesStatus(matchIds: rejected, status: MunroMatchStatus.rejected),
       ]);
+      return true;
     } catch (error, stackTrace) {
       _logger.error('Failed to finalize activity review', error: error, stackTrace: stackTrace);
       _pendingReviews = [..._pendingReviews, review];
       setError = Error(message: 'Failed to update your munro matches');
+      return false;
     }
   }
 
-  Future<void> rejectReviews({required List<PendingActivityReview> reviews}) async {
+  Future<bool> rejectReviews({required List<PendingActivityReview> reviews}) async {
     final matchIds = reviews.expand((r) => r.matches.map((m) => m.id)).toList();
 
     // Optimistic: let the UI move on immediately, reconcile with the server in the background.
@@ -104,10 +106,12 @@ class StravaActivityReviewState extends ChangeNotifier {
 
     try {
       await _munroMatchesRepository.updateMatchesStatus(matchIds: matchIds, status: MunroMatchStatus.rejected);
+      return true;
     } catch (error, stackTrace) {
       _logger.error('Failed to reject activity reviews', error: error, stackTrace: stackTrace);
       _pendingReviews = [..._pendingReviews, ...reviews];
       setError = Error(message: 'Failed to reject your munro matches');
+      return false;
     }
   }
 

@@ -97,12 +97,14 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                     AppleSignInButton(
                       style: SignInWithAppleButtonStyle.white,
                       gateSource: widget.gateSource,
+                      onError: (msg) => showSnackBar(context, msg),
                       onSuccess: (context, userId) =>
                           navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
                     ),
                     const SizedBox(height: 20),
                     GoogleSignInButton(
                       gateSource: widget.gateSource,
+                      onError: (msg) => showSnackBar(context, msg),
                       onSuccess: (context, userId) =>
                           navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
                     ),
@@ -129,7 +131,8 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                                   LoginScreen.route,
                                   arguments: LoginScreenArgs(
                                     gateSource: widget.gateSource,
-                                    onSuccess: (context, userId) => navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
+                                    onSuccess: (context, userId) =>
+                                        navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
                                   ),
                                 );
                               },

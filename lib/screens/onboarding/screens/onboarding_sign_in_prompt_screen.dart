@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
+import 'package:two_eight_two/screens/auth/auth_error_messages.dart';
 import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -40,7 +41,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
     });
   }
 
-  Future<void> _handleAuthResult(AuthResult result) async {
+  Future<void> _handleAuthResult(AuthResult result, String provider) async {
     if (!mounted) return;
     if (result.success && result.userId != null) {
       await context.read<MunroCompletionState>().loadUserMunroCompletions();
@@ -48,7 +49,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
         Navigator.pushNamed(context, OnboardingNotificationsScreen.route);
       }
     } else if (!result.canceled) {
-      setState(() => _errorMessage = 'Sign in failed. Please try again.');
+      setState(() => _errorMessage = mapAuthErrorMessage(result.errorMessage, provider: provider));
     }
   }
 
@@ -181,10 +182,10 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                         onPressed: () async {
                           context.read<AppHaptics>().success();
                           setState(() => _errorMessage = null);
-                          final result = await context
-                              .read<AuthState>()
-                              .signInWithApple(source: AnalyticsSource.firstRunOnboarding);
-                          if (mounted) await _handleAuthResult(result);
+                          final result = await context.read<AuthState>().signInWithApple(
+                            source: AnalyticsSource.firstRunOnboarding,
+                          );
+                          if (mounted) await _handleAuthResult(result, 'Apple');
                         },
                       ),
                       const SizedBox(height: 16),
@@ -196,7 +197,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                         // time it resolves, this screen may have been unmounted.
                         if (!mounted) return;
                         setState(() => _errorMessage = null);
-                        await _handleAuthResult(result);
+                        await _handleAuthResult(result, 'Google');
                       },
                     ),
                     const SizedBox(height: 15),
@@ -211,7 +212,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                           AnalyticsEvent.onboardingAuthCtaTapped,
                           props: {
                             AnalyticsProp.ctaType: 'create_account',
-                            AnalyticsProp.source: AnalyticsSource.firstRunOnboarding
+                            AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
                           },
                         );
                         Navigator.pushNamed(
@@ -249,7 +250,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                                   AnalyticsEvent.onboardingAuthCtaTapped,
                                   props: {
                                     AnalyticsProp.ctaType: 'log_in',
-                                    AnalyticsProp.source: AnalyticsSource.firstRunOnboarding
+                                    AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
                                   },
                                 );
                                 context.read<AppHaptics>().selection();
@@ -258,9 +259,9 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                                   context,
                                   LoginScreen.route,
                                   arguments: const LoginScreenArgs(
-                            fromOnboarding: true,
-                            onSuccess: navigateAfterOnboardingSignIn,
-                          ),
+                                    fromOnboarding: true,
+                                    onSuccess: navigateAfterOnboardingSignIn,
+                                  ),
                                 );
                               },
                           ),
@@ -290,13 +291,16 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                                   AnalyticsEvent.onboardingLegalLinkTapped,
                                   props: {
                                     AnalyticsProp.linkType: 'terms',
-                                    AnalyticsProp.source: AnalyticsSource.firstRunOnboarding
+                                    AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
                                   },
                                 );
                                 openTermsUrl();
                               },
                           ),
-                          const TextSpan(text: ' and ', style: TextStyle(color: Colors.white70)),
+                          const TextSpan(
+                            text: ' and ',
+                            style: TextStyle(color: Colors.white70),
+                          ),
                           TextSpan(
                             text: 'Privacy Policy',
                             style: const TextStyle(
@@ -311,13 +315,16 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                                   AnalyticsEvent.onboardingLegalLinkTapped,
                                   props: {
                                     AnalyticsProp.linkType: 'privacy',
-                                    AnalyticsProp.source: AnalyticsSource.firstRunOnboarding
+                                    AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
                                   },
                                 );
                                 openPrivacyPolicyUrl();
                               },
                           ),
-                          const TextSpan(text: '.', style: TextStyle(color: Colors.white70)),
+                          const TextSpan(
+                            text: '.',
+                            style: TextStyle(color: Colors.white70),
+                          ),
                         ],
                       ),
                     ),

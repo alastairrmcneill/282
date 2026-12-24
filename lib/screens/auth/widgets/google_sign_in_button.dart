@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
+import 'package:two_eight_two/screens/auth/auth_error_messages.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/auth/widgets/auth_button_label.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
@@ -34,7 +35,7 @@ class GoogleSignInButton extends StatelessWidget {
         if (authResult.success && authResult.userId != null) {
           await onSuccess(context, authResult.userId!);
         } else if (!authResult.canceled) {
-          onError?.call('Sign in failed. Please try again.');
+          onError?.call(mapAuthErrorMessage(authResult.errorMessage, provider: 'Google'));
         }
       },
     );

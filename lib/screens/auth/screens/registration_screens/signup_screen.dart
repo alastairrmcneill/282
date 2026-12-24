@@ -116,11 +116,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: 10),
                     AppleSignInButton(
                       gateSource: widget.gateSource,
+                      onError: (msg) => setState(() => _error = msg),
                       onSuccess: widget.onSuccess,
                     ),
                     const SizedBox(height: 10),
                     GoogleSignInButton(
                       gateSource: widget.gateSource,
+                      onError: (msg) => setState(() => _error = msg),
                       onSuccess: widget.onSuccess,
                     ),
                     const SizedBox(height: 20),
