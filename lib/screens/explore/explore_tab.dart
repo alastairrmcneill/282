@@ -46,7 +46,7 @@ class _ExploreTabState extends State<ExploreTab> {
               print('munroState.error.message: ${munroState.error.code}');
               return CenterText(text: munroState.error.message);
             case MunroStatus.loaded:
-              return _buildScreen(context);
+              return CancelPointersOnDispose(child: _buildScreen(context));
             default:
               return const LoadingWidget();
           }
