@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/enums/enums.dart';
 import 'package:two_eight_two/logging/logging.dart';
@@ -151,7 +152,32 @@ void main() {
         expect(munroState.status, MunroStatus.error);
         expect(munroState.error.code, contains('Exception: Network error'));
         expect(munroState.error.message, 'There was an issue loading the munro data');
-        verify(mockMunroRepository.getMunroData()).called(1);
+        verify(mockMunroRepository.getMunroData()).called(2);
+        verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
+      });
+
+      test('should retry once when the gateway times out', () async {
+        var calls = 0;
+        when(mockMunroRepository.getMunroData()).thenAnswer((_) async {
+          if (calls++ == 0) throw const PostgrestException(message: '', code: '504');
+          return sampleMunros;
+        });
+
+        await munroState.loadMunros();
+
+        expect(calls, 2);
+        expect(munroState.status, MunroStatus.loaded);
+        verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
+      });
+
+      test('should still report a gateway timeout that persists', () async {
+        when(mockMunroRepository.getMunroData())
+            .thenAnswer((_) async => throw const PostgrestException(message: '', code: '504'));
+
+        await munroState.loadMunros();
+
+        expect(munroState.status, MunroStatus.error);
+        verify(mockMunroRepository.getMunroData()).called(2);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 
