@@ -109,7 +109,7 @@ class AuthRepository {
     return cred;
   }
 
-  Future<UserCredential> signInWithCredential(OAuthCredential credential) async {
+  Future<UserCredential> signInWithCredential(AuthCredential credential) async {
     final cred = await _auth.signInWithCredential(credential);
     await cred.user?.getIdToken(true);
     return cred;

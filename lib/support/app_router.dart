@@ -352,8 +352,8 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (context) {
             context.read<StravaState>().getStravaConnectionStatus(
-                  userId: context.read<UserState>().currentUser?.uid ?? '',
-                );
+              userId: context.read<UserState>().currentUser?.uid ?? '',
+            );
             return const ConnectionsSettingsScreen();
           },
           settings: settings,
@@ -433,8 +433,9 @@ class AppRouter {
         );
 
       case StravaScanningScreen.route:
+        final args = settings.arguments as StravaScanningScreenArgs?;
         return MaterialPageRoute(
-          builder: (_) => const StravaScanningScreen(),
+          builder: (_) => StravaScanningScreen(fromOnboarding: args?.fromOnboarding ?? false),
           settings: settings,
         );
 

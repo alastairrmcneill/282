@@ -7,7 +7,7 @@ class _Repository extends Fake implements StravaConnectionsRepository {
   bool fails = false;
 
   @override
-  Future<void> disconnect() async {
+  Future<void> disconnect({String? token}) async {
     if (fails) throw Exception('revoke failed');
   }
 }

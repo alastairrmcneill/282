@@ -37,20 +37,21 @@ class StravaConnectionSection extends StatelessWidget {
             curve: context.motion.standard,
             child: Column(
               children: [
-                ListTile(
-                  title: Text(switch (status) {
-                    StravaConnectionStatus.initial => 'Checking connection',
-                    StravaConnectionStatus.connected => 'Connected',
-                    StravaConnectionStatus.disconnected => 'Not connected',
-                    StravaConnectionStatus.error => 'Not connected',
-                  }),
-                  trailing: status == StravaConnectionStatus.initial
-                      ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : null,
-                  subtitle: isConnected
-                      ? Text('Since ${DateFormat('d MMM yyyy').format(connectedAt.toLocal())}', style: mutedStyle)
-                      : null,
-                ),
+                if (status == StravaConnectionStatus.connected)
+                  ListTile(
+                    title: Text(switch (status) {
+                      StravaConnectionStatus.initial => 'Checking connection',
+                      StravaConnectionStatus.connected => 'Connected',
+                      StravaConnectionStatus.disconnected => 'Not connected',
+                      StravaConnectionStatus.error => 'Not connected',
+                    }),
+                    trailing: status == StravaConnectionStatus.initial
+                        ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : null,
+                    subtitle: isConnected
+                        ? Text('Since ${DateFormat('d MMM yyyy').format(connectedAt.toLocal())}', style: mutedStyle)
+                        : null,
+                  ),
                 if (isConnected) ...[
                   const Divider(indent: 15, endIndent: 15),
                   const StravaDisconnectTile(),

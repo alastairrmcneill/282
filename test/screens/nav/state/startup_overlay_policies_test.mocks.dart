@@ -569,6 +569,15 @@ class MockAuthState extends _i1.Mock implements _i4.AuthState {
           as bool);
 
   @override
+  _i5.Future<void> discardGuest() =>
+      (super.noSuchMethod(
+            Invocation.method(#discardGuest, []),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
   void dispose() => super.noSuchMethod(
     Invocation.method(#dispose, []),
     returnValueForMissingStub: null,

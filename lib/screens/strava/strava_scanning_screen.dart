@@ -9,10 +9,17 @@ import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
+class StravaScanningScreenArgs {
+  final bool fromOnboarding;
+  const StravaScanningScreenArgs({this.fromOnboarding = false});
+}
+
 class StravaScanningScreen extends StatefulWidget {
   static const String route = '/strava_scanning';
 
-  const StravaScanningScreen({super.key});
+  final bool fromOnboarding;
+
+  const StravaScanningScreen({super.key, this.fromOnboarding = false});
 
   @override
   State<StravaScanningScreen> createState() => _StravaScanningScreenState();
@@ -20,6 +27,13 @@ class StravaScanningScreen extends StatefulWidget {
 
 class _StravaScanningScreenState extends State<StravaScanningScreen> {
   bool _isSaving = false;
+  late final bool _wasSignedIn;
+
+  @override
+  void initState() {
+    super.initState();
+    _wasSignedIn = !context.read<AuthState>().isAnonymous;
+  }
 
   Future<void> _saveSelectedMatches(StravaState stravaState) async {
     final authState = context.read<AuthState>();
@@ -45,6 +59,7 @@ class _StravaScanningScreenState extends State<StravaScanningScreen> {
     final existingCompletions = munroCompletionState.munroCompletions;
     if (!mounted) return;
 
+    var added = <MunroCompletion>[];
     if (munroCompletionState.status != MunroCompletionsStatus.error) {
       final completions = stravaState.selectedMatches.map((match) {
         final activity = match.stravaActivity;
@@ -71,6 +86,7 @@ class _StravaScanningScreenState extends State<StravaScanningScreen> {
           )
           .toList();
 
+      added = toAdd;
       if (toAdd.isNotEmpty) {
         await munroCompletionState.addBulkCompletions(munroCompletions: toAdd);
         if (!mounted) return;
@@ -84,7 +100,18 @@ class _StravaScanningScreenState extends State<StravaScanningScreen> {
       return;
     }
 
-    Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
+    if (!widget.fromOnboarding) {
+      Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
+      return;
+    }
+
+    // The notifications step marks onboarding complete and counts these.
+    context.read<BulkMunroUpdateState>().setStartingBulkMunroUpdateList = added;
+    setState(() => _isSaving = false);
+    Navigator.of(context).pushNamed(
+      OnboardingNotificationsScreen.route,
+      arguments: OnboardingNotificationsScreenArgs(fromInAppOnboarding: _wasSignedIn, branch: 'yes'),
+    );
   }
 
   Future<void> _exit() async {

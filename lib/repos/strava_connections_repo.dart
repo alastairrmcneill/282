@@ -14,7 +14,11 @@ class StravaConnectionsRepository {
   }
 
   // Revokes access with Strava and deletes the stored Strava data.
-  Future<void> disconnect() async {
-    await _db.functions.invoke('strava-disconnect');
+  // [token] acts for an account that is no longer the signed in one.
+  Future<void> disconnect({String? token}) async {
+    await _db.functions.invoke(
+      'strava-disconnect',
+      headers: token == null ? null : {'Authorization': 'Bearer $token'},
+    );
   }
 }

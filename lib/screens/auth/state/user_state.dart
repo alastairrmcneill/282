@@ -36,6 +36,8 @@ class UserState extends ChangeNotifier {
       if (existing != null && existing.signInMethod == 'anonymous' && appUser.signInMethod != 'anonymous') {
         await userRepository.update(
           appUser: existing.copyWith(
+            displayName: appUser.displayName,
+            searchName: appUser.searchName,
             firstName: appUser.firstName,
             lastName: appUser.lastName,
             profilePictureURL: appUser.profilePictureURL,

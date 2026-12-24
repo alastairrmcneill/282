@@ -85,7 +85,10 @@ class OnboardingStravaConnectedScreen extends StatelessWidget {
                   height: 56,
                   onPressed: () {
                     stravaState.startHistoricalScan();
-                    Navigator.of(context).pushNamed(StravaScanningScreen.route);
+                    Navigator.of(context).pushNamed(
+                      StravaScanningScreen.route,
+                      arguments: const StravaScanningScreenArgs(fromOnboarding: true),
+                    );
                   },
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,

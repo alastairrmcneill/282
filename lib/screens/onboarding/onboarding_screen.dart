@@ -2,9 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
-import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/screens/onboarding/state/onboarding_state.dart';
 import 'package:two_eight_two/screens/onboarding/screens/munro_question_screen.dart';
 import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -64,7 +62,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _onNo() async {
-    await context.read<OnboardingState>().markOnboardingCompleted(branch: 'no');
+    final onboardingState = context.read<OnboardingState>();
+    await context.read<AuthState>().discardGuest();
+    await onboardingState.markOnboardingCompleted(branch: 'no');
     // RootGate rebuilds automatically when hasCompletedOnboarding changes
   }
 

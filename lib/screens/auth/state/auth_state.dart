@@ -19,6 +19,7 @@ class AuthState extends ChangeNotifier {
   final UserState _userState;
   final AppFlagsRepository _appFlagsRepository;
   final FcmTokenRepository _fcmTokenRepo;
+  final StravaConnectionsRepository _stravaConnectionsRepository;
   final Analytics _analytics;
   final Logger _logger;
 
@@ -27,6 +28,7 @@ class AuthState extends ChangeNotifier {
     this._userState,
     this._appFlagsRepository,
     this._fcmTokenRepo,
+    this._stravaConnectionsRepository,
     this._analytics,
     this._logger,
   );
@@ -83,6 +85,69 @@ class AuthState extends ChangeNotifier {
     } else {
       _logger.logPossibleNetworkError('Auth request failed', error, stackTrace: stackTrace);
     }
+  }
+
+  // Read while still signed in as the guest. Null when there is no Strava link to release.
+  Future<String?> _guestStravaToken() async {
+    final guest = _authRepo.firebaseUser;
+    if (guest == null || !guest.isAnonymous) return null;
+    try {
+      final connection = await _stravaConnectionsRepository.stravaConnectionForUser(userId: guest.uid);
+      return connection == null ? null : await guest.getIdToken();
+    } catch (e, st) {
+      _logger.error('Failed to check guest Strava connection', error: e, stackTrace: st);
+      return null;
+    }
+  }
+
+  // Strava allows one 282 account per athlete, so a left-behind guest must let go of it.
+  Future<bool> _releaseGuestStrava(String? token) async {
+    if (token == null) return false;
+    try {
+      await _stravaConnectionsRepository.disconnect(token: token);
+      return true;
+    } catch (e, st) {
+      _logger.error('Failed to release guest Strava connection', error: e, stackTrace: st);
+      return false;
+    }
+  }
+
+  /// Links the credential to a guest, or signs into the account that already owns it.
+  Future<({UserCredential cred, bool upgradedGuest, bool stravaReleased})> _signInOrUpgrade(
+    OAuthCredential credential,
+  ) async {
+    if (!(_authRepo.firebaseUser?.isAnonymous ?? false)) {
+      final cred = await _authRepo.signInWithCredential(credential);
+      return (cred: cred, upgradedGuest: false, stravaReleased: false);
+    }
+
+    final stravaToken = await _guestStravaToken();
+    try {
+      final cred = await _authRepo.linkWithCredential(credential);
+      return (cred: cred, upgradedGuest: true, stravaReleased: false);
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'credential-already-in-use' && e.code != 'email-already-in-use') rethrow;
+      // Apple credentials are single use, so prefer the fresh one Firebase hands back.
+      final cred = await _authRepo.signInWithCredential(e.credential ?? credential);
+      return (cred: cred, upgradedGuest: false, stravaReleased: await _releaseGuestStrava(stravaToken));
+    }
+  }
+
+  /// Removes the anonymous account made for Strava when onboarding ends without signing up.
+  Future<void> discardGuest() async {
+    final guest = _authRepo.firebaseUser;
+    if (guest == null || !guest.isAnonymous) return;
+    try {
+      await _releaseGuestStrava(await _guestStravaToken());
+      await _userState.userRepository.deleteUserWithUID(uid: guest.uid);
+      await _authRepo.deleteAuthUser();
+    } catch (e, st) {
+      _logger.error('Failed to delete guest account', error: e, stackTrace: st);
+      await _authRepo.signOut();
+    }
+    _userState.reset();
+    _status = AuthStatus.initial;
+    notifyListeners();
   }
 
   @override
@@ -150,8 +215,8 @@ class AuthState extends ChangeNotifier {
 
       final appUser = AppUser(
         uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName ?? "New User",
-        searchName: (firebaseUser.displayName ?? "new user").toLowerCase(),
+        displayName: firebaseUser.displayName ?? registrationData.displayName ?? "New User",
+        searchName: (firebaseUser.displayName ?? registrationData.displayName ?? "new user").toLowerCase(),
         firstName: registrationData.firstName,
         lastName: registrationData.lastName,
         signInMethod: "email",
@@ -208,7 +273,9 @@ class AuthState extends ChangeNotifier {
     _setLoading();
 
     try {
+      final stravaToken = await _guestStravaToken();
       await _authRepo.signInWithEmail(email: email, password: password);
+      final stravaReleased = await _releaseGuestStrava(stravaToken);
 
       // Load essential user data after successful authentication
       if (currentUserId != null) {
@@ -227,10 +294,18 @@ class AuthState extends ChangeNotifier {
         },
       );
 
+      // An existing account has been onboarded already, even if this device doesn't know it.
+      if (currentUserId != null) await _appFlagsRepository.setShowInAppOnboarding(currentUserId!, false);
+
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
 
       _setAuthenticated();
-      return AuthResult(success: true, showOnboarding: showOnboarding, userId: currentUserId);
+      return AuthResult(
+        success: true,
+        showOnboarding: showOnboarding,
+        userId: currentUserId,
+        stravaReleased: stravaReleased,
+      );
     } catch (e, st) {
       _logAuthError(e, st);
       _setError(e.toString());
@@ -241,11 +316,8 @@ class AuthState extends ChangeNotifier {
   Future<AuthResult> signInWithApple({String? source, String? gateSource}) async {
     _setLoading();
     try {
-      final wasAnnonymous = _authRepo.firebaseUser?.isAnonymous ?? false;
       final result = await _authRepo.getAppleCredential();
-      final cred = wasAnnonymous
-          ? await _authRepo.linkWithCredential(result.credential)
-          : await _authRepo.signInWithCredential(result.credential);
+      final (:cred, upgradedGuest: wasAnnonymous, :stravaReleased) = await _signInOrUpgrade(result.credential);
       final isNewUser = cred.additionalUserInfo?.isNewUser ?? false;
       final firebaseUser = cred.user;
 
@@ -327,10 +399,20 @@ class AuthState extends ChangeNotifier {
         );
       }
 
+      // An existing account has been onboarded already, even if this device doesn't know it.
+      if (!isNewUser && !wasAnnonymous && currentUserId != null) {
+        await _appFlagsRepository.setShowInAppOnboarding(currentUserId!, false);
+      }
+
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
 
       _setAuthenticated();
-      return AuthResult(success: true, showOnboarding: showOnboarding, userId: currentUserId);
+      return AuthResult(
+        success: true,
+        showOnboarding: showOnboarding,
+        userId: currentUserId,
+        stravaReleased: stravaReleased,
+      );
     } on SignInWithAppleAuthorizationException catch (e, st) {
       if (e.code == AuthorizationErrorCode.canceled) {
         // The user dismissed the Apple sign-in sheet — expected, not an error.
@@ -355,11 +437,8 @@ class AuthState extends ChangeNotifier {
   Future<AuthResult> signInWithGoogle({String? source, String? gateSource}) async {
     _setLoading();
     try {
-      final wasAnnonymous = _authRepo.firebaseUser?.isAnonymous ?? false;
       final result = await _authRepo.getGoogleCredential();
-      final cred = wasAnnonymous
-          ? await _authRepo.linkWithCredential(result.credential)
-          : await _authRepo.signInWithCredential(result.credential);
+      final (:cred, upgradedGuest: wasAnnonymous, :stravaReleased) = await _signInOrUpgrade(result.credential);
       final isNewUser = cred.additionalUserInfo?.isNewUser ?? false;
       final firebaseUser = cred.user;
       if (firebaseUser == null) {
@@ -432,10 +511,20 @@ class AuthState extends ChangeNotifier {
         );
       }
 
+      // An existing account has been onboarded already, even if this device doesn't know it.
+      if (!isNewUser && !wasAnnonymous && currentUserId != null) {
+        await _appFlagsRepository.setShowInAppOnboarding(currentUserId!, false);
+      }
+
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
 
       _setAuthenticated();
-      return AuthResult(success: true, showOnboarding: showOnboarding, userId: currentUserId);
+      return AuthResult(
+        success: true,
+        showOnboarding: showOnboarding,
+        userId: currentUserId,
+        stravaReleased: stravaReleased,
+      );
     } on GoogleSignInException catch (e, st) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         // The user dismissed the Google sign-in sheet — expected, not an error.
@@ -568,6 +657,7 @@ class AuthResult {
   final String? userId;
   final bool showOnboarding;
   final bool canceled;
+  final bool stravaReleased;
   final String? errorMessage;
 
   AuthResult({
@@ -575,6 +665,7 @@ class AuthResult {
     this.userId,
     this.showOnboarding = false,
     this.canceled = false,
+    this.stravaReleased = false,
     this.errorMessage,
   });
 }

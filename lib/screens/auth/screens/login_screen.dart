@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/screens/auth/auth_error_messages.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
@@ -76,6 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     if (result.success) {
+      showStravaReleasedMessage(context, result);
       await widget.onSuccess(context, result.userId!);
     } else {
       setState(() => _error = mapAuthErrorMessage(result.errorMessage));

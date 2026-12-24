@@ -107,6 +107,8 @@ void main() {
         final updated =
             verify(mockUserRepository.update(appUser: captureAnyNamed('appUser'))).captured.single as AppUser;
         expect(updated.firstName, 'John');
+        expect(updated.displayName, sampleUsers[0].displayName);
+        expect(updated.searchName, sampleUsers[0].searchName);
         expect(updated.signInMethod, 'google sign in');
         expect(updated.profileVisibility, Privacy.private);
         expect(updated.bio, guest.bio);
@@ -317,20 +319,25 @@ void main() {
         // Arrange
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
-        when(mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')))
-            .thenAnswer((_) async {});
+        when(
+          mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')),
+        ).thenAnswer((_) async {});
 
         // Act
         await userState.blockUser(userId: 'user456');
 
         // Assert
         expect(userState.blockedUsers, contains('user456'));
-        verify(mockBlockedUserRepository.blockUser(
-                blockedUserRelationship: argThat(
-                    predicate<BlockedUserRelationship>(
-                        (relationship) => relationship.userId == 'user123' && relationship.blockedUserId == 'user456'),
-                    named: 'blockedUserRelationship')))
-            .called(1);
+        verify(
+          mockBlockedUserRepository.blockUser(
+            blockedUserRelationship: argThat(
+              predicate<BlockedUserRelationship>(
+                (relationship) => relationship.userId == 'user123' && relationship.blockedUserId == 'user456',
+              ),
+              named: 'blockedUserRelationship',
+            ),
+          ),
+        ).called(1);
 
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
@@ -339,20 +346,25 @@ void main() {
         // Arrange
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
-        when(mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')))
-            .thenThrow(Exception('Block failed'));
+        when(
+          mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')),
+        ).thenThrow(Exception('Block failed'));
 
         // Act & Assert - should not throw
         await userState.blockUser(userId: 'user456');
 
         // Error should be logged but not affect state
         expect(userState.blockedUsers, isEmpty);
-        verify(mockBlockedUserRepository.blockUser(
-                blockedUserRelationship: argThat(
-                    predicate<BlockedUserRelationship>(
-                        (relationship) => relationship.userId == 'user123' && relationship.blockedUserId == 'user456'),
-                    named: 'blockedUserRelationship')))
-            .called(1);
+        verify(
+          mockBlockedUserRepository.blockUser(
+            blockedUserRelationship: argThat(
+              predicate<BlockedUserRelationship>(
+                (relationship) => relationship.userId == 'user123' && relationship.blockedUserId == 'user456',
+              ),
+              named: 'blockedUserRelationship',
+            ),
+          ),
+        ).called(1);
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
 
@@ -373,8 +385,9 @@ void main() {
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
         userState.setBlockedUsers = ['existingUser'];
-        when(mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')))
-            .thenAnswer((_) async {});
+        when(
+          mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')),
+        ).thenAnswer((_) async {});
 
         // Act
         await userState.blockUser(userId: 'user456');
@@ -392,8 +405,9 @@ void main() {
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
         final blockedUserIds = ['user456', 'user789'];
-        when(mockBlockedUserRepository.getBlockedUsersForUid(userId: anyNamed('userId')))
-            .thenAnswer((_) async => blockedUserIds);
+        when(
+          mockBlockedUserRepository.getBlockedUsersForUid(userId: anyNamed('userId')),
+        ).thenAnswer((_) async => blockedUserIds);
 
         // Act
         await userState.loadBlockedUsers();
@@ -408,8 +422,9 @@ void main() {
         // Arrange
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
-        when(mockBlockedUserRepository.getBlockedUsersForUid(userId: anyNamed('userId')))
-            .thenThrow(Exception('Load failed'));
+        when(
+          mockBlockedUserRepository.getBlockedUsersForUid(userId: anyNamed('userId')),
+        ).thenThrow(Exception('Load failed'));
 
         // Act & Assert - should not throw
         await userState.loadBlockedUsers();
@@ -436,8 +451,9 @@ void main() {
         // Arrange
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
-        when(mockBlockedUserRepository.getBlockedUsersForUid(userId: anyNamed('userId')))
-            .thenAnswer((_) async => <String>[]);
+        when(
+          mockBlockedUserRepository.getBlockedUsersForUid(userId: anyNamed('userId')),
+        ).thenAnswer((_) async => <String>[]);
 
         // Act
         await userState.loadBlockedUsers();
@@ -459,11 +475,14 @@ void main() {
         await userState.updateProfileVisibility(Privacy.private);
 
         // Assert
-        verify(mockUserRepository.update(
-                appUser: argThat(
-                    predicate<AppUser>((user) => user.uid == 'user123' && user.profileVisibility == Privacy.private),
-                    named: 'appUser')))
-            .called(1);
+        verify(
+          mockUserRepository.update(
+            appUser: argThat(
+              predicate<AppUser>((user) => user.uid == 'user123' && user.profileVisibility == Privacy.private),
+              named: 'appUser',
+            ),
+          ),
+        ).called(1);
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
 
@@ -506,8 +525,9 @@ void main() {
         final uploadedURL = 'https://example.com/uploaded_profile.jpg';
 
         userState.setCurrentUser = currentUser;
-        when(mockStorageRepository.uploadImage(imageFile: anyNamed('imageFile'), type: anyNamed('type')))
-            .thenAnswer((_) async => uploadedURL);
+        when(
+          mockStorageRepository.uploadImage(imageFile: anyNamed('imageFile'), type: anyNamed('type')),
+        ).thenAnswer((_) async => uploadedURL);
         when(mockUserRepository.update(appUser: anyNamed('appUser'))).thenAnswer((_) async {});
 
         // Act
@@ -515,18 +535,22 @@ void main() {
 
         // Assert
         expect(userState.status, UserStatus.loaded);
-        verify(mockStorageRepository.uploadImage(
-          imageFile: profilePicture,
-          type: ImageUploadType.profile,
-        )).called(1);
-        verify(mockUserRepository.update(
-          appUser: argThat(
-            predicate<AppUser>(
-              (user) => user.profilePictureURL == uploadedURL,
-            ),
-            named: 'appUser',
+        verify(
+          mockStorageRepository.uploadImage(
+            imageFile: profilePicture,
+            type: ImageUploadType.profile,
           ),
-        )).called(1);
+        ).called(1);
+        verify(
+          mockUserRepository.update(
+            appUser: argThat(
+              predicate<AppUser>(
+                (user) => user.profilePictureURL == uploadedURL,
+              ),
+              named: 'appUser',
+            ),
+          ),
+        ).called(1);
         verifyNever(mockLogger.error(any, stackTrace: anyNamed('stackTrace')));
       });
 
@@ -537,8 +561,9 @@ void main() {
         final profilePicture = File('test/profile.jpg');
 
         userState.setCurrentUser = currentUser;
-        when(mockStorageRepository.uploadImage(imageFile: anyNamed('imageFile'), type: anyNamed('type')))
-            .thenThrow(Exception('Upload failed'));
+        when(
+          mockStorageRepository.uploadImage(imageFile: anyNamed('imageFile'), type: anyNamed('type')),
+        ).thenThrow(Exception('Upload failed'));
 
         // Act
         await userState.updateProfile(appUser: updatedUser, profilePicture: profilePicture);
@@ -546,10 +571,12 @@ void main() {
         // Assert
         expect(userState.status, UserStatus.error);
         expect(userState.error.message, 'There was an issue updating the profile.');
-        verify(mockStorageRepository.uploadImage(
-          imageFile: profilePicture,
-          type: ImageUploadType.profile,
-        )).called(1);
+        verify(
+          mockStorageRepository.uploadImage(
+            imageFile: profilePicture,
+            type: ImageUploadType.profile,
+          ),
+        ).called(1);
         verifyNever(mockUserRepository.update(appUser: anyNamed('appUser')));
         verify(mockLogger.error(any, stackTrace: anyNamed('stackTrace'))).called(1);
       });
@@ -689,8 +716,9 @@ void main() {
         // Arrange
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
-        when(mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')))
-            .thenAnswer((_) async {});
+        when(
+          mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')),
+        ).thenAnswer((_) async {});
 
         // Act
         await userState.blockUser(userId: 'user456');
@@ -798,8 +826,9 @@ void main() {
         // Arrange
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
-        when(mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')))
-            .thenAnswer((_) async {});
+        when(
+          mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')),
+        ).thenAnswer((_) async {});
 
         int notificationCount = 0;
         userState.addListener(() => notificationCount++);
@@ -815,8 +844,9 @@ void main() {
         // Arrange
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
-        when(mockBlockedUserRepository.getBlockedUsersForUid(userId: anyNamed('userId')))
-            .thenAnswer((_) async => ['user456']);
+        when(
+          mockBlockedUserRepository.getBlockedUsersForUid(userId: anyNamed('userId')),
+        ).thenAnswer((_) async => ['user456']);
 
         int notificationCount = 0;
         userState.addListener(() => notificationCount++);
@@ -832,8 +862,9 @@ void main() {
         // Arrange
         final currentUser = sampleUsers[0];
         userState.setCurrentUser = currentUser;
-        when(mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')))
-            .thenThrow(Exception('Block failed'));
+        when(
+          mockBlockedUserRepository.blockUser(blockedUserRelationship: anyNamed('blockedUserRelationship')),
+        ).thenThrow(Exception('Block failed'));
 
         int notificationCount = 0;
         userState.addListener(() => notificationCount++);
