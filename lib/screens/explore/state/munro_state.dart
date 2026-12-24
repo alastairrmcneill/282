@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/enums/enums.dart';
+import 'package:two_eight_two/helpers/helpers.dart';
 import 'package:two_eight_two/logging/logging.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/repos/repos.dart';
@@ -47,7 +48,7 @@ class MunroState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _munroList = await munroRepository.getMunroData();
+      _munroList = await withNetworkRetry(munroRepository.getMunroData, retries: 1);
       _status = MunroStatus.loaded;
       notifyListeners();
       _filter();

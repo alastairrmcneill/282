@@ -2,11 +2,42 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:http/http.dart' show ClientException;
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:two_eight_two/helpers/helpers.dart';
 
 void main() {
+  group('isGatewayError', () {
+    test('matches gateway failures but not database errors', () {
+      expect(isGatewayError(const PostgrestException(message: '', code: '504')), isTrue);
+      expect(isGatewayError(const PostgrestException(message: 'statement timeout', code: '57014')), isFalse);
+    });
+  });
+
   group('isTransientNetworkError', () {
+    test('returns true when FCM registration fails', () {
+      expect(
+        isTransientNetworkError(
+          Exception('[firebase_messaging/unknown] java.io.IOException: FCM Registration failed!'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('returns true when the in-app browser cannot load the page', () {
+      expect(
+        isTransientNetworkError(
+          PlatformException(code: 'Error', message: 'Error while launching https://example.com'),
+        ),
+        isTrue,
+      );
+    });
+
+    test('still reports a gateway error', () {
+      expect(isTransientNetworkError(const PostgrestException(message: '', code: '504')), isFalse);
+    });
+
     test('returns true for SocketException', () {
       expect(isTransientNetworkError(const SocketException('Failed host lookup')), isTrue);
     });

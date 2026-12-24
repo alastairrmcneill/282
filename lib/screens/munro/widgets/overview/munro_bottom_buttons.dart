@@ -51,7 +51,8 @@ class MunroBottomButtons extends StatelessWidget {
                 Uri.parse(munro.link),
               );
             } on Exception catch (error, stackTrace) {
-              context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+              if (!context.mounted) return;
+              context.read<Logger>().logPossibleNetworkError('Failed to open link', error, stackTrace: stackTrace);
               context.read<AppHaptics>().light();
               Clipboard.setData(ClipboardData(text: munro.link));
               showSnackBar(context, 'Copied link. Go to browser to open.');
@@ -71,7 +72,8 @@ class MunroBottomButtons extends StatelessWidget {
                 Uri.parse(munro.startingPointURL),
               );
             } on Exception catch (error, stackTrace) {
-              context.read<Logger>().error(error.toString(), stackTrace: stackTrace);
+              if (!context.mounted) return;
+              context.read<Logger>().logPossibleNetworkError('Failed to open link', error, stackTrace: stackTrace);
               context.read<AppHaptics>().light();
               Clipboard.setData(ClipboardData(text: munro.startingPointURL));
               showSnackBar(context, 'Copied link. Go to browser to open.');

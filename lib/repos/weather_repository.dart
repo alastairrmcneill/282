@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:two_eight_two/models/models.dart';
@@ -18,8 +19,10 @@ class WeartherRepository {
       List<dynamic> forecastJson = data[WeatherFields.daily];
 
       return forecastJson.map((json) => Weather.fromJsonDay(json)).toList();
+    } else if (response.statusCode >= 500) {
+      throw HttpException('Failed to load weather data (status ${response.statusCode})');
     } else {
-      throw Exception('Failed to load weather data');
+      throw Exception('Failed to load weather data (status ${response.statusCode})');
     }
   }
 }
