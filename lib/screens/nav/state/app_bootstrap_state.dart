@@ -82,6 +82,8 @@ class AppBootstrapState extends ChangeNotifier {
       _startupOverlayPolicies.maybeEnqueueSoftUpdate();
       _startupOverlayPolicies.maybeEnqueueWhatsNew();
       _startupOverlayPolicies.maybeEnqueueAppSurvey();
+      _startupOverlayPolicies.maybeEnqueueStravaActivity();
+      _startupOverlayPolicies.maybeEnqueueStravaConnect();
       _startupOverlayPolicies.maybeEnqueueYearInReview(
         userId: uid,
         munroCompletions: _munroCompletionState.munroCompletions,
@@ -91,6 +93,15 @@ class AppBootstrapState extends ChangeNotifier {
       _status = AppBootstrapStatus.error;
       _error = error;
       notifyListeners();
+    }
+  }
+
+  Future<void> onResume() async {
+    if (!isReady) return;
+    try {
+      await _startupOverlayPolicies.maybeEnqueueStravaActivity();
+    } catch (error, stacktrace) {
+      _logger.error('Failed to check Strava activities on resume', error: error, stackTrace: stacktrace);
     }
   }
 

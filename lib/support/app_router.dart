@@ -69,11 +69,12 @@ class AppRouter {
           settings: settings,
         );
       case LoginScreen.route:
-        final args = settings.arguments as LoginScreenArgs?;
+        final args = settings.arguments as LoginScreenArgs;
         return MaterialPageRoute(
           builder: (_) => LoginScreen(
-            fromOnboarding: args?.fromOnboarding ?? false,
-            gateSource: args?.gateSource,
+            fromOnboarding: args.fromOnboarding,
+            gateSource: args.gateSource,
+            onSuccess: args.onSuccess,
           ),
           settings: settings,
         );
@@ -247,11 +248,12 @@ class AppRouter {
           settings: settings,
         );
       case SignUpScreen.route:
-        final args = settings.arguments as SignUpScreenArgs?;
+        final args = settings.arguments as SignUpScreenArgs;
         return MaterialPageRoute(
           builder: (_) => SignUpScreen(
-            fromOnboarding: args?.fromOnboarding ?? false,
-            gateSource: args?.gateSource,
+            fromOnboarding: args.fromOnboarding,
+            gateSource: args.gateSource,
+            onSuccess: args.onSuccess,
           ),
           settings: settings,
         );
@@ -346,6 +348,17 @@ class AppRouter {
           settings: settings,
         );
 
+      case ConnectionsSettingsScreen.route:
+        return MaterialPageRoute(
+          builder: (context) {
+            context.read<StravaState>().getStravaConnectionStatus(
+              userId: context.read<UserState>().currentUser?.uid ?? '',
+            );
+            return const ConnectionsSettingsScreen();
+          },
+          settings: settings,
+        );
+
       case NotificationSettingsScreen.route:
         return MaterialPageRoute(
           builder: (_) => const NotificationSettingsScreen(),
@@ -398,6 +411,31 @@ class AppRouter {
         final args = settings.arguments as SelectMunrosScreenArgs;
         return MaterialPageRoute(
           builder: (_) => SelectMunrosScreen(mainMunro: args.mainMunro),
+          settings: settings,
+        );
+
+      case FoundOnStravaScreen.route:
+        return MaterialPageRoute(
+          builder: (_) => const FoundOnStravaScreen(),
+          settings: settings,
+        );
+
+      case StravaConnectedScreen.route:
+        return MaterialPageRoute(
+          builder: (_) => const StravaConnectedScreen(),
+          settings: settings,
+        );
+
+      case OnboardingStravaConnectedScreen.route:
+        return MaterialPageRoute(
+          builder: (_) => const OnboardingStravaConnectedScreen(),
+          settings: settings,
+        );
+
+      case StravaScanningScreen.route:
+        final args = settings.arguments as StravaScanningScreenArgs?;
+        return MaterialPageRoute(
+          builder: (_) => StravaScanningScreen(fromOnboarding: args?.fromOnboarding ?? false),
           settings: settings,
         );
 

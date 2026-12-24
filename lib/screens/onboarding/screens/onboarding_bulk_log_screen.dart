@@ -7,8 +7,9 @@ import 'package:two_eight_two/screens/bulk_munro_updates/widgets/widgets.dart';
 import 'package:two_eight_two/screens/explore/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/screens/onboarding_notifications_screen.dart';
-import 'package:two_eight_two/screens/onboarding/screens/onboarding_sign_in_prompt_screen.dart';
-import 'package:two_eight_two/screens/onboarding/widgets/onboarding_buttons.dart';
+import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
+import 'package:two_eight_two/support/app_haptics.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 enum _ViewMode { list, map }
 
@@ -35,6 +36,7 @@ class OnboardingBulkLogScreen extends StatefulWidget {
 class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
   final FocusNode _searchFocusNode = FocusNode();
   _ViewMode _viewMode = _ViewMode.list;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -47,8 +49,9 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
         props: {
           AnalyticsProp.stepNumber: widget.alreadyAuthenticated ? 2 : 5,
           AnalyticsProp.stepName: 'bulk_log',
-          AnalyticsProp.source:
-              widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
+          AnalyticsProp.source: widget.alreadyAuthenticated
+              ? AnalyticsSource.inAppOnboarding
+              : AnalyticsSource.firstRunOnboarding,
           AnalyticsProp.branch: 'yes',
         },
       );
@@ -99,8 +102,9 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
               AnalyticsEvent.bulkLogViewToggled,
               props: {
                 AnalyticsProp.viewMode: value.first.name,
-                AnalyticsProp.source:
-                    widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
+                AnalyticsProp.source: widget.alreadyAuthenticated
+                    ? AnalyticsSource.inAppOnboarding
+                    : AnalyticsSource.firstRunOnboarding,
               },
             );
           },
@@ -125,9 +129,9 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
                 ? "Select the Munros you've already climbed. We'll save them when you continue."
                 : "Select the Munros you've already climbed. We'll save them once you sign in.",
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: context.colors.textMuted,
-                  height: 1.4,
-                ),
+              color: context.colors.textMuted,
+              height: 1.4,
+            ),
           ),
         ],
       ),
@@ -167,24 +171,65 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
     );
   }
 
-  void _onContinue(BuildContext context, int count) {
+  Future<void> _onContinue(BuildContext context, int count) async {
     context.read<Analytics>().track(
       AnalyticsEvent.bulkLogContinueTapped,
       props: {
         AnalyticsProp.selectedMunroCount: count,
-        AnalyticsProp.source:
-            widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
+        AnalyticsProp.source: widget.alreadyAuthenticated
+            ? AnalyticsSource.inAppOnboarding
+            : AnalyticsSource.firstRunOnboarding,
       },
     );
-    if (widget.alreadyAuthenticated) {
-      Navigator.pushNamed(
+
+    if (context.read<AuthState>().isAnonymous) {
+      var signedIn = false;
+      await OnboardingSignInBottomSheet.show(
         context,
-        OnboardingNotificationsScreen.route,
-        arguments: const OnboardingNotificationsScreenArgs(fromInAppOnboarding: true, branch: 'yes'),
+        onSuccess: (sheetContext, _) async {
+          signedIn = true;
+          Navigator.of(sheetContext).pop();
+        },
       );
-    } else {
-      Navigator.pushNamed(context, OnboardingSignInPromptScreen.route);
+      if (!signedIn || !context.mounted) return;
     }
+
+    setState(() => _isSaving = true);
+    final saved = await _saveSelection(context);
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    if (!context.mounted) return;
+
+    if (!saved) {
+      context.read<AppHaptics>().error();
+      showSnackBar(context, "Couldn't save your Munros. Please try again.");
+      return;
+    }
+
+    Navigator.pushNamed(
+      context,
+      OnboardingNotificationsScreen.route,
+      arguments: OnboardingNotificationsScreenArgs(fromInAppOnboarding: widget.alreadyAuthenticated, branch: 'yes'),
+    );
+  }
+
+  Future<bool> _saveSelection(BuildContext context) async {
+    final selected = context.read<BulkMunroUpdateState>().addedMunroCompletions;
+    final completionState = context.read<MunroCompletionState>();
+    final uid = context.read<UserState>().currentUser?.uid;
+
+    await completionState.loadUserMunroCompletions();
+    if (selected.isEmpty) return true;
+    if (uid == null || completionState.status == MunroCompletionsStatus.error) return false;
+
+    // Skips what an existing account already has, and repeat taps after going back.
+    final toAdd = selected
+        .where((c) => !completionState.completedMunroIds.contains(c.munroId))
+        .map((c) => c.copyWith(userId: uid))
+        .toList();
+    if (toAdd.isNotEmpty) await completionState.addBulkCompletions(munroCompletions: toAdd);
+
+    return completionState.status != MunroCompletionsStatus.error;
   }
 
   Widget _buildNavButtons(BuildContext context, int count) {
@@ -197,8 +242,9 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
             props: {
               AnalyticsProp.stepNumber: widget.alreadyAuthenticated ? 2 : 5,
               AnalyticsProp.stepName: 'bulk_log',
-              AnalyticsProp.source:
-                  widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
+              AnalyticsProp.source: widget.alreadyAuthenticated
+                  ? AnalyticsSource.inAppOnboarding
+                  : AnalyticsSource.firstRunOnboarding,
               AnalyticsProp.branch: 'yes',
             },
           );
@@ -212,6 +258,16 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildContent(context),
+        if (_isSaving) const BlockingLoadingOverlay(text: 'Saving your Munros…'),
+      ],
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
     final munroState = context.watch<MunroState>();
     final count = context.watch<BulkMunroUpdateState>().addedMunroCompletions.length;
     final scaffoldBg = Theme.of(context).scaffoldBackgroundColor;

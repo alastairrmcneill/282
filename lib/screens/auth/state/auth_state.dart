@@ -19,6 +19,7 @@ class AuthState extends ChangeNotifier {
   final UserState _userState;
   final AppFlagsRepository _appFlagsRepository;
   final FcmTokenRepository _fcmTokenRepo;
+  final StravaConnectionsRepository _stravaConnectionsRepository;
   final Analytics _analytics;
   final Logger _logger;
 
@@ -27,6 +28,7 @@ class AuthState extends ChangeNotifier {
     this._userState,
     this._appFlagsRepository,
     this._fcmTokenRepo,
+    this._stravaConnectionsRepository,
     this._analytics,
     this._logger,
   );
@@ -39,6 +41,7 @@ class AuthState extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   String? get currentUserId => _authRepo.currentUserId;
+  bool get isAnonymous => _authRepo.firebaseUser?.isAnonymous ?? true;
 
   void _setLoading() {
     _status = AuthStatus.loading;
@@ -70,6 +73,8 @@ class AuthState extends ChangeNotifier {
     'requires-recent-login',
     'too-many-requests',
     'email-already-in-use',
+    'credential-already-in-use',
+    'account-exists-with-different-credential',
     'weak-password',
     'invalid-email',
   };
@@ -80,6 +85,69 @@ class AuthState extends ChangeNotifier {
     } else {
       _logger.logPossibleNetworkError('Auth request failed', error, stackTrace: stackTrace);
     }
+  }
+
+  // Read while still signed in as the guest. Null when there is no Strava link to release.
+  Future<String?> _guestStravaToken() async {
+    final guest = _authRepo.firebaseUser;
+    if (guest == null || !guest.isAnonymous) return null;
+    try {
+      final connection = await _stravaConnectionsRepository.stravaConnectionForUser(userId: guest.uid);
+      return connection == null ? null : await guest.getIdToken();
+    } catch (e, st) {
+      _logger.error('Failed to check guest Strava connection', error: e, stackTrace: st);
+      return null;
+    }
+  }
+
+  // Strava allows one 282 account per athlete, so a left-behind guest must let go of it.
+  Future<bool> _releaseGuestStrava(String? token) async {
+    if (token == null) return false;
+    try {
+      await _stravaConnectionsRepository.disconnect(token: token);
+      return true;
+    } catch (e, st) {
+      _logger.error('Failed to release guest Strava connection', error: e, stackTrace: st);
+      return false;
+    }
+  }
+
+  /// Links the credential to a guest, or signs into the account that already owns it.
+  Future<({UserCredential cred, bool upgradedGuest, bool stravaReleased})> _signInOrUpgrade(
+    OAuthCredential credential,
+  ) async {
+    if (!(_authRepo.firebaseUser?.isAnonymous ?? false)) {
+      final cred = await _authRepo.signInWithCredential(credential);
+      return (cred: cred, upgradedGuest: false, stravaReleased: false);
+    }
+
+    final stravaToken = await _guestStravaToken();
+    try {
+      final cred = await _authRepo.linkWithCredential(credential);
+      return (cred: cred, upgradedGuest: true, stravaReleased: false);
+    } on FirebaseAuthException catch (e) {
+      if (e.code != 'credential-already-in-use' && e.code != 'email-already-in-use') rethrow;
+      // Apple credentials are single use, so prefer the fresh one Firebase hands back.
+      final cred = await _authRepo.signInWithCredential(e.credential ?? credential);
+      return (cred: cred, upgradedGuest: false, stravaReleased: await _releaseGuestStrava(stravaToken));
+    }
+  }
+
+  /// Removes the anonymous account made for Strava when onboarding ends without signing up.
+  Future<void> discardGuest() async {
+    final guest = _authRepo.firebaseUser;
+    if (guest == null || !guest.isAnonymous) return;
+    try {
+      await _releaseGuestStrava(await _guestStravaToken());
+      await _userState.userRepository.deleteUserWithUID(uid: guest.uid);
+      await _authRepo.deleteAuthUser();
+    } catch (e, st) {
+      _logger.error('Failed to delete guest account', error: e, stackTrace: st);
+      await _authRepo.signOut();
+    }
+    _userState.reset();
+    _status = AuthStatus.initial;
+    notifyListeners();
   }
 
   @override
@@ -147,8 +215,8 @@ class AuthState extends ChangeNotifier {
 
       final appUser = AppUser(
         uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName ?? "New User",
-        searchName: (firebaseUser.displayName ?? "new user").toLowerCase(),
+        displayName: firebaseUser.displayName ?? registrationData.displayName ?? "New User",
+        searchName: (firebaseUser.displayName ?? registrationData.displayName ?? "new user").toLowerCase(),
         firstName: registrationData.firstName,
         lastName: registrationData.lastName,
         signInMethod: "email",
@@ -162,12 +230,15 @@ class AuthState extends ChangeNotifier {
 
       if (currentUserId != null) await _analytics.identify(currentUserId!);
 
-      _analytics.track(AnalyticsEvent.signUp, props: {
-        AnalyticsProp.method: 'email',
-        AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-        AnalyticsProp.source: ?source,
-        AnalyticsProp.gateSource: ?gateSource,
-      });
+      _analytics.track(
+        AnalyticsEvent.signUp,
+        props: {
+          AnalyticsProp.method: 'email',
+          AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
+          AnalyticsProp.source: ?source,
+          AnalyticsProp.gateSource: ?gateSource,
+        },
+      );
 
       // Load essential user data after successful authentication
       if (currentUserId != null) {
@@ -202,7 +273,9 @@ class AuthState extends ChangeNotifier {
     _setLoading();
 
     try {
+      final stravaToken = await _guestStravaToken();
       await _authRepo.signInWithEmail(email: email, password: password);
+      final stravaReleased = await _releaseGuestStrava(stravaToken);
 
       // Load essential user data after successful authentication
       if (currentUserId != null) {
@@ -212,16 +285,27 @@ class AuthState extends ChangeNotifier {
         await _syncAnalyticsProfile(method: 'email', isNewUser: false);
       }
 
-      _analytics.track(AnalyticsEvent.signIn, props: {
-        AnalyticsProp.method: 'email',
-        AnalyticsProp.source: ?source,
-        AnalyticsProp.gateSource: ?gateSource,
-      });
+      _analytics.track(
+        AnalyticsEvent.signIn,
+        props: {
+          AnalyticsProp.method: 'email',
+          AnalyticsProp.source: ?source,
+          AnalyticsProp.gateSource: ?gateSource,
+        },
+      );
+
+      // An existing account has been onboarded already, even if this device doesn't know it.
+      if (currentUserId != null) await _appFlagsRepository.setShowInAppOnboarding(currentUserId!, false);
 
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
 
       _setAuthenticated();
-      return AuthResult(success: true, showOnboarding: showOnboarding, userId: currentUserId);
+      return AuthResult(
+        success: true,
+        showOnboarding: showOnboarding,
+        userId: currentUserId,
+        stravaReleased: stravaReleased,
+      );
     } catch (e, st) {
       _logAuthError(e, st);
       _setError(e.toString());
@@ -232,8 +316,8 @@ class AuthState extends ChangeNotifier {
   Future<AuthResult> signInWithApple({String? source, String? gateSource}) async {
     _setLoading();
     try {
-      final result = await _authRepo.signInWithApple();
-      final cred = result.cred;
+      final result = await _authRepo.getAppleCredential();
+      final (:cred, upgradedGuest: wasAnnonymous, :stravaReleased) = await _signInOrUpgrade(result.credential);
       final isNewUser = cred.additionalUserInfo?.isNewUser ?? false;
       final firebaseUser = cred.user;
 
@@ -282,19 +366,25 @@ class AuthState extends ChangeNotifier {
 
       await _userState.createUser(appUser: appUser);
 
-      if (isNewUser) {
-        _analytics.track(AnalyticsEvent.signUp, props: {
-          AnalyticsProp.method: 'apple',
-          AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-          AnalyticsProp.source: ?source,
-          AnalyticsProp.gateSource: ?gateSource,
-        });
+      if (isNewUser || wasAnnonymous) {
+        _analytics.track(
+          AnalyticsEvent.signUp,
+          props: {
+            AnalyticsProp.method: 'apple',
+            AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
+            AnalyticsProp.source: ?source,
+            AnalyticsProp.gateSource: ?gateSource,
+          },
+        );
       } else {
-        _analytics.track(AnalyticsEvent.signIn, props: {
-          AnalyticsProp.method: 'apple',
-          AnalyticsProp.source: ?source,
-          AnalyticsProp.gateSource: ?gateSource,
-        });
+        _analytics.track(
+          AnalyticsEvent.signIn,
+          props: {
+            AnalyticsProp.method: 'apple',
+            AnalyticsProp.source: ?source,
+            AnalyticsProp.gateSource: ?gateSource,
+          },
+        );
       }
 
       // Load essential user data after successful authentication
@@ -303,16 +393,26 @@ class AuthState extends ChangeNotifier {
         await _userState.loadBlockedUsers();
         await _syncAnalyticsProfile(
           method: 'apple',
-          isNewUser: isNewUser,
+          isNewUser: isNewUser || wasAnnonymous,
           source: source,
           gateSource: gateSource,
         );
       }
 
+      // An existing account has been onboarded already, even if this device doesn't know it.
+      if (!isNewUser && !wasAnnonymous && currentUserId != null) {
+        await _appFlagsRepository.setShowInAppOnboarding(currentUserId!, false);
+      }
+
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
 
       _setAuthenticated();
-      return AuthResult(success: true, showOnboarding: showOnboarding, userId: currentUserId);
+      return AuthResult(
+        success: true,
+        showOnboarding: showOnboarding,
+        userId: currentUserId,
+        stravaReleased: stravaReleased,
+      );
     } on SignInWithAppleAuthorizationException catch (e, st) {
       if (e.code == AuthorizationErrorCode.canceled) {
         // The user dismissed the Apple sign-in sheet — expected, not an error.
@@ -328,7 +428,7 @@ class AuthState extends ChangeNotifier {
         errorMessage: e.message,
       );
     } catch (e, st) {
-      _logger.error(e.toString(), stackTrace: st);
+      _logAuthError(e, st);
       _setError(e.toString());
       return AuthResult(success: false, errorMessage: e.toString());
     }
@@ -337,7 +437,8 @@ class AuthState extends ChangeNotifier {
   Future<AuthResult> signInWithGoogle({String? source, String? gateSource}) async {
     _setLoading();
     try {
-      final cred = await _authRepo.signInWithGoogle();
+      final result = await _authRepo.getGoogleCredential();
+      final (:cred, upgradedGuest: wasAnnonymous, :stravaReleased) = await _signInOrUpgrade(result.credential);
       final isNewUser = cred.additionalUserInfo?.isNewUser ?? false;
       final firebaseUser = cred.user;
       if (firebaseUser == null) {
@@ -346,7 +447,8 @@ class AuthState extends ChangeNotifier {
 
       if (currentUserId != null) await _analytics.identify(currentUserId!);
 
-      final googleDisplayName = firebaseUser.displayName ?? "";
+      final google = firebaseUser.providerData.where((p) => p.providerId == 'google.com').firstOrNull;
+      final googleDisplayName = firebaseUser.displayName ?? google?.displayName ?? "";
       final names = googleDisplayName.split(" ");
       String firstName = "";
       String lastName = "";
@@ -362,11 +464,11 @@ class AuthState extends ChangeNotifier {
 
       final appUser = AppUser(
         uid: firebaseUser.uid,
-        displayName: firebaseUser.displayName ?? "New User",
+        displayName: googleDisplayName,
         firstName: firstName,
         lastName: lastName,
-        searchName: (firebaseUser.displayName ?? "new user").toLowerCase(),
-        profilePictureURL: firebaseUser.photoURL,
+        searchName: googleDisplayName.toLowerCase(),
+        profilePictureURL: firebaseUser.photoURL ?? result.photoUrl,
         platform: isIOS ? "iOS" : "Android",
         appVersion: packageInfo.version,
         dateCreated: DateTime.now(),
@@ -377,18 +479,24 @@ class AuthState extends ChangeNotifier {
       await _userState.createUser(appUser: appUser);
 
       if (isNewUser) {
-        _analytics.track(AnalyticsEvent.signUp, props: {
-          AnalyticsProp.method: 'google',
-          AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
-          AnalyticsProp.source: ?source,
-          AnalyticsProp.gateSource: ?gateSource,
-        });
+        _analytics.track(
+          AnalyticsEvent.signUp,
+          props: {
+            AnalyticsProp.method: 'google',
+            AnalyticsProp.platform: isIOS ? 'iOS' : 'Android',
+            AnalyticsProp.source: ?source,
+            AnalyticsProp.gateSource: ?gateSource,
+          },
+        );
       } else {
-        _analytics.track(AnalyticsEvent.signIn, props: {
-          AnalyticsProp.method: 'google',
-          AnalyticsProp.source: ?source,
-          AnalyticsProp.gateSource: ?gateSource,
-        });
+        _analytics.track(
+          AnalyticsEvent.signIn,
+          props: {
+            AnalyticsProp.method: 'google',
+            AnalyticsProp.source: ?source,
+            AnalyticsProp.gateSource: ?gateSource,
+          },
+        );
       }
 
       // Load essential user data after successful authentication
@@ -397,16 +505,26 @@ class AuthState extends ChangeNotifier {
         await _userState.loadBlockedUsers();
         await _syncAnalyticsProfile(
           method: 'google',
-          isNewUser: isNewUser,
+          isNewUser: isNewUser || wasAnnonymous,
           source: source,
           gateSource: gateSource,
         );
       }
 
+      // An existing account has been onboarded already, even if this device doesn't know it.
+      if (!isNewUser && !wasAnnonymous && currentUserId != null) {
+        await _appFlagsRepository.setShowInAppOnboarding(currentUserId!, false);
+      }
+
       final showOnboarding = _appFlagsRepository.showInAppOnboarding(currentUserId ?? "");
 
       _setAuthenticated();
-      return AuthResult(success: true, showOnboarding: showOnboarding, userId: currentUserId);
+      return AuthResult(
+        success: true,
+        showOnboarding: showOnboarding,
+        userId: currentUserId,
+        stravaReleased: stravaReleased,
+      );
     } on GoogleSignInException catch (e, st) {
       if (e.code == GoogleSignInExceptionCode.canceled) {
         // The user dismissed the Google sign-in sheet — expected, not an error.
@@ -421,6 +539,42 @@ class AuthState extends ChangeNotifier {
         success: false,
         errorMessage: "There was an error signing in with Google.",
       );
+    } catch (e, st) {
+      _logAuthError(e, st);
+      _setError(e.toString());
+      return AuthResult(success: false, errorMessage: e.toString());
+    }
+  }
+
+  Future<AuthResult> signInAnonymously({void Function(String uid)? onSignedIn}) async {
+    _setLoading();
+    try {
+      final userCredential = await _authRepo.signInAnonymously(onSignedIn: onSignedIn);
+      final user = userCredential.user;
+
+      if (user == null) {
+        _setError("Failed to sign in anonymously.");
+        return AuthResult(success: false, errorMessage: "Failed to sign in anonymously.");
+      }
+      final packageInfo = await PackageInfo.fromPlatform();
+      final isIOS = Platform.isIOS;
+
+      final appUser = AppUser(
+        uid: user.uid,
+        displayName: "Guest",
+        searchName: "guest",
+        firstName: "Guest",
+        lastName: "Guest",
+        platform: isIOS ? "iOS" : "Android",
+        appVersion: packageInfo.version,
+        dateCreated: DateTime.now(),
+        signInMethod: "anonymous",
+        profileVisibility: Privacy.public,
+      );
+
+      await _userState.createUser(appUser: appUser);
+      _setAuthenticated();
+      return AuthResult(success: true, userId: user.uid);
     } catch (e, st) {
       _logger.error(e.toString(), stackTrace: st);
       _setError(e.toString());
@@ -482,6 +636,7 @@ class AuthState extends ChangeNotifier {
       await _analytics.track(AnalyticsEvent.deleteAccount);
 
       await _userState.deleteUser(appUser: appUser);
+      if (_userState.status == UserStatus.error) throw Exception(_userState.error.message);
       await _authRepo.deleteAuthUser();
       await _analytics.reset();
       _status = AuthStatus.initial;
@@ -502,6 +657,7 @@ class AuthResult {
   final String? userId;
   final bool showOnboarding;
   final bool canceled;
+  final bool stravaReleased;
   final String? errorMessage;
 
   AuthResult({
@@ -509,6 +665,7 @@ class AuthResult {
     this.userId,
     this.showOnboarding = false,
     this.canceled = false,
+    this.stravaReleased = false,
     this.errorMessage,
   });
 }

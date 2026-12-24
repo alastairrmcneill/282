@@ -4,11 +4,11 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
+import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
-import 'package:two_eight_two/support/legal_urls.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class AuthHomeScreenArgs {
@@ -37,9 +37,10 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
-                  image: AssetImage("assets/images/login_background1.png"),
-                  fit: BoxFit.cover,
-                  alignment: Alignment.bottomCenter),
+                image: AssetImage("assets/images/login_background1.png"),
+                fit: BoxFit.cover,
+                alignment: Alignment.bottomCenter,
+              ),
             ),
           ),
           SafeArea(
@@ -58,9 +59,10 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                         children: [
                           Container(
                             decoration: BoxDecoration(
-                                border: Border.all(width: 0.3, color: Colors.black54),
-                                color: Colors.white,
-                                shape: BoxShape.circle),
+                              border: Border.all(width: 0.3, color: Colors.black54),
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
                             child: IconButton(
                               constraints: const BoxConstraints(),
                               padding: const EdgeInsets.all(2),
@@ -92,9 +94,20 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                       ), // Not centered
                     ),
                     const SizedBox(height: 30),
-                    AppleSignInButton(style: SignInWithAppleButtonStyle.white, gateSource: widget.gateSource),
+                    AppleSignInButton(
+                      style: SignInWithAppleButtonStyle.white,
+                      gateSource: widget.gateSource,
+                      onError: (msg) => showSnackBar(context, msg),
+                      onSuccess: (context, userId) =>
+                          navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
+                    ),
                     const SizedBox(height: 20),
-                    GoogleSignInButton(gateSource: widget.gateSource),
+                    GoogleSignInButton(
+                      gateSource: widget.gateSource,
+                      onError: (msg) => showSnackBar(context, msg),
+                      onSuccess: (context, userId) =>
+                          navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
+                    ),
                     const SizedBox(height: 15),
                     const TextDivider(text: "or", color: Colors.white),
                     const SizedBox(height: 15),
@@ -116,7 +129,11 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                               ..onTap = () {
                                 Navigator.of(context).pushNamed(
                                   LoginScreen.route,
-                                  arguments: LoginScreenArgs(gateSource: widget.gateSource),
+                                  arguments: LoginScreenArgs(
+                                    gateSource: widget.gateSource,
+                                    onSuccess: (context, userId) =>
+                                        navigateAfterSignIn(context, userId, gateSource: widget.gateSource),
+                                  ),
                                 );
                               },
                           ),
@@ -124,38 +141,11 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                       ),
                     ),
                     const SizedBox(height: 25),
-                    RichText(
-                      textAlign: TextAlign.center,
-                      text: TextSpan(
-                        text: "By continuing to use 282, you agree to our ",
-                        style: Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.white),
-                        children: [
-                          TextSpan(
-                            text: "Terms & Conditions",
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              decoration: TextDecoration.underline,
-                            ),
-                            recognizer: TapGestureRecognizer()
-                              ..onTap = () {
-                                openTermsUrl();
-                              },
-                          ),
-                          const TextSpan(text: " and "),
-                          TextSpan(
-                            text: "Privacy Policy",
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              decoration: TextDecoration.underline,
-                            ),
-                            recognizer: TapGestureRecognizer()
-                              ..onTap = () {
-                                openPrivacyPolicyUrl();
-                              },
-                          ),
-                          const TextSpan(text: "."),
-                        ],
-                      ),
+                    const ConsentText(
+                      initialText: "By continuing to use 282, you agree to our ",
+                      termsText: "Terms",
+                      privacyPolicyText: "Privacy Policy",
+                      textColor: Colors.white,
                     ),
                   ],
                 ),

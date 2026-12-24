@@ -88,6 +88,20 @@ void main() {
       });
     });
 
+    group('onResume', () {
+      test('checks for Strava activities only once ready', () async {
+        await appBootstrapState.onResume();
+        verifyNever(mockStartupOverlayPolicies.maybeEnqueueStravaActivity());
+
+        when(mockAuthState.currentUserId).thenReturn(null);
+        await appBootstrapState.init();
+        clearInteractions(mockStartupOverlayPolicies);
+
+        await appBootstrapState.onResume();
+        verify(mockStartupOverlayPolicies.maybeEnqueueStravaActivity()).called(1);
+      });
+    });
+
     group('init', () {
       test('should initialize successfully when user is not authenticated', () async {
         // Arrange

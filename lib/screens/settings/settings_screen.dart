@@ -32,6 +32,21 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         children: [
           SettingsGroup(
+            title: 'Connect',
+            children: [
+              ListTile(
+                onTap: () {
+                  context.read<AppHaptics>().selection();
+
+                  Navigator.of(context).pushNamed(ConnectionsSettingsScreen.route);
+                },
+                title: const Text("Connections"),
+                leading: Icon(PhosphorIconsRegular.plugsConnected, color: context.colors.accent),
+                trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
+              ),
+            ],
+          ),
+          SettingsGroup(
             title: 'Account',
             children: [
               ListTile(
@@ -217,8 +232,18 @@ class SettingsScreen extends StatelessWidget {
                     context,
                     message: "Are you sure you want to delete account and all associated data?",
                     onConfirm: () async {
-                      await context.read<AuthState>().deleteUser(user!);
+                      // Revoke with Strava first, while the user can still authenticate.
+                      final stravaState = context.read<StravaState>();
+                      final authState = context.read<AuthState>();
+                      final stravaStatus = await stravaState.getStravaConnectionStatus(userId: user!.uid!);
+                      if (stravaStatus == StravaConnectionStatus.connected) await stravaState.disconnect();
+
+                      final result = await authState.deleteUser(user);
                       if (!context.mounted) return;
+                      if (!result.success) {
+                        showSnackBar(context, "Couldn't delete your account. Please try again.");
+                        return;
+                      }
                       context.read<MunroCompletionState>().reset();
                       context.read<SavedListState>().reset();
                       Navigator.of(context).pushReplacementNamed(HomeScreen.route);

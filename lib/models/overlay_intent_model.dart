@@ -75,6 +75,23 @@ final class ReviewPromptIntent extends OverlayIntent {
   String get dedupeKey => 'review_prompt';
 }
 
+final class StravaReviewActivityIntent extends OverlayIntent {
+  const StravaReviewActivityIntent({required this.latestActivityId});
+
+  final int latestActivityId;
+
+  // Keyed by activity so one arriving mid-session is still shown.
+  @override
+  String get dedupeKey => 'strava_review_activity_$latestActivityId';
+}
+
+final class StravaConnectIntent extends OverlayIntent {
+  const StravaConnectIntent();
+
+  @override
+  String get dedupeKey => 'strava_connect';
+}
+
 final class YearInReviewOverlayIntent extends OverlayIntent {
   final int year;
   const YearInReviewOverlayIntent({required this.year});

@@ -47,8 +47,9 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
         props: {
           AnalyticsProp.stepNumber: widget.fromInAppOnboarding ? (widget.branch == 'yes' ? 3 : 2) : 7,
           AnalyticsProp.stepName: 'notifications',
-          AnalyticsProp.source:
-              widget.fromInAppOnboarding ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
+          AnalyticsProp.source: widget.fromInAppOnboarding
+              ? AnalyticsSource.inAppOnboarding
+              : AnalyticsSource.firstRunOnboarding,
           AnalyticsProp.branch: widget.branch,
         },
       );
@@ -60,8 +61,9 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
       AnalyticsEvent.onboardingNotificationsResponse,
       props: {
         AnalyticsProp.response: enableNotifications ? AnalyticsResponse.enable : AnalyticsResponse.skip,
-        AnalyticsProp.source:
-            widget.fromInAppOnboarding ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding,
+        AnalyticsProp.source: widget.fromInAppOnboarding
+            ? AnalyticsSource.inAppOnboarding
+            : AnalyticsSource.firstRunOnboarding,
         AnalyticsProp.branch: widget.branch,
       },
     );
@@ -85,20 +87,9 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
         await pushState.disablePush();
       }
 
-      final bulkState = context.read<BulkMunroUpdateState>();
-      final munroCompletionState = context.read<MunroCompletionState>();
       final appFlagsRepo = context.read<AppFlagsRepository>();
       final userState = context.read<UserState>();
-      final munrosLoggedCount = bulkState.addedMunroCompletions.length;
-
-      if (bulkState.addedMunroCompletions.isNotEmpty) {
-        final uid = userState.currentUser?.uid;
-        if (uid != null) {
-          final remapped = bulkState.addedMunroCompletions.map((c) => c.copyWith(userId: uid)).toList();
-          await munroCompletionState.addBulkCompletions(munroCompletions: remapped);
-          bulkState.setStartingBulkMunroUpdateList = [];
-        }
-      }
+      final munrosLoggedCount = context.read<BulkMunroUpdateState>().addedMunroCompletions.length;
 
       await appFlagsRepo.setShowBulkMunroDialog(false);
 
@@ -120,10 +111,10 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
           );
         } else {
           await context.read<OnboardingState>().markOnboardingCompleted(
-                branch: 'yes',
-                munrosLogged: munrosLoggedCount,
-                notificationsEnabled: enableNotifications,
-              );
+            branch: 'yes',
+            munrosLogged: munrosLoggedCount,
+            notificationsEnabled: enableNotifications,
+          );
         }
         if (mounted) {
           Navigator.pushNamedAndRemoveUntil(context, HomeScreen.route, (_) => false);
@@ -160,8 +151,9 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
                                 context.read<Analytics>().track(
                                   AnalyticsEvent.onboardingBackTapped,
                                   props: {
-                                    AnalyticsProp.stepNumber:
-                                        widget.fromInAppOnboarding ? (widget.branch == 'yes' ? 3 : 2) : 7,
+                                    AnalyticsProp.stepNumber: widget.fromInAppOnboarding
+                                        ? (widget.branch == 'yes' ? 3 : 2)
+                                        : 7,
                                     AnalyticsProp.stepName: 'notifications',
                                     AnalyticsProp.source: widget.fromInAppOnboarding
                                         ? AnalyticsSource.inAppOnboarding

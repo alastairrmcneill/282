@@ -1,71 +1,45 @@
-import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
+import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
+import 'package:two_eight_two/screens/auth/auth_error_messages.dart';
+import 'package:two_eight_two/extensions/extensions.dart';
+import 'package:two_eight_two/screens/auth/widgets/auth_button_label.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/screens/screens.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 
 // Custom button for google sign in with shape and method
 class GoogleSignInButton extends StatelessWidget {
+  final Future<void> Function(BuildContext, String) onSuccess;
   final void Function(String)? onError;
   final String? gateSource;
-  const GoogleSignInButton({super.key, this.onError, this.gateSource});
+  const GoogleSignInButton({super.key, required this.onSuccess, this.onError, this.gateSource});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 48,
-      child: FilledButton(
-        style: ButtonStyle(
-          backgroundColor: WidgetStateProperty.all<Color>(const Color.fromRGBO(80, 124, 241, 1)),
-          foregroundColor: WidgetStateProperty.all<Color>(Colors.white),
-          shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(100),
-            ),
-          ),
-        ),
-        onPressed: () async {
-          context.read<AppHaptics>().success();
-          final authResult = await context.read<AuthState>().signInWithGoogle(
-              source: gateSource != null ? AnalyticsSource.inAppOnboarding : null, gateSource: gateSource);
-          if (authResult.success && authResult.showOnboarding && authResult.userId != null) {
-            Navigator.pushNamed(
-              context,
-              InAppOnboardingScreen.route,
-              arguments: InAppOnboardingScreenArgs(userId: authResult.userId!, gateSource: gateSource),
-            );
-          } else if (authResult.success) {
-            // Load munro completions before navigating to home
-            await context.read<MunroCompletionState>().loadUserMunroCompletions();
-            Navigator.pushNamedAndRemoveUntil(
-              context,
-              HomeScreen.route,
-              (route) => false,
-            );
-          } else if (!authResult.canceled) {
-            onError?.call('Sign in failed. Please try again.');
-          }
-        },
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              height: 26,
-              width: 26,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(1),
-              ),
-              child: Image.asset("assets/images/google_icon.png"),
-            ),
-            const SizedBox(width: 8),
-            const Text('Sign in with Google'),
-          ],
-        ),
+    return CtaButton(
+      backgroundColor: context.colors.authButtonBackground,
+      foregroundColor: context.colors.authButtonText,
+      borderColor: context.colors.authButtonBorder,
+      child: AuthButtonLabel(
+        icon: Image.asset("assets/images/google_icon.png", width: 20, height: 20),
+        label: 'Continue with Google',
       ),
+      onPressed: () async {
+        final authResult = await context.read<AuthState>().signInWithGoogle(
+          source: gateSource != null ? AnalyticsSource.inAppOnboarding : null,
+          gateSource: gateSource,
+        );
+
+        if (!context.mounted) return;
+
+        if (authResult.success && authResult.userId != null) {
+          showStravaReleasedMessage(context, authResult);
+          await onSuccess(context, authResult.userId!);
+        } else if (!authResult.canceled) {
+          onError?.call(mapAuthErrorMessage(authResult.errorMessage, provider: 'Google'));
+        }
+      },
     );
   }
 }

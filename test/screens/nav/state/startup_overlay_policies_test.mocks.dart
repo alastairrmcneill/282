@@ -7,16 +7,13 @@
 
 import 'dart:async' as _i5;
 import 'dart:collection' as _i3;
-import 'dart:ui' as _i6;
 
+import 'package:listen/src/listen.dart' as _i6;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i9;
+import 'package:mockito/src/dummies.dart' as _i8;
 import 'package:two_eight_two/models/models.dart' as _i2;
-import 'package:two_eight_two/repos/repos.dart' as _i8;
-import 'package:two_eight_two/screens/nav/state/overlay_intent_state.dart'
-    as _i7;
-import 'package:two_eight_two/screens/nav/state/remote_config_state.dart'
-    as _i4;
+import 'package:two_eight_two/repos/repos.dart' as _i7;
+import 'package:two_eight_two/screens/notifiers.dart' as _i4;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -47,6 +44,11 @@ class _FakeRemoteConfig_1 extends _i1.SmartFake implements _i2.RemoteConfig {
 class _FakeUnmodifiableListView_2<E> extends _i1.SmartFake
     implements _i3.UnmodifiableListView<E> {
   _FakeUnmodifiableListView_2(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeAuthResult_3 extends _i1.SmartFake implements _i4.AuthResult {
+  _FakeAuthResult_3(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -125,7 +127,7 @@ class MockRemoteConfigState extends _i1.Mock implements _i4.RemoteConfigState {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockOverlayIntentState extends _i1.Mock
-    implements _i7.OverlayIntentState {
+    implements _i4.OverlayIntentState {
   MockOverlayIntentState() {
     _i1.throwOnMissingStub(this);
   }
@@ -187,7 +189,7 @@ class MockOverlayIntentState extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAppFlagsRepository extends _i1.Mock
-    implements _i8.AppFlagsRepository {
+    implements _i7.AppFlagsRepository {
   MockAppFlagsRepository() {
     _i1.throwOnMissingStub(this);
   }
@@ -241,12 +243,20 @@ class MockAppFlagsRepository extends _i1.Mock
   String get lastAppUpdateDialogDate =>
       (super.noSuchMethod(
             Invocation.getter(#lastAppUpdateDialogDate),
-            returnValue: _i9.dummyValue<String>(
+            returnValue: _i8.dummyValue<String>(
               this,
               Invocation.getter(#lastAppUpdateDialogDate),
             ),
           )
           as String);
+
+  @override
+  bool get showStravaConnect =>
+      (super.noSuchMethod(
+            Invocation.getter(#showStravaConnect),
+            returnValue: false,
+          )
+          as bool);
 
   @override
   int get openCount =>
@@ -368,6 +378,15 @@ class MockAppFlagsRepository extends _i1.Mock
           as _i5.Future<void>);
 
   @override
+  _i5.Future<void> setShowStravaConnect(bool? v) =>
+      (super.noSuchMethod(
+            Invocation.method(#setShowStravaConnect, [v]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
   bool hasShownYearInReviewPrompt(int? year) =>
       (super.noSuchMethod(
             Invocation.method(#hasShownYearInReviewPrompt, [year]),
@@ -450,7 +469,7 @@ class MockAppFlagsRepository extends _i1.Mock
 /// A class which mocks [AppInfoRepository].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAppInfoRepository extends _i1.Mock implements _i8.AppInfoRepository {
+class MockAppInfoRepository extends _i1.Mock implements _i7.AppInfoRepository {
   MockAppInfoRepository() {
     _i1.throwOnMissingStub(this);
   }
@@ -459,7 +478,7 @@ class MockAppInfoRepository extends _i1.Mock implements _i8.AppInfoRepository {
   String get version =>
       (super.noSuchMethod(
             Invocation.getter(#version),
-            returnValue: _i9.dummyValue<String>(
+            returnValue: _i8.dummyValue<String>(
               this,
               Invocation.getter(#version),
             ),
@@ -470,4 +489,267 @@ class MockAppInfoRepository extends _i1.Mock implements _i8.AppInfoRepository {
   int get buildNumber =>
       (super.noSuchMethod(Invocation.getter(#buildNumber), returnValue: 0)
           as int);
+}
+
+/// A class which mocks [MunroMatchesRepository].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockMunroMatchesRepository extends _i1.Mock
+    implements _i7.MunroMatchesRepository {
+  MockMunroMatchesRepository() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i5.Stream<List<_i2.MunroMatch>> subscribeToUserMunroMatches({
+    required String? userId,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#subscribeToUserMunroMatches, [], {
+              #userId: userId,
+            }),
+            returnValue: _i5.Stream<List<_i2.MunroMatch>>.empty(),
+          )
+          as _i5.Stream<List<_i2.MunroMatch>>);
+
+  @override
+  _i5.Future<List<_i2.PendingActivityReview>> getUsersPendingActivityReviews({
+    required String? userId,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#getUsersPendingActivityReviews, [], {
+              #userId: userId,
+            }),
+            returnValue: _i5.Future<List<_i2.PendingActivityReview>>.value(
+              <_i2.PendingActivityReview>[],
+            ),
+          )
+          as _i5.Future<List<_i2.PendingActivityReview>>);
+
+  @override
+  _i5.Future<void> updateMatchesStatus({
+    required List<String>? matchIds,
+    required _i2.MunroMatchStatus? status,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#updateMatchesStatus, [], {
+              #matchIds: matchIds,
+              #status: status,
+            }),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+}
+
+/// A class which mocks [AuthState].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockAuthState extends _i1.Mock implements _i4.AuthState {
+  MockAuthState() {
+    _i1.throwOnMissingStub(this);
+  }
+
+  @override
+  _i4.AuthStatus get status =>
+      (super.noSuchMethod(
+            Invocation.getter(#status),
+            returnValue: _i4.AuthStatus.initial,
+          )
+          as _i4.AuthStatus);
+
+  @override
+  bool get isAnonymous =>
+      (super.noSuchMethod(Invocation.getter(#isAnonymous), returnValue: false)
+          as bool);
+
+  @override
+  bool get hasListeners =>
+      (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
+          as bool);
+
+  @override
+  _i5.Future<void> discardGuest() =>
+      (super.noSuchMethod(
+            Invocation.method(#discardGuest, []),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  void dispose() => super.noSuchMethod(
+    Invocation.method(#dispose, []),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  _i5.Future<_i4.AuthResult> registerWithEmail({
+    required _i2.RegistrationData? registrationData,
+    String? source,
+    String? gateSource,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#registerWithEmail, [], {
+              #registrationData: registrationData,
+              #source: source,
+              #gateSource: gateSource,
+            }),
+            returnValue: _i5.Future<_i4.AuthResult>.value(
+              _FakeAuthResult_3(
+                this,
+                Invocation.method(#registerWithEmail, [], {
+                  #registrationData: registrationData,
+                  #source: source,
+                  #gateSource: gateSource,
+                }),
+              ),
+            ),
+          )
+          as _i5.Future<_i4.AuthResult>);
+
+  @override
+  _i5.Future<_i4.AuthResult> signInWithEmail({
+    required String? email,
+    required String? password,
+    String? source,
+    String? gateSource,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInWithEmail, [], {
+              #email: email,
+              #password: password,
+              #source: source,
+              #gateSource: gateSource,
+            }),
+            returnValue: _i5.Future<_i4.AuthResult>.value(
+              _FakeAuthResult_3(
+                this,
+                Invocation.method(#signInWithEmail, [], {
+                  #email: email,
+                  #password: password,
+                  #source: source,
+                  #gateSource: gateSource,
+                }),
+              ),
+            ),
+          )
+          as _i5.Future<_i4.AuthResult>);
+
+  @override
+  _i5.Future<_i4.AuthResult> signInWithApple({
+    String? source,
+    String? gateSource,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInWithApple, [], {
+              #source: source,
+              #gateSource: gateSource,
+            }),
+            returnValue: _i5.Future<_i4.AuthResult>.value(
+              _FakeAuthResult_3(
+                this,
+                Invocation.method(#signInWithApple, [], {
+                  #source: source,
+                  #gateSource: gateSource,
+                }),
+              ),
+            ),
+          )
+          as _i5.Future<_i4.AuthResult>);
+
+  @override
+  _i5.Future<_i4.AuthResult> signInWithGoogle({
+    String? source,
+    String? gateSource,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInWithGoogle, [], {
+              #source: source,
+              #gateSource: gateSource,
+            }),
+            returnValue: _i5.Future<_i4.AuthResult>.value(
+              _FakeAuthResult_3(
+                this,
+                Invocation.method(#signInWithGoogle, [], {
+                  #source: source,
+                  #gateSource: gateSource,
+                }),
+              ),
+            ),
+          )
+          as _i5.Future<_i4.AuthResult>);
+
+  @override
+  _i5.Future<_i4.AuthResult> signInAnonymously({
+    void Function(String)? onSignedIn,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInAnonymously, [], {
+              #onSignedIn: onSignedIn,
+            }),
+            returnValue: _i5.Future<_i4.AuthResult>.value(
+              _FakeAuthResult_3(
+                this,
+                Invocation.method(#signInAnonymously, [], {
+                  #onSignedIn: onSignedIn,
+                }),
+              ),
+            ),
+          )
+          as _i5.Future<_i4.AuthResult>);
+
+  @override
+  _i5.Future<_i4.AuthResult> forgotPassword({required String? email}) =>
+      (super.noSuchMethod(
+            Invocation.method(#forgotPassword, [], {#email: email}),
+            returnValue: _i5.Future<_i4.AuthResult>.value(
+              _FakeAuthResult_3(
+                this,
+                Invocation.method(#forgotPassword, [], {#email: email}),
+              ),
+            ),
+          )
+          as _i5.Future<_i4.AuthResult>);
+
+  @override
+  _i5.Future<_i4.AuthResult> signOut() =>
+      (super.noSuchMethod(
+            Invocation.method(#signOut, []),
+            returnValue: _i5.Future<_i4.AuthResult>.value(
+              _FakeAuthResult_3(this, Invocation.method(#signOut, [])),
+            ),
+          )
+          as _i5.Future<_i4.AuthResult>);
+
+  @override
+  _i5.Future<_i4.AuthResult> deleteUser(_i2.AppUser? appUser) =>
+      (super.noSuchMethod(
+            Invocation.method(#deleteUser, [appUser]),
+            returnValue: _i5.Future<_i4.AuthResult>.value(
+              _FakeAuthResult_3(
+                this,
+                Invocation.method(#deleteUser, [appUser]),
+              ),
+            ),
+          )
+          as _i5.Future<_i4.AuthResult>);
+
+  @override
+  void addListener(_i6.VoidCallback? listener) => super.noSuchMethod(
+    Invocation.method(#addListener, [listener]),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void removeListener(_i6.VoidCallback? listener) => super.noSuchMethod(
+    Invocation.method(#removeListener, [listener]),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  void notifyListeners() => super.noSuchMethod(
+    Invocation.method(#notifyListeners, []),
+    returnValueForMissingStub: null,
+  );
 }
