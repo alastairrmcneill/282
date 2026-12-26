@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
+import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/screens/onboarding_notifications_screen.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
@@ -157,18 +158,7 @@ class _OnboardingSignInPromptScreenState extends State<OnboardingSignInPromptScr
                     const SizedBox(height: 30),
                     // Error message
                     if (_errorMessage != null) ...[
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.red[900]?.withOpacity(0.85),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          _errorMessage!,
-                          style: const TextStyle(color: Colors.white, fontSize: 14),
-                        ),
-                      ),
+                      AuthPhotoErrorBanner(message: _errorMessage!),
                       const SizedBox(height: 12),
                     ],
                     // Apple sign-in (iOS only)

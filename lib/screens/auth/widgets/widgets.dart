@@ -1,4 +1,5 @@
 export 'auth_error_banner.dart';
+export 'auth_photo_error_banner.dart';
 export 'confirm_password_form_field.dart';
 export 'forgot_password_form_view.dart';
 export 'forgot_password_success_view.dart';

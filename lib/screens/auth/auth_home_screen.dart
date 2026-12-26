@@ -27,6 +27,13 @@ class AuthHomeScreen extends StatefulWidget {
 }
 
 class _AuthHomeScreenState extends State<AuthHomeScreen> {
+  String? _error;
+
+  void _showError(String message) {
+    if (!mounted) return;
+    setState(() => _error = message);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLoading = context.watch<AuthState>().status == AuthStatus.loading;
@@ -92,9 +99,17 @@ class _AuthHomeScreenState extends State<AuthHomeScreen> {
                       ), // Not centered
                     ),
                     const SizedBox(height: 30),
-                    AppleSignInButton(style: SignInWithAppleButtonStyle.white, gateSource: widget.gateSource),
+                    if (_error != null) ...[
+                      AuthPhotoErrorBanner(message: _error!),
+                      const SizedBox(height: 20),
+                    ],
+                    AppleSignInButton(
+                      style: SignInWithAppleButtonStyle.white,
+                      onError: _showError,
+                      gateSource: widget.gateSource,
+                    ),
                     const SizedBox(height: 20),
-                    GoogleSignInButton(gateSource: widget.gateSource),
+                    GoogleSignInButton(onError: _showError, gateSource: widget.gateSource),
                     const SizedBox(height: 15),
                     const TextDivider(text: "or", color: Colors.white),
                     const SizedBox(height: 15),

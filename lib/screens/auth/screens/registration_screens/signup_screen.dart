@@ -58,6 +58,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
     if (mounted) setState(() => _error = null);
   }
 
+  void _showError(String message) {
+    if (!mounted) return;
+    setState(() => _error = message);
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       context.read<AppHaptics>().warning();
@@ -124,9 +129,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 children: [
                   if (!widget.fromOnboarding) ...[
                     const SizedBox(height: 10),
-                    AppleSignInButton(gateSource: widget.gateSource),
+                    AppleSignInButton(onError: _showError, gateSource: widget.gateSource),
                     const SizedBox(height: 10),
-                    GoogleSignInButton(gateSource: widget.gateSource),
+                    GoogleSignInButton(onError: _showError, gateSource: widget.gateSource),
                     const SizedBox(height: 20),
                     const TextDivider(text: "or"),
                     const SizedBox(height: 20),
