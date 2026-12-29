@@ -28,10 +28,10 @@ class StravaConnectedStepTile extends StatelessWidget {
             child: Center(
               child: Text(
                 '$number',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: StravaConnectedColors.accentText,
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: StravaConnectedColors.accentText,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -39,7 +39,7 @@ class StravaConnectedStepTile extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: StravaConnectedColors.textSubtitle),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: StravaConnectedColors.textSubtitle),
             ),
           ),
         ],

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/repos/repos.dart';
@@ -24,7 +23,6 @@ class StravaConnectBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final userId = context.read<UserState>().currentUser?.uid ?? '';
-    final munrosCount = context.read<MunroCompletionState>().completedMunroIds.length;
 
     return AppBottomSheet(
       padding: EdgeInsets.symmetric(horizontal: 20),
@@ -70,32 +68,7 @@ class StravaConnectBottomSheet extends StatelessWidget {
           'Connect Strava and every walk you record from now on gets checked against all 282 summits. When it finds one, 282 asks you to confirm it. That\'s the whole job.',
           style: Theme.of(context).textTheme.bodyLarge,
         ),
-        const SizedBox(height: 24),
-        StravaFeatureTile(
-          icon: PhosphorIconsRegular.lockSimple,
-          child: RichText(
-            text: TextSpan(
-              style: Theme.of(context).textTheme.bodyLarge,
-              children: [
-                TextSpan(text: 'Your '),
-                TextSpan(
-                  text: '$munrosCount logged Munro${munrosCount == 1 ? '' : 's'}',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
-                ),
-                TextSpan(text: ' stay exactly as they are'),
-              ],
-            ),
-          ),
-        ),
-        SizedBox(height: 12),
-        StravaFeatureTile(
-          icon: PhosphorIconsRegular.checkCircle,
-          child: Text(
-            'Nothing is ever ticked off without you confirming it',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-        ),
-        SizedBox(height: 24),
+        const SizedBox(height: 48),
         ConnectWithStravaButton(
           onPressed: () async {
             final connectionStatus = await context.read<StravaState>().connectWithStrava(userId: userId);

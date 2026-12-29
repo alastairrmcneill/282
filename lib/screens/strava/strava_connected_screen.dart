@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -22,7 +23,7 @@ class StravaConnectedScreen extends StatelessWidget {
           delay: const Duration(milliseconds: 80),
           index: 2,
           child: Text(
-            "Strava's connected",
+            "Strava connected",
             style: Theme.of(
               context,
             ).textTheme.headlineMedium?.copyWith(color: StravaConnectedColors.textPrimary),
@@ -34,7 +35,7 @@ class StravaConnectedScreen extends StatelessWidget {
           delay: const Duration(milliseconds: 80),
           index: 3,
           child: Text(
-            "That's it — nothing else to do. Go climb something.",
+            "That's it! Nothing else to do! We take care of the rest.",
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: StravaConnectedColors.textSubtitle),
             textAlign: TextAlign.center,
           ),
@@ -43,7 +44,7 @@ class StravaConnectedScreen extends StatelessWidget {
         StaggeredEntrance(
           delay: const Duration(milliseconds: 80),
           index: 5,
-          child: StravaConnectedStepTile(number: 1, text: 'You record a walk on Strava, same as always'),
+          child: StravaConnectedStepTile(number: 1, text: 'You record an activity on Strava, same as always'),
         ),
         const SizedBox(height: 12),
         StaggeredEntrance(
@@ -61,40 +62,32 @@ class StravaConnectedScreen extends StatelessWidget {
           ),
         ),
         const Spacer(),
+
         CtaButton(
           height: 56,
           onPressed: () {
-            Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
+            stravaState.startHistoricalScan();
+            Navigator.of(context).pushNamed(
+              StravaScanningScreen.route,
+              arguments: const StravaScanningScreenArgs(fromOnboarding: false),
+            );
           },
-          child: const Text('Back to my map'),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(PhosphorIconsBold.scan, color: StravaConnectedColors.background),
+              const SizedBox(width: 8),
+              const Text('Scan my activity history', style: TextStyle(color: StravaConnectedColors.background)),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         TextButton(
           onPressed: () {
-            stravaState.startHistoricalScan();
-            Navigator.of(context).pushNamed(StravaScanningScreen.route);
+            Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
           },
-          child: Text.rich(
-            TextSpan(
-              text: 'Missing a few from before? ',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: StravaConnectedColors.textMuted),
-              children: [
-                TextSpan(
-                  text: 'Scan my Strava history',
-                  style: TextStyle(color: StravaConnectedColors.accentText, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-          ),
+          child: const Text('None to add', style: TextStyle(color: StravaConnectedColors.textMuted)),
         ),
-        const SizedBox(height: 12),
-        Text(
-          'Powered by Strava',
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: StravaConnectedColors.textMuted.withValues(alpha: 0.6)),
-        ),
-        const SizedBox(height: 5),
       ],
     );
   }
