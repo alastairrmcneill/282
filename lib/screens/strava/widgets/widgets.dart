@@ -8,3 +8,5 @@ export 'strava_match_munro_tile.dart';
 export 'strava_scanning_results.dart';
 export 'strava_scanning_empty_state.dart';
 export 'strava_scanning_error_state.dart';
+export 'repeat_badge.dart';
+export 'strava_celebration_scaffold.dart';

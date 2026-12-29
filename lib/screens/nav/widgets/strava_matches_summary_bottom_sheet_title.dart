@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 
@@ -10,7 +9,7 @@ class StravaMatchesSummaryBottomSheetTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activityCount = reviews.length;
-    final matchCount = reviews.fold<int>(0, (sum, r) => sum + r.matches.length);
+    final matchCount = reviews.matchCount;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

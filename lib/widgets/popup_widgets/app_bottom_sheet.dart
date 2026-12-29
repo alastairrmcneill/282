@@ -7,38 +7,28 @@ import 'package:two_eight_two/widgets/widgets.dart';
 /// ConstrainedBox/Padding/Column/SheetDragHandle boilerplate per sheet.
 class AppBottomSheet extends StatelessWidget {
   final List<Widget> children;
-  final double maxHeightFactor;
   final EdgeInsetsGeometry padding;
-  final bool scrollable;
-  final bool isDismissible;
 
   const AppBottomSheet({
     super.key,
     required this.children,
-    this.maxHeightFactor = 0.9,
     this.padding = const EdgeInsets.symmetric(horizontal: 15),
-    this.scrollable = false,
-    this.isDismissible = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final column = Padding(
-      padding: padding,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SheetDragHandle(),
-          ...children,
-        ],
-      ),
-    );
-
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * maxHeightFactor,
+      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
+      child: Padding(
+        padding: padding,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SheetDragHandle(),
+            ...children,
+          ],
+        ),
       ),
-      child: scrollable ? SingleChildScrollView(child: column) : column,
     );
   }
 }
@@ -48,12 +38,10 @@ class AppBottomSheet extends StatelessWidget {
 Future<T?> showAppBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  bool isDismissible = true,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
-    isDismissible: isDismissible,
     builder: builder,
   );
 }

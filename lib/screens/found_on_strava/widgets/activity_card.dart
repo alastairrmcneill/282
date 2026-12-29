@@ -5,60 +5,13 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
-import 'package:two_eight_two/screens/nav/helpers/report_review_failure.dart';
+import 'package:two_eight_two/screens/nav/helpers/confirm_strava_review.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class ActivityCard extends StatelessWidget {
   final PendingActivityReview review;
   const ActivityCard({super.key, required this.review});
-
-  Future<void> _onSuccess(
-    BuildContext context, {
-    required StravaActivityReviewState stravaActivityReviewState,
-    required bool selectMore,
-  }) async {
-    final messenger = ScaffoldMessenger.of(context);
-    stravaActivityReviewState.startReviewing(review);
-    final munroList = context.read<MunroState>().munroList;
-    final confirmedMunroIds = review.matches
-        .where((m) => stravaActivityReviewState.selectedMatchIds.contains(m.id))
-        .map((m) => m.munroId)
-        .toList();
-
-    final createPostState = context.read<CreatePostState>();
-    createPostState.reset();
-    for (final munroId in confirmedMunroIds) {
-      createPostState.addMunro(munroId);
-    }
-
-    final startDate = review.activity.startDate;
-    createPostState.setCompletionDate = DateTime(startDate.year, startDate.month, startDate.day);
-    createPostState.setCompletionStartTime = TimeOfDay.fromDateTime(review.activity.startDate);
-    createPostState.setCompletionDuration = review.activity.durationS != null
-        ? Duration(seconds: review.activity.durationS!.toInt())
-        : null;
-
-    if (selectMore) {
-      final mainMunro = munroList.firstWhere((m) => m.id == confirmedMunroIds.first);
-      Navigator.of(context).pushNamed(
-        SelectMunrosScreen.route,
-        arguments: SelectMunrosScreenArgs(
-          mainMunro: mainMunro,
-        ),
-      );
-    } else {
-      Navigator.of(context).pushNamed(CreatePostScreen.route);
-    }
-    reportReviewFailure(
-      messenger,
-      stravaActivityReviewState.finalizeReview(
-        review: review,
-        confirmedMatchIds: stravaActivityReviewState.selectedMatchIds,
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,12 +26,8 @@ class ActivityCard extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
-            final stravaActivityReviewState = context.read<StravaActivityReviewState>();
-            _onSuccess(
-              context,
-              stravaActivityReviewState: stravaActivityReviewState,
-              selectMore: false,
-            );
+            context.read<StravaActivityReviewState>().startReviewing(review);
+            confirmStravaReview(context, review, selectMore: false);
           },
           child: Card(
             child: Column(
@@ -145,7 +94,7 @@ class ActivityCard extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: StravaAttributionRow(activity: review.activity),
+                  child: ViewOnStravaLink(url: review.activity.stravaUrl),
                 ),
                 SizedBox(height: 8),
                 Container(

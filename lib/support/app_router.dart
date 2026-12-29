@@ -72,7 +72,6 @@ class AppRouter {
         final args = settings.arguments as LoginScreenArgs;
         return MaterialPageRoute(
           builder: (_) => LoginScreen(
-            fromOnboarding: args.fromOnboarding,
             gateSource: args.gateSource,
             onSuccess: args.onSuccess,
           ),
@@ -251,7 +250,6 @@ class AppRouter {
         final args = settings.arguments as SignUpScreenArgs;
         return MaterialPageRoute(
           builder: (_) => SignUpScreen(
-            fromOnboarding: args.fromOnboarding,
             gateSource: args.gateSource,
             onSuccess: args.onSuccess,
           ),
@@ -266,11 +264,6 @@ class AppRouter {
         final bulkLogArgs = settings.arguments as OnboardingBulkLogScreenArgs?;
         return MaterialPageRoute(
           builder: (_) => OnboardingBulkLogScreen(alreadyAuthenticated: bulkLogArgs?.alreadyAuthenticated ?? false),
-          settings: settings,
-        );
-      case OnboardingSignInPromptScreen.route:
-        return MaterialPageRoute(
-          builder: (_) => const OnboardingSignInPromptScreen(),
           settings: settings,
         );
       case OnboardingNotificationsScreen.route:

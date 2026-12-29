@@ -10,7 +10,6 @@ export 'munro/screens/munro_map_screen.dart';
 export 'nav/home_screen.dart';
 export 'onboarding/onboarding_screen.dart';
 export 'onboarding/screens/onboarding_bulk_log_screen.dart';
-export 'onboarding/screens/onboarding_sign_in_prompt_screen.dart';
 export 'onboarding/screens/onboarding_notifications_screen.dart';
 export 'onboarding/screens/onboarding_strava_connected_screen.dart';
 export 'onboarding/screens/onboarding_welcome_screen.dart';

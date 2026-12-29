@@ -1,7 +1,20 @@
 import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { deleteStravaData } from "./strava-deletion.ts";
+import { redact } from "./redact.ts";
 
 const REFRESH_BUFFER_SECONDS = 300; // refresh 5 min before actual expiry, not exactly at it
+
+export function requestStravaToken(grant: Record<string, string>) {
+    return fetch("https://www.strava.com/oauth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+            client_id: Deno.env.get("STRAVA_CLIENT_ID")!,
+            client_secret: Deno.env.get("STRAVA_CLIENT_SECRET")!,
+            ...grant,
+        }),
+    });
+}
 
 /** Returns a valid access token for this connection, refreshing via Strava if it's expired or close to it. */
 export async function getValidAccessToken(
@@ -15,18 +28,14 @@ export async function getValidAccessToken(
         return conn.access_token; // still valid, no call needed
     }
 
-    const res = await fetch("https://www.strava.com/oauth/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-            client_id: Deno.env.get("STRAVA_CLIENT_ID")!,
-            client_secret: Deno.env.get("STRAVA_CLIENT_SECRET")!,
-            grant_type: "refresh_token",
-            refresh_token: conn.refresh_token,
-        }),
+    console.log("Refreshing Strava token for user:", conn.user_id);
+    const res = await requestStravaToken({
+        grant_type: "refresh_token",
+        refresh_token: conn.refresh_token,
     });
 
     if (!res.ok) {
+        console.error("Strava token refresh failed:", conn.user_id, res.status);
         // A 400 means Strava refused the request. Only delete when it names the refresh
         // token, so a misconfigured client secret can't wipe everyone's data.
         if (res.status === 400) {
@@ -44,6 +53,7 @@ export async function getValidAccessToken(
     }
 
     const tokens = await res.json();
+    console.log("Strava token refreshed:", conn.user_id, redact(tokens));
 
     // Strava may or may not rotate the refresh token on each use — always persist whatever comes back
     await supabase.from("strava_connections").update({

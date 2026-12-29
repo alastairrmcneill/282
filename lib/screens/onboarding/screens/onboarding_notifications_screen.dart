@@ -38,6 +38,11 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
   bool _isSaving = false;
   String? _error;
 
+  String get _source =>
+      widget.fromInAppOnboarding ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding;
+
+  int get _stepNumber => widget.fromInAppOnboarding ? (widget.branch == 'yes' ? 3 : 2) : 7;
+
   @override
   void initState() {
     super.initState();
@@ -45,11 +50,9 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
       context.read<Analytics>().track(
         AnalyticsEvent.onboardingScreenViewed,
         props: {
-          AnalyticsProp.stepNumber: widget.fromInAppOnboarding ? (widget.branch == 'yes' ? 3 : 2) : 7,
+          AnalyticsProp.stepNumber: _stepNumber,
           AnalyticsProp.stepName: 'notifications',
-          AnalyticsProp.source: widget.fromInAppOnboarding
-              ? AnalyticsSource.inAppOnboarding
-              : AnalyticsSource.firstRunOnboarding,
+          AnalyticsProp.source: _source,
           AnalyticsProp.branch: widget.branch,
         },
       );
@@ -61,9 +64,7 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
       AnalyticsEvent.onboardingNotificationsResponse,
       props: {
         AnalyticsProp.response: enableNotifications ? AnalyticsResponse.enable : AnalyticsResponse.skip,
-        AnalyticsProp.source: widget.fromInAppOnboarding
-            ? AnalyticsSource.inAppOnboarding
-            : AnalyticsSource.firstRunOnboarding,
+        AnalyticsProp.source: _source,
         AnalyticsProp.branch: widget.branch,
       },
     );
@@ -151,13 +152,9 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
                                 context.read<Analytics>().track(
                                   AnalyticsEvent.onboardingBackTapped,
                                   props: {
-                                    AnalyticsProp.stepNumber: widget.fromInAppOnboarding
-                                        ? (widget.branch == 'yes' ? 3 : 2)
-                                        : 7,
+                                    AnalyticsProp.stepNumber: _stepNumber,
                                     AnalyticsProp.stepName: 'notifications',
-                                    AnalyticsProp.source: widget.fromInAppOnboarding
-                                        ? AnalyticsSource.inAppOnboarding
-                                        : AnalyticsSource.firstRunOnboarding,
+                                    AnalyticsProp.source: _source,
                                     AnalyticsProp.branch: widget.branch,
                                   },
                                 );

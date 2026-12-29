@@ -7,34 +7,30 @@ class MunroMatchesRepository {
 
   SupabaseQueryBuilder get _table => _db.from('munro_matches');
 
-  Stream<List<MunroMatch>> subscribeToUserMunroMatches({required String userId}) {
-    return _table
-        .stream(primaryKey: [MunroMatchFields.id])
-        .eq(MunroMatchFields.userId, userId)
-        .order(MunroMatchFields.detectedAt, ascending: false)
-        .map((rows) => rows.map(MunroMatch.fromJSON).toList());
-  }
-
   Future<List<PendingActivityReview>> getUsersPendingActivityReviews({required String userId}) async {
     final response = await _table
         .select('*, strava_activities(*)')
         .eq(MunroMatchFields.userId, userId)
-        .eq(MunroMatchFields.status, MunroMatchStatus.pending.toJsonString())
+        .eq(MunroMatchFields.status, MunroMatchStatus.pending.name)
         .order(MunroMatchFields.detectedAt, ascending: false);
 
-    final matchesByActivityId = <int, List<MunroMatch>>{};
-    final activitiesById = <int, StravaActivity>{};
+    final reviews = <int, PendingActivityReview>{};
 
     for (final row in response) {
       final match = MunroMatch.fromJSON(row);
-      final activity = StravaActivity.fromJSON(row['strava_activities'] as Map<String, dynamic>);
-      matchesByActivityId.putIfAbsent(match.stravaActivityId, () => []).add(match);
-      activitiesById.putIfAbsent(match.stravaActivityId, () => activity);
+      reviews
+          .putIfAbsent(
+            match.stravaActivityId,
+            () => PendingActivityReview(
+              activity: StravaActivity.fromJSON(row['strava_activities'] as Map<String, dynamic>),
+              matches: [],
+            ),
+          )
+          .matches
+          .add(match);
     }
 
-    return activitiesById.entries
-        .map((e) => PendingActivityReview(activity: e.value, matches: matchesByActivityId[e.key]!))
-        .toList();
+    return reviews.values.toList();
   }
 
   Future<void> updateMatchesStatus({
@@ -42,9 +38,6 @@ class MunroMatchesRepository {
     required MunroMatchStatus status,
   }) async {
     if (matchIds.isEmpty) return;
-    await _table.update({
-      MunroMatchFields.status: status.toJsonString(),
-      MunroMatchFields.reviewedAt: DateTime.now().toIso8601String(),
-    }).inFilter(MunroMatchFields.id, matchIds);
+    await _table.update({MunroMatchFields.status: status.name}).inFilter(MunroMatchFields.id, matchIds);
   }
 }

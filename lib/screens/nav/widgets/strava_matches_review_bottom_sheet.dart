@@ -3,10 +3,10 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/screens/nav/helpers/confirm_strava_review.dart';
 import 'package:two_eight_two/screens/nav/helpers/report_review_failure.dart';
 import 'package:two_eight_two/screens/nav/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
-import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class StravaMatchesReviewBottomSheet extends StatelessWidget {
@@ -38,51 +38,10 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
     }
   }
 
-  Future<void> _onSuccess(
-    BuildContext context, {
-    required StravaActivityReviewState stravaActivityReviewState,
-    required bool selectMore,
-  }) async {
-    final munroList = context.read<MunroState>().munroList;
-    final confirmedMunroIds = review.matches
-        .where((m) => stravaActivityReviewState.selectedMatchIds.contains(m.id))
-        .map((m) => m.munroId)
-        .toList();
-
-    reportReviewFailure(
-      ScaffoldMessenger.of(context),
-      stravaActivityReviewState.finalizeReview(
-        review: review,
-        confirmedMatchIds: stravaActivityReviewState.selectedMatchIds,
-      ),
-    );
-
-    final createPostState = context.read<CreatePostState>();
-    createPostState.reset();
-    for (final munroId in confirmedMunroIds) {
-      createPostState.addMunro(munroId);
-    }
-
-    final startDate = review.activity.startDate;
-    createPostState.setCompletionDate = DateTime(startDate.year, startDate.month, startDate.day);
-    createPostState.setCompletionStartTime = TimeOfDay.fromDateTime(review.activity.startDate);
-    createPostState.setCompletionDuration = review.activity.durationS != null
-        ? Duration(seconds: review.activity.durationS!.toInt())
-        : null;
-
+  void _confirm(BuildContext context, {required bool selectMore}) {
     onSubmit();
     Navigator.of(context).pop();
-    if (selectMore) {
-      final mainMunro = munroList.firstWhere((m) => m.id == confirmedMunroIds.first);
-      Navigator.of(context).pushNamed(
-        SelectMunrosScreen.route,
-        arguments: SelectMunrosScreenArgs(
-          mainMunro: mainMunro,
-        ),
-      );
-    } else {
-      Navigator.of(context).pushNamed(CreatePostScreen.route);
-    }
+    confirmStravaReview(context, review, selectMore: selectMore);
   }
 
   @override
@@ -92,7 +51,10 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
     return AppBottomSheet(
       children: [
         StravaMatchesReviewBottomSheetHeader(activity: review.activity),
-        StravaAttributionRow(activity: review.activity),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ViewOnStravaLink(url: review.activity.stravaUrl),
+        ),
         const SizedBox(height: 8),
         StravaMatchesReviewBottomSheetTitle(review: review),
         const SizedBox(height: 8),
@@ -119,26 +81,14 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
               const Text('Add to my map'),
             ],
           ),
-          onPressed: () async {
-            await _onSuccess(
-              context,
-              stravaActivityReviewState: stravaActivityReviewState,
-              selectMore: false,
-            );
-          },
+          onPressed: () => _confirm(context, selectMore: false),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
             TextButton(
               child: Text('Add one we missed', style: TextStyle(color: context.colors.textMuted)),
-              onPressed: nothingSelected
-                  ? null
-                  : () => _onSuccess(
-                      context,
-                      stravaActivityReviewState: stravaActivityReviewState,
-                      selectMore: true,
-                    ),
+              onPressed: nothingSelected ? null : () => _confirm(context, selectMore: true),
             ),
             TextButton(
               child: Text('Dismiss', style: TextStyle(color: context.colors.textMuted)),

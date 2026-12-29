@@ -50,8 +50,7 @@ Future<void> main() async {
         return null;
       }
       try {
-        final token = await withNetworkRetry(() => firebaseUser.getIdToken(false));
-        return token;
+        return await withNetworkRetry(() => firebaseUser.getIdToken(false));
       } catch (error, stackTrace) {
         // Falls back to the anon key for this request rather than crashing the
         // Postgrest/Realtime call that triggered the token refresh — Supabase

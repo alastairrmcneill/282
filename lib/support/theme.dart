@@ -267,8 +267,12 @@ class MyTheme {
         displayColor: AppColors.light.textPrimary,
       ),
       listTileTheme: ListTileThemeData(
-        titleTextStyle:
-            TextStyle(color: AppColors.light.textPrimary, fontSize: 16, fontWeight: FontWeight.w400, height: 1.2),
+        titleTextStyle: TextStyle(
+          color: AppColors.light.textPrimary,
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          height: 1.2,
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> states) {
@@ -547,8 +551,12 @@ class MyTheme {
         displayColor: AppColors.dark.textPrimary,
       ),
       listTileTheme: ListTileThemeData(
-        titleTextStyle:
-            TextStyle(color: AppColors.dark.textPrimary, fontSize: 16, fontWeight: FontWeight.w400, height: 1.2),
+        titleTextStyle: TextStyle(
+          color: AppColors.dark.textPrimary,
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          height: 1.2,
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> states) {
@@ -690,7 +698,6 @@ abstract class AppColors {
   Color get authButtonBackground;
   Color get authButtonBorder;
   Color get authButtonText;
-  // LinearGradient get overlayGradient;
   Color get placeholderBackground;
   Color get placeholderMountain;
 

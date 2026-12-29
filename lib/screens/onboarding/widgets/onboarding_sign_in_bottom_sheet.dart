@@ -23,6 +23,20 @@ class OnboardingSignInBottomSheet extends StatefulWidget {
     );
   }
 
+  /// Asks a guest to sign in. True once there is a real account.
+  static Future<bool> ensureSignedIn(BuildContext context) async {
+    if (!context.read<AuthState>().isAnonymous) return true;
+    var signedIn = false;
+    await show(
+      context,
+      onSuccess: (sheetContext, _) async {
+        signedIn = true;
+        Navigator.of(sheetContext).pop();
+      },
+    );
+    return signedIn;
+  }
+
   @override
   State<OnboardingSignInBottomSheet> createState() => _OnboardingSignInBottomSheetState();
 }
@@ -60,7 +74,6 @@ class _OnboardingSignInBottomSheetState extends State<OnboardingSignInBottomShee
   Widget build(BuildContext context) {
     final isLoading = context.watch<AuthState>().status == AuthStatus.loading;
     final sheet = AppBottomSheet(
-      isDismissible: true,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       children: [
         const SizedBox(height: 8),

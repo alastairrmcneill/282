@@ -1,25 +1,27 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serviceClient } from "../_shared/supabase.ts";
 import { getValidAccessToken } from "../_shared/strava-token.ts";
+import { redact } from "../_shared/redact.ts";
+import {
+  StravaApiActivity,
+  toStravaActivityRow,
+} from "../_shared/strava-activity.ts";
 
 function decodePolyline(str: string) {
   let index = 0, lat = 0, lng = 0;
   const coords: [number, number][] = [];
-  while (index < str.length) {
+  const nextDelta = () => {
     let shift = 0, result = 0, byte;
     do {
       byte = str.charCodeAt(index++) - 63;
       result |= (byte & 0x1f) << shift;
       shift += 5;
     } while (byte >= 0x20);
-    lat += (result & 1) ? ~(result >> 1) : (result >> 1);
-    shift = 0;
-    result = 0;
-    do {
-      byte = str.charCodeAt(index++) - 63;
-      result |= (byte & 0x1f) << shift;
-      shift += 5;
-    } while (byte >= 0x20);
-    lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+    return (result & 1) ? ~(result >> 1) : (result >> 1);
+  };
+  while (index < str.length) {
+    lat += nextDelta();
+    lng += nextDelta();
     coords.push([lat / 1e5, lng / 1e5]);
   }
   return coords;
@@ -33,168 +35,112 @@ function haversineM(lat1: number, lon1: number, lat2: number, lon2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function matchActivity(activity: any, munros: any[], config: any) {
+/** Ids of the munros the route passed. Mirrors match_strava_activity.dart. */
+// deno-lint-ignore no-explicit-any
+function matchActivity(activity: StravaApiActivity, munros: any[], config: any): number[] {
   if (activity.manual) return [];
   if (!config.candidate_types.includes(activity.type)) return [];
-  const [sLat, sLng] = activity.start_latlng ?? [];
-  const [eLat, eLng] = activity.end_latlng ?? [];
   const box = config.bounding_box;
-  const inBox = (lat: number, lng: number) =>
-    lat >= box.sw_lat && lat <= box.ne_lat && lng >= box.sw_lng &&
-    lng <= box.ne_lng;
-  if (!(inBox(sLat, sLng) || inBox(eLat, eLng))) return [];
+  const inBox = (point?: [number, number] | null) => {
+    const [lat, lng] = point ?? [];
+    return lat! >= box.sw_lat && lat! <= box.ne_lat && lng! >= box.sw_lng &&
+      lng! <= box.ne_lng;
+  };
+  if (!(inBox(activity.start_latlng) || inBox(activity.end_latlng))) return [];
   if ((activity.elev_high ?? 0) < config.elev_high_threshold_m) return [];
   if (!activity.map?.polyline) return [];
 
   const points = decodePolyline(activity.map.polyline);
-  const matches: { munroId: number; distanceM: number }[] = [];
-  for (const munro of munros) {
-    let closest = Infinity;
-    for (const [lat, lng] of points) {
-      const d = haversineM(lat, lng, munro.lat, munro.lng);
-      if (d < closest) closest = d;
-      if (closest < config.radius_m) break;
-    }
-    if (closest < config.radius_m) {
-      matches.push({ munroId: munro.id, distanceM: Math.round(closest) });
-    }
-  }
-  return matches;
+  return munros
+    .filter((munro) =>
+      points.some(([lat, lng]) =>
+        haversineM(lat, lng, munro.lat, munro.lng) < config.radius_m
+      )
+    )
+    .map((munro) => munro.id);
+}
+
+/** Fetches the activity an event refers to and queues any munros for review. */
+async function processEvent(
+  supabase: SupabaseClient,
+  event: { owner_id: number; object_id: number },
+  // deno-lint-ignore no-explicit-any
+  munros: any[],
+  // deno-lint-ignore no-explicit-any
+  config: any,
+) {
+  const { data: conn, error: connError } = await supabase
+    .from("strava_connections").select("*")
+    .eq("strava_athlete_id", event.owner_id).is("revoked_at", null).single();
+  if (connError) throw connError;
+  console.log("Connection:", redact(conn));
+
+  const token = await getValidAccessToken(supabase, conn);
+  const res = await fetch(
+    `https://www.strava.com/api/v3/activities/${event.object_id}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  console.log("Strava activity response:", event.object_id, res.status);
+  if (!res.ok) throw new Error(`Failed to fetch activity: ${res.status}`);
+
+  const activity: StravaApiActivity = await res.json();
+  const munroIds = matchActivity(activity, munros, config);
+  console.log("Matches:", {
+    userId: conn.user_id,
+    activityId: activity.id,
+    type: activity.type,
+    munroIds,
+  });
+  if (!munroIds.length) return;
+
+  const { error: activityError } = await supabase.from("strava_activities")
+    .upsert({ ...toStravaActivityRow(activity), user_id: conn.user_id });
+  if (activityError) throw activityError;
+
+  const { error: matchError } = await supabase.from("munro_matches").upsert(
+    munroIds.map((munroId) => ({
+      user_id: conn.user_id,
+      munro_id: munroId,
+      strava_activity_id: activity.id,
+    })),
+    { onConflict: "user_id,munro_id,strava_activity_id" },
+  );
+  if (matchError) throw matchError;
+  console.log("Saved matches for activity:", activity.id);
 }
 
 Deno.serve(async () => {
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  );
+  const supabase = serviceClient();
 
-  const { data: config, error: configError } = await supabase.from(
-    "strava_matching_config",
-  ).select(
-    "*",
-  ).single();
-  if (configError) {
-    console.error("🎯 ~ configError:", configError);
-    return new Response("failed to load matching config", { status: 500 });
+  const [config, munros, jobs] = await Promise.all([
+    supabase.from("strava_matching_config").select("*").single(),
+    supabase.from("munros").select("id, lat, lng"),
+    supabase.from("jobs").select("id, payload").eq("status", "queued")
+      .order("created_at").limit(5),
+  ]);
+  const loadError = config.error ?? munros.error ?? jobs.error;
+  if (loadError) {
+    console.error("Failed to load:", loadError);
+    return new Response("Failed to load", { status: 500 });
   }
-  console.log("🎯 ~ config:", config);
 
-  const { data: munros, error: munrosError } = await supabase.from("munros")
-    .select(
-      "id, lat, lng, meters",
-    );
-  if (munrosError) {
-    console.error("🎯 ~ munrosError:", munrosError);
-    return new Response("failed to load munros", { status: 500 });
-  }
-  console.log("🎯 ~ munros:", munros);
+  console.log("Config:", redact(config.data));
+  console.log("Loaded:", { munros: munros.data!.length, jobs: redact(jobs.data) });
 
-  const { data: jobs, error: jobsError } = await supabase.from("jobs")
-    .select("*").eq("status", "queued").lte(
-      "run_after",
-      new Date().toISOString(),
-    ).limit(5);
-  if (jobsError) {
-    console.error("🎯 ~ jobsError:", jobsError);
-    return new Response("failed to load jobs", { status: 500 });
-  }
-  console.log("🎯 ~ jobs:", jobs);
+  const setStatus = async (id: string, status: string) => {
+    const { error } = await supabase.from("jobs").update({ status }).eq("id", id);
+    if (error) console.error(`Failed to mark job ${id} ${status}:`, error);
+  };
 
-  for (const job of jobs ?? []) {
-    const { error: runningError } = await supabase.from("jobs").update({
-      status: "running",
-    }).eq("id", job.id);
-    if (runningError) console.error("🎯 ~ runningError:", runningError);
+  for (const job of jobs.data!) {
+    await setStatus(job.id, "running");
     try {
-      if (job.job_type === "strava_webhook_activity") {
-        const event = job.payload;
-        console.log("🎯 ~ event:", event);
-        if (event.object_type !== "activity") {
-          const { error } = await supabase.from("jobs").update({
-            status: "done",
-          }).eq(
-            "id",
-            job.id,
-          );
-          if (error) console.error("🎯 ~ error:", error);
-          continue;
-        }
-
-        const { data: conn, error: connError } = await supabase.from(
-          "strava_connections",
-        )
-          .select("*").eq("strava_athlete_id", event.owner_id).is(
-            "revoked_at",
-            null,
-          ).single();
-        if (connError) console.error("🎯 ~ connError:", connError);
-        console.log("🎯 ~ conn:", conn);
-        if (!conn) {
-          const { error } = await supabase.from("jobs").update({
-            status: "failed",
-          }).eq(
-            "id",
-            job.id,
-          );
-          if (error) console.error("🎯 ~ error:", error);
-          continue;
-        }
-
-        const token = await getValidAccessToken(supabase, conn); // refresh if needed
-        const res = await fetch(
-          `https://www.strava.com/api/v3/activities/${event.object_id}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-          },
-        );
-        console.log("🎯 ~ res:", res);
-        const activity = await res.json();
-        console.log("🎯 ~ activity:", activity);
-        const matches = matchActivity(activity, munros!, config);
-        console.log("🎯 ~ matches:", matches);
-
-        const { error: activityError } = await supabase.from(
-          "strava_activities",
-        ).upsert({
-          id: activity.id,
-          user_id: conn.user_id,
-          source: "webhook",
-          activity_type: activity.type,
-          name: activity.name,
-          start_date: activity.start_date_local,
-          duration_s: activity.elapsed_time,
-          distance_m: activity.distance,
-          elevation_gain_m: activity.total_elevation_gain,
-          elev_high_m: activity.elev_high,
-          polyline: activity.map?.polyline,
-          match_status: matches.length ? "matched" : "no_match",
-        });
-        if (activityError) throw activityError;
-
-        for (const m of matches) {
-          const { error: matchError } = await supabase.from("munro_matches")
-            .upsert({
-              user_id: conn.user_id,
-              munro_id: m.munroId,
-              strava_activity_id: activity.id,
-              match_distance_m: m.distanceM,
-            }, { onConflict: "user_id,munro_id,strava_activity_id" });
-          if (matchError) throw matchError;
-        }
-      }
-
-      const { error: doneError } = await supabase.from("jobs").update({
-        status: "done",
-      }).eq("id", job.id);
-      if (doneError) throw doneError;
+      await processEvent(supabase, job.payload, munros.data!, config.data);
+      await setStatus(job.id, "done");
+      console.log("Job done:", job.id);
     } catch (e) {
-      console.error("🎯 ~ error:", e);
-      const { error: failError } = await supabase.from("jobs").update({
-        status: "failed",
-        attempts: job.attempts + 1,
-        run_after: new Date(Date.now() + 60_000).toISOString(),
-      }).eq("id", job.id);
-      if (failError) console.error("🎯 ~ failError:", failError);
+      console.error(`Job ${job.id} failed:`, e);
+      await setStatus(job.id, "failed");
     }
   }
 

@@ -65,9 +65,7 @@ void main() {
         expect(onboardingState.currentPage, 0);
         expect(onboardingState.isFirstPage, true);
         expect(onboardingState.isLastPage, false);
-        expect(onboardingState.feedPosts, isEmpty);
         expect(onboardingState.totals, isNull);
-        expect(onboardingState.achievements, isEmpty);
       });
 
       test('should have correct initial values when onboarding completed', () {

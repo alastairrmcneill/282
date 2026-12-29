@@ -349,8 +349,6 @@ List<SingleChildWidget> buildGlobalStates(AppEnvironment environment) => [
     create: (ctx) => StravaActivityReviewState(
       ctx.read<MunroMatchesRepository>(),
       ctx.read<UserState>(),
-      ctx.read<MunroCompletionState>(),
-      ctx.read<Analytics>(),
       ctx.read<Logger>(),
     ),
   ),

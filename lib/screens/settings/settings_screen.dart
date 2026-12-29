@@ -226,29 +226,9 @@ class SettingsScreen extends StatelessWidget {
                 leading: Icon(PhosphorIconsRegular.signOut, color: context.colors.accent),
               ),
               ListTile(
-                onTap: () async {
+                onTap: () {
                   context.read<AppHaptics>().warning();
-                  showConfirmationDialog(
-                    context,
-                    message: "Are you sure you want to delete account and all associated data?",
-                    onConfirm: () async {
-                      // Revoke with Strava first, while the user can still authenticate.
-                      final stravaState = context.read<StravaState>();
-                      final authState = context.read<AuthState>();
-                      final stravaStatus = await stravaState.getStravaConnectionStatus(userId: user!.uid!);
-                      if (stravaStatus == StravaConnectionStatus.connected) await stravaState.disconnect();
-
-                      final result = await authState.deleteUser(user);
-                      if (!context.mounted) return;
-                      if (!result.success) {
-                        showSnackBar(context, "Couldn't delete your account. Please try again.");
-                        return;
-                      }
-                      context.read<MunroCompletionState>().reset();
-                      context.read<SavedListState>().reset();
-                      Navigator.of(context).pushReplacementNamed(HomeScreen.route);
-                    },
-                  );
+                  DeleteAccountBottomSheet.show(context, user: user!);
                 },
                 title: const Text(
                   'Delete account',

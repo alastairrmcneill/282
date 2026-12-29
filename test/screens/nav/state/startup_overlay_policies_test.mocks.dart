@@ -501,18 +501,6 @@ class MockMunroMatchesRepository extends _i1.Mock
   }
 
   @override
-  _i5.Stream<List<_i2.MunroMatch>> subscribeToUserMunroMatches({
-    required String? userId,
-  }) =>
-      (super.noSuchMethod(
-            Invocation.method(#subscribeToUserMunroMatches, [], {
-              #userId: userId,
-            }),
-            returnValue: _i5.Stream<List<_i2.MunroMatch>>.empty(),
-          )
-          as _i5.Stream<List<_i2.MunroMatch>>);
-
-  @override
   _i5.Future<List<_i2.PendingActivityReview>> getUsersPendingActivityReviews({
     required String? userId,
   }) =>

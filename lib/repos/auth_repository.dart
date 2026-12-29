@@ -53,6 +53,11 @@ class AuthRepository {
     await _auth.signOut();
   }
 
+  /// Firebase refuses to delete an account unless the user signed in recently.
+  Future<void> reauthenticate(AuthCredential credential) async {
+    await _auth.currentUser?.reauthenticateWithCredential(credential);
+  }
+
   Future<void> deleteAuthUser() async {
     await _auth.currentUser?.delete();
   }

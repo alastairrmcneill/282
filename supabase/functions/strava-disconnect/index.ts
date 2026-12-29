@@ -1,14 +1,14 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { serviceClient } from "../_shared/supabase.ts";
 import { requireUser, UnauthorizedError } from "../_shared/firebase-auth.ts";
 import { deleteStravaData } from "../_shared/strava-deletion.ts";
+import { redact } from "../_shared/redact.ts";
 
 Deno.serve(async (req) => {
-  console.log("🎯 ~ Deno.serve ~ req:", req);
+  console.log("Strava disconnect:", req.method);
 
   let userId: string;
   try {
     userId = await requireUser(req);
-    console.log("🎯 ~ userId:", userId);
   } catch (e) {
     if (e instanceof UnauthorizedError) {
       return new Response("Unauthorized", { status: 401 });
@@ -16,13 +16,10 @@ Deno.serve(async (req) => {
     throw e;
   }
 
-  const service = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  );
-  const { data: conn } = await service.from("strava_connections").select("*")
+  const service = serviceClient();
+  const { data: conn } = await service.from("strava_connections").select("refresh_token")
     .eq("user_id", userId).single();
-  console.log("🎯 ~ conn:", conn);
+  console.log("Connection:", userId, redact(conn));
   if (!conn) return new Response("Not connected", { status: 404 });
 
   const revoke = await fetch("https://www.strava.com/oauth/revoke", {
@@ -39,6 +36,7 @@ Deno.serve(async (req) => {
     },
     body: new URLSearchParams({ token: conn.refresh_token }),
   });
+  console.log("Strava revoke:", userId, revoke.status);
   // Keep the tokens if revoking failed, so the user can retry.
   if (!revoke.ok) return new Response("Strava revoke failed", { status: 502 });
 
@@ -48,6 +46,7 @@ Deno.serve(async (req) => {
     console.error(e);
     return new Response("Failed to delete Strava data", { status: 500 });
   }
+  console.log("Strava data deleted:", userId);
   return new Response(JSON.stringify({ ok: true }), {
     headers: { "Content-Type": "application/json" },
   });

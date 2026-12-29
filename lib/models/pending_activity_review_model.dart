@@ -9,3 +9,7 @@ class PendingActivityReview {
     required this.matches,
   });
 }
+
+extension PendingActivityReviews on List<PendingActivityReview> {
+  int get matchCount => fold(0, (sum, review) => sum + review.matches.length);
+}

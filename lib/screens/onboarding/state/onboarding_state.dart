@@ -31,9 +31,7 @@ class OnboardingState extends ChangeNotifier {
   int _maxPageReached = 0;
   static const int totalPages = 2;
   static const List<String> _stepNames = ['welcome', 'munro_question'];
-  List<OnboardingFeedPost> _feedPosts = [];
   OnboardingTotals? _totals;
-  List<OnboardingAchievements> _achievements = [];
 
   bool get hasCompletedOnboarding => _hascompletedOnboarding;
 
@@ -44,9 +42,7 @@ class OnboardingState extends ChangeNotifier {
   bool get isFirstPage => _currentPage == 0;
   bool get isLastPage => _currentPage == totalPages - 1;
 
-  List<OnboardingFeedPost> get feedPosts => _feedPosts;
   OnboardingTotals? get totals => _totals;
-  List<OnboardingAchievements> get achievements => _achievements;
 
   Future<void> init() async {
     try {

@@ -21,9 +21,8 @@ class StravaMatchesSummaryBottomSheet extends StatelessWidget {
     final state = context.read<StravaActivityReviewState>();
     bool confirmed = false;
     final messenger = ScaffoldMessenger.of(context);
-    await showModalBottomSheet(
+    await showAppBottomSheet(
       context: context,
-      isScrollControlled: true,
       builder: (context) => StravaMatchesSummaryBottomSheet(
         reviews: state.pendingReviews,
         onSubmit: () => confirmed = true,
@@ -35,72 +34,51 @@ class StravaMatchesSummaryBottomSheet extends StatelessWidget {
     }
   }
 
+  void _review(BuildContext context) {
+    onSubmit();
+    Navigator.of(context).pop();
+    Navigator.of(context).pushNamed(FoundOnStravaScreen.route);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final stravaActivityReviewState = context.read<StravaActivityReviewState>();
-    final pendingReviews = stravaActivityReviewState.pendingReviews;
-    final munroCount = pendingReviews.fold<int>(0, (sum, r) => sum + r.matches.length);
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SheetDragHandle(),
-            const SizedBox(height: 8),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: StravaMatchesSummaryBottomSheetHeader(),
-            ),
-            const SizedBox(height: 16),
-            StravaMatchesSummaryBottomSheetTitle(reviews: stravaActivityReviewState.pendingReviews),
-            const SizedBox(height: 12),
-            InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () {
-                onSubmit();
-                Navigator.of(context).pop();
-                Navigator.of(context).pushNamed(FoundOnStravaScreen.route);
-              },
-              child: Row(
-                children: [
-                  Expanded(
-                    child: StravaMatchesSummaryStatCard(
-                      value: '${pendingReviews.length}',
-                      label: 'walks to check',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: StravaMatchesSummaryStatCard(
-                      value: '$munroCount',
-                      label: 'Munros found',
-                      accent: true,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            CtaButton(
-              child: Text('Review them'),
-              onPressed: () {
-                onSubmit();
-                Navigator.of(context).pop();
-                Navigator.of(context).pushNamed(FoundOnStravaScreen.route);
-              },
-            ),
-            TextButton(
-              child: Text('Dismiss', style: TextStyle(color: context.colors.textMuted)),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            const SizedBox(height: 20),
-          ],
+    return AppBottomSheet(
+      children: [
+        const SizedBox(height: 8),
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: StravaMatchesSummaryBottomSheetHeader(),
         ),
-      ),
+        const SizedBox(height: 16),
+        StravaMatchesSummaryBottomSheetTitle(reviews: reviews),
+        const SizedBox(height: 12),
+        InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _review(context),
+          child: Row(
+            children: [
+              Expanded(
+                child: StravaMatchesSummaryStatCard(value: '${reviews.length}', label: 'walks to check'),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: StravaMatchesSummaryStatCard(
+                  value: '${reviews.matchCount}',
+                  label: 'Munros found',
+                  accent: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        CtaButton(onPressed: () => _review(context), child: const Text('Review them')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('Dismiss', style: TextStyle(color: context.colors.textMuted)),
+        ),
+        const SizedBox(height: 20),
+      ],
     );
   }
 }

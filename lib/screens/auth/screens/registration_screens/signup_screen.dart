@@ -12,17 +12,15 @@ import 'package:two_eight_two/support/legal_urls.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class SignUpScreenArgs {
-  final bool fromOnboarding;
   final String? gateSource;
   final Future<void> Function(BuildContext, String) onSuccess;
-  const SignUpScreenArgs({required this.onSuccess, this.fromOnboarding = false, this.gateSource});
+  const SignUpScreenArgs({required this.onSuccess, this.gateSource});
 }
 
 class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key, required this.onSuccess, this.fromOnboarding = false, this.gateSource});
+  const SignUpScreen({super.key, required this.onSuccess, this.gateSource});
   static const String route = '${AuthHomeScreen.authRoute}/signup';
 
-  final bool fromOnboarding;
   final String? gateSource;
   final Future<void> Function(BuildContext, String) onSuccess;
 
@@ -77,7 +75,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     final authResult = await context.read<AuthState>().registerWithEmail(
       registrationData: data,
-      source: widget.fromOnboarding ? AnalyticsSource.firstRunOnboarding : AnalyticsSource.inAppOnboarding,
+      source: AnalyticsSource.inAppOnboarding,
       gateSource: widget.gateSource,
     );
 
@@ -112,23 +110,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (!widget.fromOnboarding) ...[
-                    const SizedBox(height: 10),
-                    AppleSignInButton(
-                      gateSource: widget.gateSource,
-                      onError: (msg) => setState(() => _error = msg),
-                      onSuccess: widget.onSuccess,
-                    ),
-                    const SizedBox(height: 10),
-                    GoogleSignInButton(
-                      gateSource: widget.gateSource,
-                      onError: (msg) => setState(() => _error = msg),
-                      onSuccess: widget.onSuccess,
-                    ),
-                    const SizedBox(height: 20),
-                    const TextDivider(text: "or"),
-                    const SizedBox(height: 20),
-                  ],
+                  const SizedBox(height: 10),
+                  AppleSignInButton(
+                    gateSource: widget.gateSource,
+                    onError: (msg) => setState(() => _error = msg),
+                    onSuccess: widget.onSuccess,
+                  ),
+                  const SizedBox(height: 10),
+                  GoogleSignInButton(
+                    gateSource: widget.gateSource,
+                    onError: (msg) => setState(() => _error = msg),
+                    onSuccess: widget.onSuccess,
+                  ),
+                  const SizedBox(height: 20),
+                  const TextDivider(text: "or"),
+                  const SizedBox(height: 20),
                   if (_error != null) ...[
                     AuthErrorBanner(message: _error!),
                     const SizedBox(height: 12),

@@ -102,7 +102,7 @@ class _StravaScanningResultsState extends State<StravaScanningResults> {
                       munroMatch: match,
                       isSelected: stravaState.selectedMatches.contains(match),
                       isRepeat: completedMunroIds.contains(match.munro.id),
-                      onSelected: (_) => stravaState.toggleMatchSelection(match),
+                      onToggle: () => stravaState.toggleMatchSelection(match),
                     ),
                   ),
               ],

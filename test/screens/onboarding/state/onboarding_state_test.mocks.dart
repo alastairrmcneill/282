@@ -55,16 +55,6 @@ class MockOnboardingRepository extends _i1.Mock
   }
 
   @override
-  _i5.Future<List<_i2.OnboardingFeedPost>> fetchFeedPosts() =>
-      (super.noSuchMethod(
-            Invocation.method(#fetchFeedPosts, []),
-            returnValue: _i5.Future<List<_i2.OnboardingFeedPost>>.value(
-              <_i2.OnboardingFeedPost>[],
-            ),
-          )
-          as _i5.Future<List<_i2.OnboardingFeedPost>>);
-
-  @override
   _i5.Future<_i2.OnboardingTotals> fetchTotals() =>
       (super.noSuchMethod(
             Invocation.method(#fetchTotals, []),
@@ -76,16 +66,6 @@ class MockOnboardingRepository extends _i1.Mock
             ),
           )
           as _i5.Future<_i2.OnboardingTotals>);
-
-  @override
-  _i5.Future<List<_i2.OnboardingAchievements>> fetchAchievements() =>
-      (super.noSuchMethod(
-            Invocation.method(#fetchAchievements, []),
-            returnValue: _i5.Future<List<_i2.OnboardingAchievements>>.value(
-              <_i2.OnboardingAchievements>[],
-            ),
-          )
-          as _i5.Future<List<_i2.OnboardingAchievements>>);
 }
 
 /// A class which mocks [AppFlagsRepository].

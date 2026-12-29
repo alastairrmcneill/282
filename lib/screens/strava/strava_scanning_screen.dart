@@ -39,18 +39,8 @@ class _StravaScanningScreenState extends State<StravaScanningScreen> {
     final authState = context.read<AuthState>();
     final munroCompletionState = context.read<MunroCompletionState>();
 
-    // Already signed in when retrying after a failed save.
-    if (authState.isAnonymous) {
-      var signedIn = false;
-      await OnboardingSignInBottomSheet.show(
-        context,
-        onSuccess: (sheetContext, _) async {
-          signedIn = true;
-          Navigator.of(sheetContext).pop();
-        },
-      );
-      if (!signedIn || !mounted) return;
-    }
+    final signedIn = await OnboardingSignInBottomSheet.ensureSignedIn(context);
+    if (!signedIn || !mounted) return;
 
     setState(() => _isSaving = true);
 
@@ -68,7 +58,7 @@ class _StravaScanningScreenState extends State<StravaScanningScreen> {
           completionDate: activity.startDate,
           dateTimeCompleted: activity.startDate,
           userId: authState.currentUserId ?? '',
-          completionDuration: activity.durationS == null ? null : Duration(seconds: activity.durationS!.toInt()),
+          completionDuration: activity.duration,
           completionStartTime: TimeOfDay.fromDateTime(activity.startDate),
         );
       }).toList();

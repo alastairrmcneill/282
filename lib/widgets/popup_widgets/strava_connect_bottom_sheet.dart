@@ -21,33 +21,6 @@ class StravaConnectBottomSheet extends StatelessWidget {
     await appFlagsRepository.setShowStravaConnect(false);
   }
 
-  Widget _featureTile(BuildContext context, IconData icon, Widget content) {
-    return Container(
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: context.colors.background,
-        borderRadius: BorderRadius.all(Radius.circular(12)),
-        border: Border.all(color: context.colors.border, width: 0.5),
-      ),
-      child: Row(
-        children: [
-          Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: context.colors.accent.withOpacity(0.08),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Icon(icon, size: 24, color: context.colors.accent),
-            ),
-          ),
-          SizedBox(width: 12),
-          Expanded(child: content),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final userId = context.read<UserState>().currentUser?.uid ?? '';
@@ -98,10 +71,9 @@ class StravaConnectBottomSheet extends StatelessWidget {
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         const SizedBox(height: 24),
-        _featureTile(
-          context,
-          PhosphorIconsRegular.lockSimple,
-          RichText(
+        StravaFeatureTile(
+          icon: PhosphorIconsRegular.lockSimple,
+          child: RichText(
             text: TextSpan(
               style: Theme.of(context).textTheme.bodyLarge,
               children: [
@@ -116,10 +88,9 @@ class StravaConnectBottomSheet extends StatelessWidget {
           ),
         ),
         SizedBox(height: 12),
-        _featureTile(
-          context,
-          PhosphorIconsRegular.checkCircle,
-          Text(
+        StravaFeatureTile(
+          icon: PhosphorIconsRegular.checkCircle,
+          child: Text(
             'Nothing is ever ticked off without you confirming it',
             style: Theme.of(context).textTheme.bodyLarge,
           ),

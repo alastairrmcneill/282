@@ -9,7 +9,10 @@ class StravaConnectionsRepository {
   SupabaseQueryBuilder get _table => _db.from('strava_connections');
 
   Future<StravaConnection?> stravaConnectionForUser({required String userId}) async {
-    final response = await _table.select().eq(StravaConnectionFields.userId, userId).maybeSingle();
+    final response = await _table
+        .select('${StravaConnectionFields.connectedAt}, ${StravaConnectionFields.revokedAt}')
+        .eq(StravaConnectionFields.userId, userId)
+        .maybeSingle();
     return response != null ? StravaConnection.fromJSON(response) : null;
   }
 

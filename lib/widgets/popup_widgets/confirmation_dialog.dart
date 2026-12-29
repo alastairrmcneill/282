@@ -40,8 +40,8 @@ class ConfirmationDialog extends StatelessWidget {
           ),
           onPressed: () async {
             context.read<AppHaptics>().warning();
-            await onConfirm();
             Navigator.of(context).pop();
+            await onConfirm();
           },
         ),
       ],

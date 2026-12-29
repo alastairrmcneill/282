@@ -38,6 +38,9 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
   _ViewMode _viewMode = _ViewMode.list;
   bool _isSaving = false;
 
+  String get _source =>
+      widget.alreadyAuthenticated ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding;
+
   @override
   void initState() {
     super.initState();
@@ -49,9 +52,7 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
         props: {
           AnalyticsProp.stepNumber: widget.alreadyAuthenticated ? 2 : 5,
           AnalyticsProp.stepName: 'bulk_log',
-          AnalyticsProp.source: widget.alreadyAuthenticated
-              ? AnalyticsSource.inAppOnboarding
-              : AnalyticsSource.firstRunOnboarding,
+          AnalyticsProp.source: _source,
           AnalyticsProp.branch: 'yes',
         },
       );
@@ -102,9 +103,7 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
               AnalyticsEvent.bulkLogViewToggled,
               props: {
                 AnalyticsProp.viewMode: value.first.name,
-                AnalyticsProp.source: widget.alreadyAuthenticated
-                    ? AnalyticsSource.inAppOnboarding
-                    : AnalyticsSource.firstRunOnboarding,
+                AnalyticsProp.source: _source,
               },
             );
           },
@@ -156,9 +155,7 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
                 context.read<Analytics>().track(
                   AnalyticsEvent.bulkLogSearchCleared,
                   props: {
-                    AnalyticsProp.source: widget.alreadyAuthenticated
-                        ? AnalyticsSource.inAppOnboarding
-                        : AnalyticsSource.firstRunOnboarding,
+                    AnalyticsProp.source: _source,
                   },
                 );
               },
@@ -176,23 +173,12 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
       AnalyticsEvent.bulkLogContinueTapped,
       props: {
         AnalyticsProp.selectedMunroCount: count,
-        AnalyticsProp.source: widget.alreadyAuthenticated
-            ? AnalyticsSource.inAppOnboarding
-            : AnalyticsSource.firstRunOnboarding,
+        AnalyticsProp.source: _source,
       },
     );
 
-    if (context.read<AuthState>().isAnonymous) {
-      var signedIn = false;
-      await OnboardingSignInBottomSheet.show(
-        context,
-        onSuccess: (sheetContext, _) async {
-          signedIn = true;
-          Navigator.of(sheetContext).pop();
-        },
-      );
-      if (!signedIn || !context.mounted) return;
-    }
+    final signedIn = await OnboardingSignInBottomSheet.ensureSignedIn(context);
+    if (!signedIn || !context.mounted) return;
 
     setState(() => _isSaving = true);
     final saved = await _saveSelection(context);
@@ -235,23 +221,9 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
   Widget _buildNavButtons(BuildContext context, int count) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-      child: OnboardingNavigationButtons(
-        onBack: () {
-          context.read<Analytics>().track(
-            AnalyticsEvent.onboardingBackTapped,
-            props: {
-              AnalyticsProp.stepNumber: widget.alreadyAuthenticated ? 2 : 5,
-              AnalyticsProp.stepName: 'bulk_log',
-              AnalyticsProp.source: widget.alreadyAuthenticated
-                  ? AnalyticsSource.inAppOnboarding
-                  : AnalyticsSource.firstRunOnboarding,
-              AnalyticsProp.branch: 'yes',
-            },
-          );
-          Navigator.pop(context);
-        },
-        onNext: () => _onContinue(context, count),
-        nextText: count > 0 ? 'Continue ($count)' : 'Continue',
+      child: OnboardingPrimaryButton(
+        onPressed: () => _onContinue(context, count),
+        text: count > 0 ? 'Continue ($count)' : 'Continue',
       ),
     );
   }

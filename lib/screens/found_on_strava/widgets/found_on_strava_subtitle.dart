@@ -9,7 +9,7 @@ class FoundOnStravaSubtitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final activityCount = reviews.length;
-    final matchCount = reviews.fold<int>(0, (sum, r) => sum + r.matches.length);
+    final matchCount = reviews.matchCount;
 
     return Text(
       '$activityCount ${activityCount == 1 ? 'activity' : 'activities'}, '

@@ -530,20 +530,12 @@ void main() {
             PendingActivityReview(
               activity: StravaActivity(
                 id: 1,
-                userId: 'user-123',
                 activityType: 'Hike',
                 name: 'Morning hike',
                 startDate: DateTime(2026, 6, 1),
               ),
               matches: [
-                MunroMatch(
-                  id: '1',
-                  userId: 'user-123',
-                  munroId: 1,
-                  stravaActivityId: 1,
-                  status: MunroMatchStatus.pending,
-                  detectedAt: DateTime(2026, 6, 1),
-                ),
+                MunroMatch(id: '1', munroId: 1, stravaActivityId: 1),
               ],
             ),
           ],
