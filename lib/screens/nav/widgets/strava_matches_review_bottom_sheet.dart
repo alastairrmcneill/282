@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -23,6 +24,7 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
     final review = state.pendingReviews.first;
     state.startReviewing(review);
 
+    final analytics = context.read<Analytics>();
     bool confirmed = false;
     final messenger = ScaffoldMessenger.of(context);
     await showAppBottomSheet(
@@ -34,12 +36,30 @@ class StravaMatchesReviewBottomSheet extends StatelessWidget {
     );
 
     if (!confirmed) {
+      _trackResponse(analytics, AnalyticsResponse.dismiss);
       await reportReviewFailure(messenger, state.finalizeReview(review: review, confirmedMatchIds: {}));
     }
   }
 
+  static void _trackResponse(Analytics analytics, String response, [int? selected]) {
+    analytics.track(
+      AnalyticsEvent.dialogResponse,
+      props: {
+        AnalyticsProp.dialogName: AnalyticsDialog.stravaReviewActivity,
+        AnalyticsProp.sheetType: 'single',
+        AnalyticsProp.response: response,
+        AnalyticsProp.selectedMunroCount: ?selected,
+      },
+    );
+  }
+
   void _confirm(BuildContext context, {required bool selectMore}) {
     onSubmit();
+    _trackResponse(
+      context.read<Analytics>(),
+      selectMore ? AnalyticsResponse.addMissed : AnalyticsResponse.addToMap,
+      context.read<StravaActivityReviewState>().selectedMatchIds.length,
+    );
     Navigator.of(context).pop();
     confirmStravaReview(context, review, selectMore: selectMore);
   }

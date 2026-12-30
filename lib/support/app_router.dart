@@ -271,7 +271,7 @@ class AppRouter {
         return MaterialPageRoute(
           builder: (_) => OnboardingNotificationsScreen(
             fromInAppOnboarding: notificationsArgs?.fromInAppOnboarding ?? false,
-            branch: notificationsArgs?.branch ?? 'yes',
+            branch: notificationsArgs?.branch ?? AnalyticsBranch.manual,
           ),
           settings: settings,
         );

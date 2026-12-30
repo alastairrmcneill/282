@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -11,8 +12,12 @@ import 'package:two_eight_two/widgets/pressable_scale.dart';
 class ConnectWithStravaButton extends StatefulWidget {
   final Future<StravaConnectionStatus> Function() onPressed;
 
+  /// An [AnalyticsSource] value.
+  final String source;
+
   const ConnectWithStravaButton({
     super.key,
+    required this.source,
     required this.onPressed,
   });
 
@@ -32,7 +37,20 @@ class _ConnectWithStravaButtonState extends State<ConnectWithStravaButton> {
       _error = null;
     });
 
+    final analytics = context.read<Analytics>();
+    final stravaState = context.read<StravaState>();
+    final source = widget.source;
+    analytics.track(AnalyticsEvent.stravaConnectTapped, props: {AnalyticsProp.source: source});
+
     final status = await widget.onPressed();
+    analytics.track(
+      AnalyticsEvent.stravaConnectResult,
+      props: {
+        AnalyticsProp.source: source,
+        AnalyticsProp.status: status.name,
+        if (status == StravaConnectionStatus.error) AnalyticsProp.reason: stravaState.connectErrorMessage,
+      },
+    );
     if (status == StravaConnectionStatus.error) haptics.error();
     if (!mounted) return;
     setState(() {

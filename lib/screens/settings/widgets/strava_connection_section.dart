@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -55,6 +56,7 @@ class StravaConnectionSection extends StatelessWidget {
         if (status == StravaConnectionStatus.disconnected || status == StravaConnectionStatus.error) ...[
           const SizedBox(height: 16),
           ConnectWithStravaButton(
+            source: AnalyticsSource.settings,
             onPressed: () => context.read<StravaState>().connectWithStrava(
               userId: context.read<UserState>().currentUser?.uid ?? '',
             ),

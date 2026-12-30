@@ -68,9 +68,9 @@ class OverlayIntentCoordinator extends StatelessWidget {
             );
           },
         ).then(
-          (_) => navCtx
-              .read<AppFlagsRepository>()
-              .setLastAppUpdateDialogDate(DateFormat("dd/MM/yyyy").format(DateTime.now())),
+          (_) => navCtx.read<AppFlagsRepository>().setLastAppUpdateDialogDate(
+            DateFormat("dd/MM/yyyy").format(DateTime.now()),
+          ),
         );
         return;
 
@@ -183,8 +183,8 @@ class OverlayIntentCoordinator extends StatelessWidget {
         );
 
         await navCtx.read<AppFlagsRepository>().setShownAnnualChallengeDialog(
-              '${intent.achievement.userId}-${intent.achievement.achievementId}',
-            );
+          '${intent.achievement.userId}-${intent.achievement.achievementId}',
+        );
 
         navCtx.read<Analytics>().track(
           AnalyticsEvent.dialogResponse,
@@ -238,13 +238,18 @@ class OverlayIntentCoordinator extends StatelessWidget {
         return;
 
       case StravaReviewActivityIntent():
-        navCtx.read<Analytics>().track(
-          AnalyticsEvent.dialogShown,
-          props: {AnalyticsProp.dialogName: AnalyticsDialog.stravaReviewActivity},
-        );
         final reviews = await navCtx.read<StravaActivityReviewState>().loadPendingReviews();
         if (reviews.isEmpty || !navCtx.mounted) return;
 
+        navCtx.read<Analytics>().track(
+          AnalyticsEvent.dialogShown,
+          props: {
+            AnalyticsProp.dialogName: AnalyticsDialog.stravaReviewActivity,
+            AnalyticsProp.sheetType: reviews.length == 1 ? 'single' : 'summary',
+            AnalyticsProp.walkCount: reviews.length,
+            AnalyticsProp.matchCount: reviews.matchCount,
+          },
+        );
         if (reviews.length == 1) {
           await StravaMatchesReviewBottomSheet.show(navCtx);
         } else {

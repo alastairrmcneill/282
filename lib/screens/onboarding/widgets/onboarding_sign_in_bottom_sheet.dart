@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -27,12 +28,18 @@ class OnboardingSignInBottomSheet extends StatefulWidget {
   static Future<bool> ensureSignedIn(BuildContext context) async {
     if (!context.read<AuthState>().isAnonymous) return true;
     var signedIn = false;
+    final analytics = context.read<Analytics>();
+    analytics.track(AnalyticsEvent.signInSheetShown);
     await show(
       context,
       onSuccess: (sheetContext, _) async {
         signedIn = true;
         Navigator.of(sheetContext).pop();
       },
+    );
+    analytics.track(
+      AnalyticsEvent.signInSheetClosed,
+      props: {AnalyticsProp.response: signedIn ? AnalyticsResponse.signedIn : AnalyticsResponse.dismiss},
     );
     return signedIn;
   }

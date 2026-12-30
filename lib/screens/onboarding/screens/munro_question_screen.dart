@@ -20,10 +20,13 @@ class MunroQuestionScreen extends StatefulWidget {
 }
 
 class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTickerProviderStateMixin {
-  int get _stepNumber => _isInApp ? 1 : 4;
+  int get _stepNumber => _isInApp ? 1 : 2;
 
   void _trackAnswer(String response) {
-    context.read<Analytics>().track(
+    final analytics = context.read<Analytics>();
+    analytics.registerSuperProperty(AnalyticsProp.onboardingPath, response);
+    analytics.setProfileProperties({AnalyticsProp.onboardingPath: response});
+    analytics.track(
       AnalyticsEvent.munroQuestionAnswered,
       props: {
         AnalyticsProp.response: response,
@@ -37,7 +40,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
   bool get _isInApp => widget.source == AnalyticsSource.inAppOnboarding;
 
   void _chooseMunros() {
-    _trackAnswer(AnalyticsResponse.yes);
+    _trackAnswer(AnalyticsBranch.manual);
     Navigator.of(context).pushNamed(
       OnboardingBulkLogScreen.route,
       arguments: OnboardingBulkLogScreenArgs(alreadyAuthenticated: _isInApp),
@@ -45,12 +48,12 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
   }
 
   Future<void> _startFromZero() async {
-    _trackAnswer(AnalyticsResponse.no);
+    _trackAnswer(AnalyticsBranch.fromZero);
 
     if (_isInApp) {
       Navigator.of(context).pushNamed(
         OnboardingNotificationsScreen.route,
-        arguments: const OnboardingNotificationsScreenArgs(fromInAppOnboarding: true, branch: 'no'),
+        arguments: const OnboardingNotificationsScreenArgs(fromInAppOnboarding: true, branch: AnalyticsBranch.fromZero),
       );
       return;
     }
@@ -58,7 +61,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
     final onboardingState = context.read<OnboardingState>();
     await context.read<AuthState>().discardGuest();
     // RootGate rebuilds once onboarding is marked complete
-    await onboardingState.markOnboardingCompleted(branch: 'no');
+    await onboardingState.markOnboardingCompleted(branch: AnalyticsBranch.fromZero);
   }
 
   Widget _buildStravaResponses() {
@@ -120,13 +123,23 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                     ),
                     const SizedBox(height: 16),
                     ConnectWithStravaButton(
+                      source: widget.source,
                       onPressed: () async {
-                        _trackAnswer(AnalyticsResponse.yes);
+                        _trackAnswer(AnalyticsBranch.strava);
 
                         final connectionStatus = await context.read<OnboardingState>().connectWithStrava();
 
                         if (connectionStatus == StravaConnectionStatus.connected) {
                           if (context.mounted) {
+                            context.read<Analytics>().track(
+                              AnalyticsEvent.onboardingScreenViewed,
+                              props: {
+                                AnalyticsProp.stepNumber: _isInApp ? 2 : 3,
+                                AnalyticsProp.stepName: 'strava_connected',
+                                AnalyticsProp.source: widget.source,
+                                AnalyticsProp.branch: AnalyticsBranch.strava,
+                              },
+                            );
                             Navigator.of(context).pushReplacementNamed(
                               OnboardingStravaConnectedScreen.route,
                             );

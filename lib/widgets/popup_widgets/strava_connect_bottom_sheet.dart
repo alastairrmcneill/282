@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -13,9 +14,20 @@ class StravaConnectBottomSheet extends StatelessWidget {
 
   static Future<void> show(BuildContext context) async {
     final appFlagsRepository = context.read<AppFlagsRepository>();
+    final analytics = context.read<Analytics>();
+    final stravaState = context.read<StravaState>();
     await showAppBottomSheet(
       context: context,
       builder: (context) => StravaConnectBottomSheet(),
+    );
+    analytics.track(
+      AnalyticsEvent.dialogResponse,
+      props: {
+        AnalyticsProp.dialogName: AnalyticsDialog.stravaConnect,
+        AnalyticsProp.response: stravaState.connectionStatus == StravaConnectionStatus.connected
+            ? AnalyticsResponse.connect
+            : AnalyticsResponse.dismiss,
+      },
     );
     await appFlagsRepository.setShowStravaConnect(false);
   }
@@ -70,6 +82,7 @@ class StravaConnectBottomSheet extends StatelessWidget {
         ),
         const SizedBox(height: 48),
         ConnectWithStravaButton(
+          source: AnalyticsSource.dialog,
           onPressed: () async {
             final connectionStatus = await context.read<StravaState>().connectWithStrava(userId: userId);
 

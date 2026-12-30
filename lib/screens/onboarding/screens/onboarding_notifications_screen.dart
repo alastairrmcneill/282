@@ -12,22 +12,24 @@ import 'package:two_eight_two/widgets/widgets.dart';
 class OnboardingNotificationsScreenArgs {
   final bool fromInAppOnboarding;
 
-  /// Which munro-question branch led here. Always 'yes' for the first-run
-  /// flow (the 'no' branch short-circuits before reaching this screen); for
-  /// in-app onboarding both branches reach here, so callers must pass it.
+  /// An [AnalyticsBranch] value.
   final String branch;
-  const OnboardingNotificationsScreenArgs({this.fromInAppOnboarding = false, this.branch = 'yes'});
+  const OnboardingNotificationsScreenArgs({this.fromInAppOnboarding = false, this.branch = AnalyticsBranch.manual});
 }
 
 class OnboardingNotificationsScreen extends StatefulWidget {
   static const String route = '/onboarding/notifications';
-  const OnboardingNotificationsScreen({super.key, this.fromInAppOnboarding = false, this.branch = 'yes'});
+  const OnboardingNotificationsScreen({
+    super.key,
+    this.fromInAppOnboarding = false,
+    this.branch = AnalyticsBranch.manual,
+  });
 
   /// True when reached from the in-app onboarding flow rather than the
   /// first-run onboarding flow - skips marking first-run onboarding complete.
   final bool fromInAppOnboarding;
 
-  /// Which munro-question branch led here ('yes' or 'no').
+  /// An [AnalyticsBranch] value.
   final String branch;
 
   @override
@@ -41,7 +43,14 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
   String get _source =>
       widget.fromInAppOnboarding ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding;
 
-  int get _stepNumber => widget.fromInAppOnboarding ? (widget.branch == 'yes' ? 3 : 2) : 7;
+  int get _stepNumber {
+    final manualStep = widget.fromInAppOnboarding ? 3 : 4;
+    return switch (widget.branch) {
+      AnalyticsBranch.fromZero => 2,
+      AnalyticsBranch.strava => manualStep + 1,
+      _ => manualStep,
+    };
+  }
 
   @override
   void initState() {
@@ -112,7 +121,7 @@ class _OnboardingNotificationsScreenState extends State<OnboardingNotificationsS
           );
         } else {
           await context.read<OnboardingState>().markOnboardingCompleted(
-            branch: 'yes',
+            branch: widget.branch,
             munrosLogged: munrosLoggedCount,
             notificationsEnabled: enableNotifications,
           );

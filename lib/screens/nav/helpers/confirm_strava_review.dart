@@ -15,7 +15,9 @@ void confirmStravaReview(BuildContext context, PendingActivityReview review, {re
       .toList();
 
   final startDate = review.activity.startDate;
-  final createPostState = context.read<CreatePostState>()..reset();
+  final createPostState = context.read<CreatePostState>()
+    ..reset()
+    ..markFromStravaReview();
   munroIds.forEach(createPostState.addMunro);
   createPostState
     ..setCompletionDate = DateUtils.dateOnly(startDate)

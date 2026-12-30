@@ -63,6 +63,11 @@ class AppBootstrapState extends ChangeNotifier {
         _pushNotificationState.init(),
       ]);
 
+      await _analytics.registerSuperProperty(
+        AnalyticsProp.stravaConnectEnabled,
+        _remoteConfig.config.stravaConnectEnabled,
+      );
+
       final uid = _authState.currentUserId;
 
       if (uid != null) {

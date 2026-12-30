@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -53,6 +54,10 @@ class FoundOnStravaScreen extends StatelessWidget {
                         ),
                       ),
                       onPressed: () {
+                        context.read<Analytics>().track(
+                          AnalyticsEvent.stravaReviewRejectedAll,
+                          props: {AnalyticsProp.walkCount: stravaActivityReviewState.pendingReviews.length},
+                        );
                         final messenger = ScaffoldMessenger.of(context);
                         Navigator.of(context).pop();
                         reportReviewFailure(

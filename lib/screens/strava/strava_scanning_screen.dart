@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/models/models.dart';
@@ -28,16 +29,64 @@ class StravaScanningScreen extends StatefulWidget {
 class _StravaScanningScreenState extends State<StravaScanningScreen> {
   bool _isSaving = false;
   late final bool _wasSignedIn;
+  late final StravaState _stravaState;
+  late StravaScanningStatus _lastStatus;
+
+  String get _source {
+    if (!widget.fromOnboarding) return AnalyticsSource.dialog;
+    return _wasSignedIn ? AnalyticsSource.inAppOnboarding : AnalyticsSource.firstRunOnboarding;
+  }
+
+  void _track(String event, [Map<String, Object?> props = const {}]) {
+    context.read<Analytics>().track(event, props: {AnalyticsProp.source: _source, ...props});
+  }
+
+  void _onScanChanged() {
+    final status = _stravaState.scanningStatus;
+    if (status == _lastStatus) return;
+    _lastStatus = status;
+    if (status != StravaScanningStatus.completed && status != StravaScanningStatus.error) return;
+    _track(AnalyticsEvent.stravaScanFinished, {
+      AnalyticsProp.status: status.name,
+      AnalyticsProp.activityCount: _stravaState.activities.length,
+      AnalyticsProp.matchCount: _stravaState.matches.length,
+    });
+  }
 
   @override
   void initState() {
     super.initState();
     _wasSignedIn = !context.read<AuthState>().isAnonymous;
+    _stravaState = context.read<StravaState>();
+    _lastStatus = _stravaState.scanningStatus;
+    _stravaState.addListener(_onScanChanged);
+
+    if (widget.fromOnboarding) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _track(AnalyticsEvent.onboardingScreenViewed, {
+          AnalyticsProp.stepNumber: _wasSignedIn ? 3 : 4,
+          AnalyticsProp.stepName: 'strava_scan',
+          AnalyticsProp.branch: AnalyticsBranch.strava,
+        });
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _stravaState.removeListener(_onScanChanged);
+    super.dispose();
   }
 
   Future<void> _saveSelectedMatches(StravaState stravaState) async {
     final authState = context.read<AuthState>();
     final munroCompletionState = context.read<MunroCompletionState>();
+
+    final matchProps = {
+      AnalyticsProp.matchCount: stravaState.matches.length,
+      AnalyticsProp.selectedMunroCount: stravaState.selectedMatches.length,
+    };
+    _track(AnalyticsEvent.stravaScanSaveTapped, matchProps);
 
     final signedIn = await OnboardingSignInBottomSheet.ensureSignedIn(context);
     if (!signedIn || !mounted) return;
@@ -90,25 +139,37 @@ class _StravaScanningScreenState extends State<StravaScanningScreen> {
       return;
     }
 
+    _track(AnalyticsEvent.stravaScanSaved, {...matchProps, AnalyticsProp.munroCompletionsAdded: added.length});
+
     if (!widget.fromOnboarding) {
       Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
       return;
     }
 
     // The notifications step marks onboarding complete and counts these.
-    context.read<BulkMunroUpdateState>().setStartingBulkMunroUpdateList = added;
+    final bulkState = context.read<BulkMunroUpdateState>()..setStartingBulkMunroUpdateList = [];
+    added.forEach(bulkState.addMunroCompleted);
     setState(() => _isSaving = false);
     Navigator.of(context).pushNamed(
       OnboardingNotificationsScreen.route,
-      arguments: OnboardingNotificationsScreenArgs(fromInAppOnboarding: _wasSignedIn, branch: 'yes'),
+      arguments: OnboardingNotificationsScreenArgs(fromInAppOnboarding: _wasSignedIn, branch: AnalyticsBranch.strava),
     );
   }
 
   Future<void> _exit() async {
     final onboardingState = context.read<OnboardingState>();
+    _track(AnalyticsEvent.stravaScanExited, {AnalyticsProp.status: _stravaState.scanningStatus.name});
+
+    if (widget.fromOnboarding && _wasSignedIn) {
+      _track(AnalyticsEvent.onboardingCompleted, {
+        AnalyticsProp.branch: AnalyticsBranch.strava,
+        AnalyticsProp.munrosLogged: 0,
+      });
+    }
+
     // Leaving mid-onboarding without saving still finishes onboarding.
     if (context.read<AuthState>().isAnonymous && !onboardingState.hasCompletedOnboarding) {
-      await onboardingState.markOnboardingCompleted(branch: 'yes');
+      await onboardingState.markOnboardingCompleted(branch: AnalyticsBranch.strava);
     }
     if (!mounted) return;
     Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);

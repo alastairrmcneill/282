@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,10 @@ class ActivityCard extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () {
+            context.read<Analytics>().track(
+              AnalyticsEvent.stravaReviewActivityTapped,
+              props: {AnalyticsProp.matchCount: review.matches.length},
+            );
             context.read<StravaActivityReviewState>().startReviewing(review);
             confirmStravaReview(context, review, selectMore: false);
           },

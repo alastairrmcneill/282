@@ -6,6 +6,7 @@ class BulkMunroUpdateState extends ChangeNotifier {
   Error _error = Error();
   List<MunroCompletion> _startingBulkMunroUpdateList = [];
   List<MunroCompletion> _addedMunroCompletions = [];
+  final Set<int> mapAddedIds = {};
 
   BulkMunroUpdateStatus get status => _status;
   Error get error => _error;
@@ -27,6 +28,7 @@ class BulkMunroUpdateState extends ChangeNotifier {
   set setStartingBulkMunroUpdateList(List<MunroCompletion> bulkMunroUpdateList) {
     _startingBulkMunroUpdateList = bulkMunroUpdateList;
     _addedMunroCompletions = [];
+    mapAddedIds.clear();
     notifyListeners();
   }
 
@@ -43,6 +45,7 @@ class BulkMunroUpdateState extends ChangeNotifier {
   }
 
   void removeMunroCompletion(int id) {
+    mapAddedIds.remove(id);
     _addedMunroCompletions.removeWhere((element) => element.munroId == id);
     notifyListeners();
   }

@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,13 @@ class OnboardingStravaConnectedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     StravaState stravaState = context.read<StravaState>();
+    final source = context.read<AuthState>().isAnonymous
+        ? AnalyticsSource.firstRunOnboarding
+        : AnalyticsSource.inAppOnboarding;
+    void trackScanPrompt(String response) => context.read<Analytics>().track(
+      AnalyticsEvent.stravaScanPromptResponse,
+      props: {AnalyticsProp.response: response, AnalyticsProp.source: source},
+    );
     return StravaCelebrationScaffold(
       glowCenter: const Alignment(0, -0.9),
       glowRadius: 2,
@@ -73,6 +81,7 @@ class OnboardingStravaConnectedScreen extends StatelessWidget {
         CtaButton(
           height: 56,
           onPressed: () {
+            trackScanPrompt(AnalyticsResponse.scan);
             stravaState.startHistoricalScan();
             Navigator.of(context).pushNamed(
               StravaScanningScreen.route,
@@ -91,7 +100,11 @@ class OnboardingStravaConnectedScreen extends StatelessWidget {
         const SizedBox(height: 8),
         TextButton(
           onPressed: () async {
-            await context.read<OnboardingState>().markOnboardingCompleted(branch: 'no');
+            trackScanPrompt(AnalyticsResponse.skip);
+            await context.read<OnboardingState>().markOnboardingCompleted(
+              branch: AnalyticsBranch.strava,
+              source: source,
+            );
             // This screen replaced RootGate, so it won't rebuild into home by itself.
             if (!context.mounted) return;
             Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);

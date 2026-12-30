@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,10 @@ class StravaConnectedScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     StravaState stravaState = context.read<StravaState>();
+    void trackScanPrompt(String response) => context.read<Analytics>().track(
+      AnalyticsEvent.stravaScanPromptResponse,
+      props: {AnalyticsProp.response: response, AnalyticsProp.source: AnalyticsSource.dialog},
+    );
     return StravaCelebrationScaffold(
       children: [
         const Spacer(),
@@ -66,6 +71,7 @@ class StravaConnectedScreen extends StatelessWidget {
         CtaButton(
           height: 56,
           onPressed: () {
+            trackScanPrompt(AnalyticsResponse.scan);
             stravaState.startHistoricalScan();
             Navigator.of(context).pushNamed(
               StravaScanningScreen.route,
@@ -84,6 +90,7 @@ class StravaConnectedScreen extends StatelessWidget {
         const SizedBox(height: 8),
         TextButton(
           onPressed: () {
+            trackScanPrompt(AnalyticsResponse.skip);
             Navigator.of(context).pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
           },
           child: const Text('None to add', style: TextStyle(color: StravaConnectedColors.textMuted)),

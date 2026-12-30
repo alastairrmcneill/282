@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
@@ -42,22 +43,34 @@ class BulkMunroUpdateListTile extends StatelessWidget {
     bool isDefaultDate =
         summited && firstSummitedDate.hour == 0 && firstSummitedDate.minute == 0 && firstSummitedDate.second == 0;
 
-    return InkWell(
-      onTap: () {
-        if (summited) {
-          bulkMunroUpdateState.removeMunroCompletion(munro.id);
-        } else {
-          DateTime now = DateTime.now();
-          DateTime defaultDate = DateTime(now.year, now.month, now.day, 0, 0, 0); // 00:00:00 marks as default
-          MunroCompletion mc = MunroCompletion(
-            userId: userState.currentUser?.uid ?? "",
-            munroId: munro.id,
-            dateTimeCompleted: defaultDate,
-          );
-
-          bulkMunroUpdateState.addMunroCompleted(mc);
-        }
+    void track(String event, [String? response]) => context.read<Analytics>().track(
+      event,
+      props: {
+        AnalyticsProp.viewMode: 'list',
+        AnalyticsProp.screen: ModalRoute.of(context)?.settings.name,
+        AnalyticsProp.munroId: munro.id,
+        AnalyticsProp.response: ?response,
       },
+    );
+
+    void toggle() {
+      track(AnalyticsEvent.bulkMunroToggled, summited ? AnalyticsResponse.remove : AnalyticsResponse.add);
+      if (summited) {
+        bulkMunroUpdateState.removeMunroCompletion(munro.id);
+        return;
+      }
+      final now = DateTime.now();
+      bulkMunroUpdateState.addMunroCompleted(
+        MunroCompletion(
+          userId: userState.currentUser?.uid ?? "",
+          munroId: munro.id,
+          dateTimeCompleted: DateTime(now.year, now.month, now.day), // 00:00:00 marks as default
+        ),
+      );
+    }
+
+    return InkWell(
+      onTap: toggle,
       child: Card(
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
@@ -93,8 +106,10 @@ class BulkMunroUpdateListTile extends StatelessWidget {
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Text('•',
-                              style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted)),
+                          child: Text(
+                            '•',
+                            style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: context.colors.textMuted),
+                          ),
                         ),
                         Text(
                           munro.area,
@@ -129,6 +144,7 @@ class BulkMunroUpdateListTile extends StatelessWidget {
                                 );
 
                                 bulkMunroUpdateState.updateMunroCompleted(mc);
+                                track(AnalyticsEvent.bulkMunroDateSet);
                               }
                             },
                             child: Row(
@@ -144,8 +160,8 @@ class BulkMunroUpdateListTile extends StatelessWidget {
                                       ? 'Add date (optional)'
                                       : DateFormat('dd/MM/yyyy').format(firstSummitedDate),
                                   style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                                        color: context.colors.textMuted,
-                                      ),
+                                    color: context.colors.textMuted,
+                                  ),
                                 ),
                               ],
                             ),
@@ -156,24 +172,9 @@ class BulkMunroUpdateListTile extends StatelessWidget {
                 ),
               ),
             ),
-            // ...existing code...
             CustomCheckbox(
               value: summited,
-              onChanged: (value) {
-                if (summited) {
-                  bulkMunroUpdateState.removeMunroCompletion(munro.id);
-                } else {
-                  DateTime now = DateTime.now();
-                  DateTime defaultDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                  MunroCompletion mc = MunroCompletion(
-                    userId: userState.currentUser?.uid ?? "",
-                    munroId: munro.id,
-                    dateTimeCompleted: defaultDate,
-                  );
-
-                  bulkMunroUpdateState.addMunroCompleted(mc);
-                }
-              },
+              onChanged: (_) => toggle(),
             ),
           ],
         ),

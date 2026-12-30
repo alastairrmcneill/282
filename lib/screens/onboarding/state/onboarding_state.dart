@@ -69,6 +69,7 @@ class OnboardingState extends ChangeNotifier {
     required String branch,
     int munrosLogged = 0,
     bool notificationsEnabled = false,
+    String source = AnalyticsSource.firstRunOnboarding,
   }) async {
     _hascompletedOnboarding = true;
     await _appFlagsRepository.setOnboardingCompleted(true);
@@ -77,7 +78,7 @@ class OnboardingState extends ChangeNotifier {
       AnalyticsEvent.onboardingCompleted,
       props: {
         AnalyticsProp.branch: branch,
-        AnalyticsProp.source: AnalyticsSource.firstRunOnboarding,
+        AnalyticsProp.source: source,
         AnalyticsProp.munrosLogged: munrosLogged,
         AnalyticsProp.notificationsEnabled: notificationsEnabled,
       },

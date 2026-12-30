@@ -50,10 +50,10 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
       context.read<Analytics>().track(
         AnalyticsEvent.onboardingScreenViewed,
         props: {
-          AnalyticsProp.stepNumber: widget.alreadyAuthenticated ? 2 : 5,
+          AnalyticsProp.stepNumber: widget.alreadyAuthenticated ? 2 : 3,
           AnalyticsProp.stepName: 'bulk_log',
           AnalyticsProp.source: _source,
-          AnalyticsProp.branch: 'yes',
+          AnalyticsProp.branch: AnalyticsBranch.manual,
         },
       );
     });
@@ -169,10 +169,19 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
   }
 
   Future<void> _onContinue(BuildContext context, int count) async {
+    final bulkState = context.read<BulkMunroUpdateState>();
+    final added = bulkState.addedMunroCompletions;
+    final mapCount = added.where((c) => bulkState.mapAddedIds.contains(c.munroId)).length;
+    // Midnight is the placeholder for "no date picked".
+    final datedCount = added.where((c) => c.dateTimeCompleted != DateUtils.dateOnly(c.dateTimeCompleted)).length;
+
     context.read<Analytics>().track(
       AnalyticsEvent.bulkLogContinueTapped,
       props: {
         AnalyticsProp.selectedMunroCount: count,
+        AnalyticsProp.mapCount: mapCount,
+        AnalyticsProp.listCount: added.length - mapCount,
+        AnalyticsProp.datedCount: datedCount,
         AnalyticsProp.source: _source,
       },
     );
@@ -195,7 +204,10 @@ class _OnboardingBulkLogScreenState extends State<OnboardingBulkLogScreen> {
     Navigator.pushNamed(
       context,
       OnboardingNotificationsScreen.route,
-      arguments: OnboardingNotificationsScreenArgs(fromInAppOnboarding: widget.alreadyAuthenticated, branch: 'yes'),
+      arguments: OnboardingNotificationsScreenArgs(
+        fromInAppOnboarding: widget.alreadyAuthenticated,
+        branch: AnalyticsBranch.manual,
+      ),
     );
   }
 

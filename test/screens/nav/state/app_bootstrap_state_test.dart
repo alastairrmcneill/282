@@ -60,6 +60,8 @@ void main() {
     when(mockFlavorState.environment).thenReturn(AppEnvironment.dev);
     mockAnalytics = MockAnalytics();
     when(mockAnalytics.identify(any)).thenAnswer((_) async => Future.value());
+    when(mockAnalytics.registerSuperProperty(any, any)).thenAnswer((_) async {});
+    when(mockRemoteConfigState.config).thenReturn(RemoteConfig.defaultConfig);
     mockLogger = MockLogger();
     when(mockMunroCompletionState.munroCompletions).thenReturn([]);
     appBootstrapState = AppBootstrapState(

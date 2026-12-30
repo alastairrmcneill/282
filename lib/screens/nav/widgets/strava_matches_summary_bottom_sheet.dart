@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -19,6 +20,7 @@ class StravaMatchesSummaryBottomSheet extends StatelessWidget {
 
   static Future<void> show(BuildContext context) async {
     final state = context.read<StravaActivityReviewState>();
+    final analytics = context.read<Analytics>();
     bool confirmed = false;
     final messenger = ScaffoldMessenger.of(context);
     await showAppBottomSheet(
@@ -30,12 +32,26 @@ class StravaMatchesSummaryBottomSheet extends StatelessWidget {
     );
 
     if (!confirmed) {
+      _trackResponse(analytics, AnalyticsResponse.dismiss);
       await reportReviewFailure(messenger, state.rejectReviews(reviews: state.pendingReviews));
     }
   }
 
+  static void _trackResponse(Analytics analytics, String response, [int? selected]) {
+    analytics.track(
+      AnalyticsEvent.dialogResponse,
+      props: {
+        AnalyticsProp.dialogName: AnalyticsDialog.stravaReviewActivity,
+        AnalyticsProp.sheetType: 'summary',
+        AnalyticsProp.response: response,
+        AnalyticsProp.selectedMunroCount: ?selected,
+      },
+    );
+  }
+
   void _review(BuildContext context) {
     onSubmit();
+    _trackResponse(context.read<Analytics>(), AnalyticsResponse.review);
     Navigator.of(context).pop();
     Navigator.of(context).pushNamed(FoundOnStravaScreen.route);
   }
