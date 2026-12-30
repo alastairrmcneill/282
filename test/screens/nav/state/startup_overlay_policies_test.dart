@@ -53,6 +53,7 @@ void main() {
       whatsNew: 'New features',
       groupFilterNewIcon: true,
       yearInReviewYear: 2026,
+      stravaConnectEnabled: true,
     ));
 
     // `maybeEnqueueWhatsNew()` calls this before checking `firstAppVersion`.
@@ -71,6 +72,7 @@ void main() {
           whatsNew: 'New features',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         // Act
@@ -94,6 +96,7 @@ void main() {
           whatsNew: 'New features',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         // Act
@@ -113,6 +116,7 @@ void main() {
           whatsNew: 'New features',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         // Act
@@ -134,6 +138,7 @@ void main() {
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         // Act
@@ -153,6 +158,7 @@ void main() {
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         final today = DateFormat('dd/MM/yyyy').format(DateTime.now());
@@ -175,6 +181,7 @@ void main() {
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         final oldEnough = DateFormat('dd/MM/yyyy').format(
@@ -208,6 +215,7 @@ void main() {
           whatsNew: 'Big update',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         final oldEnough = DateFormat('dd/MM/yyyy').format(
@@ -300,6 +308,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(-1);
         when(mockAppFlagsRepository.feedbackSurveyOpenCountVersion).thenReturn(-1);
@@ -324,6 +333,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(5);
 
@@ -343,6 +353,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(5);
         // Simulate this being the 3rd app open while survey 6 is pending, so
@@ -374,6 +385,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
         when(mockAppFlagsRepository.hasShownYearInReviewPrompt(any)).thenReturn(false);
 
@@ -404,6 +416,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2025,
+          stravaConnectEnabled: true,
         ));
         final completions2025 = [
           MunroCompletion(userId: 'user', munroId: 1, dateTimeCompleted: DateTime(2025, 3, 1)),
@@ -498,6 +511,15 @@ void main() {
     });
 
     group('maybeEnqueueStravaActivity', () {
+      test('should do nothing when Strava is disabled', () async {
+        when(mockRemoteConfigState.config).thenReturn(RemoteConfig.defaultConfig);
+        when(mockAuthState.currentUserId).thenReturn('user-123');
+
+        await policies.maybeEnqueueStravaActivity();
+
+        verifyNever(mockMunroMatchesRepository.getUsersPendingActivityReviews(userId: anyNamed('userId')));
+      });
+
       test('should not enqueue when there is no logged in user', () async {
         // Arrange
         when(mockAuthState.currentUserId).thenReturn(null);

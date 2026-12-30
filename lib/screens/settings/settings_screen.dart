@@ -24,6 +24,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.read<UserState>().currentUser;
+    final stravaConnectEnabled = context.read<RemoteConfigState>().config.stravaConnectEnabled;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -31,21 +32,22 @@ class SettingsScreen extends StatelessWidget {
       ),
       body: ListView(
         children: [
-          SettingsGroup(
-            title: 'Connect',
-            children: [
-              ListTile(
-                onTap: () {
-                  context.read<AppHaptics>().selection();
+          if (stravaConnectEnabled)
+            SettingsGroup(
+              title: 'Connect',
+              children: [
+                ListTile(
+                  onTap: () {
+                    context.read<AppHaptics>().selection();
 
-                  Navigator.of(context).pushNamed(ConnectionsSettingsScreen.route);
-                },
-                title: const Text("Connections"),
-                leading: Icon(PhosphorIconsRegular.plugsConnected, color: context.colors.accent),
-                trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
-              ),
-            ],
-          ),
+                    Navigator.of(context).pushNamed(ConnectionsSettingsScreen.route);
+                  },
+                  title: const Text("Connections"),
+                  leading: Icon(PhosphorIconsRegular.plugsConnected, color: context.colors.accent),
+                  trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
+                ),
+              ],
+            ),
           SettingsGroup(
             title: 'Account',
             children: [

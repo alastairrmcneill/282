@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
@@ -216,7 +215,7 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
                       child: Column(
                         children: [
                           Divider(
-                            color: AppColors.light.divider.withOpacity(0.5),
+                            color: AppColors.light.divider.withOpacity(0.3),
                             thickness: 0.8,
                           ),
                           SizedBox(height: 16),
@@ -241,7 +240,7 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
                           ),
                           SizedBox(height: 16),
                           Divider(
-                            color: AppColors.light.divider.withOpacity(0.5),
+                            color: AppColors.light.divider.withOpacity(0.3),
                             thickness: 0.8,
                           ),
                         ],
@@ -263,21 +262,14 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
                       child: CtaButton(
                         onPressed: widget.onNext,
                         height: 56,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Get started',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                                height: 1.2,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Icon(PhosphorIconsBold.caretRight),
-                          ],
+                        child: Text(
+                          'Get started',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            // color: Colors.white,
+                            color: AppColors.dark.textPrimary,
+                          ),
                         ),
                       ),
                     ),

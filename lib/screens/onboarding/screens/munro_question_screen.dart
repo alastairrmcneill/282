@@ -1,4 +1,5 @@
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/screens/onboarding/widgets/widgets.dart';
 import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,8 +46,166 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
     widget.onNo();
   }
 
+  Widget _buildStravaResponses() {
+    return Column(
+      children: [
+        StaggeredEntrance(
+          index: 2,
+          child: Card(
+            margin: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: BorderSide(
+                color: context.colors.stravaOrange,
+                width: 1,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: SizedBox(
+                width: double.infinity,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(100),
+                        color: context.colors.stravaBackground,
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              PhosphorIconsFill.lightning,
+                              size: 12,
+                              color: context.colors.stravaOrange,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'FASTEST',
+                              style: Theme.of(
+                                context,
+                              ).textTheme.bodySmall?.copyWith(color: context.colors.stravaOrange),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Find them from Strava',
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'We read your activity history, work out which summits you crossed, and show you the list to confirm.',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
+                    ),
+                    const SizedBox(height: 16),
+                    ConnectWithStravaButton(
+                      onPressed: () async {
+                        _trackAnswer(AnalyticsResponse.yes);
+
+                        final connectionStatus = await context.read<OnboardingState>().connectWithStrava();
+
+                        if (connectionStatus == StravaConnectionStatus.connected) {
+                          if (context.mounted) {
+                            Navigator.of(context).pushReplacementNamed(
+                              OnboardingStravaConnectedScreen.route,
+                            );
+                          }
+                        }
+                        return connectionStatus;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        StaggeredEntrance(
+          index: 4,
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Pick them on a map',
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Add your summits manually on the map or list.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
+                  ),
+                  const SizedBox(height: 16),
+                  CtaButton(
+                    height: 52,
+                    backgroundColor: context.colors.background,
+                    borderColor: context.colors.middleGrey.withValues(alpha: 0.5),
+                    onPressed: _handleYes,
+                    child: Text(
+                      'Choose manually',
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.copyWith(color: context.colors.textSubtitle),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Align(
+          alignment: Alignment.center,
+          child: TextButton(
+            onPressed: () {
+              context.read<AppHaptics>().selection();
+              _handleNo();
+            },
+            child: Text(
+              "I'm starting from zero",
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.light.textMuted,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStandardResponses() {
+    return Column(
+      children: [
+        StaggeredEntrance(
+          index: 2,
+          child: PickOnMapCard(onPressed: _handleYes),
+        ),
+        const SizedBox(height: 16),
+        StaggeredEntrance(
+          index: 4,
+          child: StartFromZeroCard(onPressed: _handleNo),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool stravaConnectEnabled = context.read<RemoteConfigState>().config.stravaConnectEnabled;
+
     return SafeArea(
       top: false,
       child: Stack(
@@ -114,139 +273,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                   ),
                 ),
                 const SizedBox(height: 24),
-                StaggeredEntrance(
-                  index: 2,
-                  child: Card(
-                    margin: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(
-                        color: context.colors.stravaOrange,
-                        width: 1,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(100),
-                                color: context.colors.stravaBackground,
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      PhosphorIconsFill.lightning,
-                                      size: 12,
-                                      color: context.colors.stravaOrange,
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'FASTEST',
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.bodySmall?.copyWith(color: context.colors.stravaOrange),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Find them from Strava',
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'We read your activity history, work out which summits you crossed, and show you the list to confirm.',
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
-                            ),
-                            const SizedBox(height: 16),
-                            ConnectWithStravaButton(
-                              onPressed: () async {
-                                _trackAnswer(AnalyticsResponse.yes);
-
-                                final connectionStatus = await context.read<OnboardingState>().connectWithStrava();
-
-                                if (connectionStatus == StravaConnectionStatus.connected) {
-                                  if (context.mounted) {
-                                    Navigator.of(context).pushReplacementNamed(
-                                      OnboardingStravaConnectedScreen.route,
-                                    );
-                                  }
-                                }
-                                return connectionStatus;
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                StaggeredEntrance(
-                  index: 4,
-                  child: Card(
-                    margin: EdgeInsets.zero,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Pick them on a map',
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Add your summits manually on the map or list.',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.colors.textMuted),
-                          ),
-                          const SizedBox(height: 16),
-                          CtaButton(
-                            height: 52,
-                            backgroundColor: context.colors.background,
-                            borderColor: context.colors.middleGrey.withValues(alpha: 0.5),
-                            onPressed: _handleYes,
-                            child: Text(
-                              'Choose manually',
-                              style: Theme.of(
-                                context,
-                              ).textTheme.titleLarge?.copyWith(color: context.colors.textSubtitle),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.center,
-                  child: TextButton(
-                    onPressed: () {
-                      context.read<AppHaptics>().selection();
-                      _handleNo();
-                    },
-                    child: Text(
-                      "I'm starting from zero",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.light.textMuted,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ),
-                ),
+                stravaConnectEnabled ? _buildStravaResponses() : _buildStandardResponses(),
               ],
             ),
           ),

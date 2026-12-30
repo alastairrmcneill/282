@@ -46,11 +46,13 @@ class StartupOverlayPolicies {
 
     String whatsNew = _remoteConfig.config.whatsNew;
 
-    _overlayIntentState.enqueue(SoftUpdateDialogIntent(
-      currentVersion: appVersion,
-      latestVersion: latestAppVersion,
-      whatsNew: whatsNew,
-    ));
+    _overlayIntentState.enqueue(
+      SoftUpdateDialogIntent(
+        currentVersion: appVersion,
+        latestVersion: latestAppVersion,
+        whatsNew: whatsNew,
+      ),
+    );
   }
 
   void maybeEnqueueWhatsNew() {
@@ -136,6 +138,8 @@ class StartupOverlayPolicies {
   }
 
   void maybeEnqueueStravaConnect() {
+    final stravaConnectEnabled = _remoteConfig.config.stravaConnectEnabled;
+    if (!stravaConnectEnabled) return;
     final userId = _authState.currentUserId;
     if (userId == null) return;
 
@@ -147,6 +151,7 @@ class StartupOverlayPolicies {
   }
 
   Future<void> maybeEnqueueStravaActivity() async {
+    if (!_remoteConfig.config.stravaConnectEnabled) return;
     final userId = _authState.currentUserId;
     if (userId == null) return;
 

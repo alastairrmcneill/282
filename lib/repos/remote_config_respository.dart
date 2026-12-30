@@ -7,10 +7,12 @@ class RemoteConfigRespository {
   RemoteConfigRespository(this.remoteConfig);
 
   Future<void> init() async {
-    await remoteConfig.setConfigSettings(RemoteConfigSettings(
-      fetchTimeout: const Duration(seconds: 10),
-      minimumFetchInterval: const Duration(seconds: 10),
-    ));
+    await remoteConfig.setConfigSettings(
+      RemoteConfigSettings(
+        fetchTimeout: const Duration(seconds: 10),
+        minimumFetchInterval: const Duration(seconds: 10),
+      ),
+    );
 
     final defaultConfig = RemoteConfig.defaultConfig;
 
@@ -21,6 +23,7 @@ class RemoteConfigRespository {
       RCFields.whatsNew: defaultConfig.whatsNew,
       RCFields.groupFilterNewIcon: defaultConfig.groupFilterNewIcon,
       RCFields.yearInReviewYear: defaultConfig.yearInReviewYear,
+      RCFields.stravaConnectEnabled: defaultConfig.stravaConnectEnabled,
     });
 
     await remoteConfig.fetchAndActivate();
