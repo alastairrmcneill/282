@@ -108,8 +108,8 @@ class _WelcomeScreenState extends State<OnboardingWelcomeScreen> with SingleTick
           child: ColoredBox(color: Colors.grey[800]!),
         ),
         Positioned.fill(
-          child: Image.network(
-            'https://images.unsplash.com/photo-1546706872-9c90b8d0c94f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzY290dGlzaCUyMGhpZ2hsYW5kJTIwbW91bnRhaW4lMjBwZWFrfGVufDF8fHx8MTc3MDIwMzAzNnww&ixlib=rb-4.1.0&q=80&w=1080',
+          child: Image.asset(
+            'assets/images/login_background1.png',
             fit: BoxFit.cover,
             frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
                 ? child

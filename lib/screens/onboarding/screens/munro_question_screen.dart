@@ -241,8 +241,8 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
           Stack(
             children: [
               // Background photo
-              Image.network(
-                'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixlib=rb-4.1.0&q=80&w=1080',
+              Image.asset(
+                'assets/images/winter_scene.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(color: const Color(0xFF0f4c35)),
                 frameBuilder: (context, child, frame, wasSynchronouslyLoaded) => wasSynchronouslyLoaded
@@ -301,7 +301,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                   ),
                 ),
                 const SizedBox(height: 24),
-                stravaConnectEnabled ? _buildStravaResponses() : _buildStandardResponses(),
+                !stravaConnectEnabled ? _buildStravaResponses() : _buildStandardResponses(),
               ],
             ),
           ),
