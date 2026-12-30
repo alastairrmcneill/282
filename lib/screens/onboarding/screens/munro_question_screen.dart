@@ -11,18 +11,16 @@ import 'package:two_eight_two/support/theme.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class MunroQuestionScreen extends StatefulWidget {
-  final VoidCallback onYes;
-  final VoidCallback onNo;
   final String source;
 
-  const MunroQuestionScreen({super.key, required this.onYes, required this.onNo, required this.source});
+  const MunroQuestionScreen({super.key, required this.source});
 
   @override
   State<MunroQuestionScreen> createState() => _MunroQuestionScreenState();
 }
 
 class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTickerProviderStateMixin {
-  int get _stepNumber => widget.source == AnalyticsSource.inAppOnboarding ? 1 : 4;
+  int get _stepNumber => _isInApp ? 1 : 4;
 
   void _trackAnswer(String response) {
     context.read<Analytics>().track(
@@ -36,14 +34,31 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
     );
   }
 
-  void _handleYes() {
+  bool get _isInApp => widget.source == AnalyticsSource.inAppOnboarding;
+
+  void _chooseMunros() {
     _trackAnswer(AnalyticsResponse.yes);
-    widget.onYes();
+    Navigator.of(context).pushNamed(
+      OnboardingBulkLogScreen.route,
+      arguments: OnboardingBulkLogScreenArgs(alreadyAuthenticated: _isInApp),
+    );
   }
 
-  void _handleNo() {
+  Future<void> _startFromZero() async {
     _trackAnswer(AnalyticsResponse.no);
-    widget.onNo();
+
+    if (_isInApp) {
+      Navigator.of(context).pushNamed(
+        OnboardingNotificationsScreen.route,
+        arguments: const OnboardingNotificationsScreenArgs(fromInAppOnboarding: true, branch: 'no'),
+      );
+      return;
+    }
+
+    final onboardingState = context.read<OnboardingState>();
+    await context.read<AuthState>().discardGuest();
+    // RootGate rebuilds once onboarding is marked complete
+    await onboardingState.markOnboardingCompleted(branch: 'no');
   }
 
   Widget _buildStravaResponses() {
@@ -150,7 +165,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                     height: 52,
                     backgroundColor: context.colors.background,
                     borderColor: context.colors.middleGrey.withValues(alpha: 0.5),
-                    onPressed: _handleYes,
+                    onPressed: _chooseMunros,
                     child: Text(
                       'Choose manually',
                       style: Theme.of(
@@ -169,7 +184,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
           child: TextButton(
             onPressed: () {
               context.read<AppHaptics>().selection();
-              _handleNo();
+              _startFromZero();
             },
             child: Text(
               "I'm starting from zero",
@@ -191,12 +206,12 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
       children: [
         StaggeredEntrance(
           index: 2,
-          child: PickOnMapCard(onPressed: _handleYes),
+          child: PickOnMapCard(onPressed: _chooseMunros),
         ),
         const SizedBox(height: 16),
         StaggeredEntrance(
           index: 4,
-          child: StartFromZeroCard(onPressed: _handleNo),
+          child: StartFromZeroCard(onPressed: _startFromZero),
         ),
       ],
     );

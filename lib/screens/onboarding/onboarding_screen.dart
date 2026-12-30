@@ -43,19 +43,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
   }
 
-  Future<void> _onNo() async {
-    final onboardingState = context.read<OnboardingState>();
-    await context.read<AuthState>().discardGuest();
-    await onboardingState.markOnboardingCompleted(branch: 'no');
-    // RootGate rebuilds automatically when hasCompletedOnboarding changes
-  }
-
-  Future<void> _onYes() async {
-    if (mounted) {
-      Navigator.pushNamed(context, OnboardingBulkLogScreen.route);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = context.read<OnboardingState>();
@@ -66,7 +53,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         onPageChanged: state.goToPage,
         children: [
           OnboardingWelcomeScreen(onNext: _nextPage),
-          MunroQuestionScreen(onNo: _onNo, onYes: _onYes, source: AnalyticsSource.firstRunOnboarding),
+          const MunroQuestionScreen(source: AnalyticsSource.firstRunOnboarding),
         ],
       ),
     );
