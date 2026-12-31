@@ -41,13 +41,18 @@ Deno.serve(async (req) => {
           return new Response("Failed to handle event", { status: 500 });
         }
       }
-    } else if (event.aspect_type === "create" || event.aspect_type === "update") {
+    } else if (
+      event.aspect_type === "create" || event.aspect_type === "update"
+    ) {
       const { error } = await supabase.from("jobs").insert({ payload: event });
       if (error) {
         console.error("Failed to queue Strava event:", error);
         return new Response("Failed to queue event", { status: 500 });
       }
-      console.log("Queued event:", { athleteId: event.owner_id, activityId: event.object_id });
+      console.log("Queued event:", {
+        athleteId: event.owner_id,
+        activityId: event.object_id,
+      });
     }
 
     return new Response("ok");

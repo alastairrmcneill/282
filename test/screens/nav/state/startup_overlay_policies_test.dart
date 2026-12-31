@@ -19,6 +19,15 @@ import 'startup_overlay_policies_test.mocks.dart';
   MunroMatchesRepository,
   AuthState,
 ])
+class _StravaConnections extends Fake implements StravaConnectionsRepository {
+  StravaConnection? connection;
+  bool fails = false;
+
+  @override
+  Future<StravaConnection?> stravaConnectionForUser({required String userId}) async =>
+      fails ? throw Exception('offline') : connection;
+}
+
 void main() {
   late MockRemoteConfigState mockRemoteConfigState;
   late MockOverlayIntentState mockOverlayIntentState;
@@ -27,6 +36,7 @@ void main() {
   late MockMunroMatchesRepository mockMunroMatchesRepository;
   late MockAuthState mockAuthState;
   late StartupOverlayPolicies policies;
+  late _StravaConnections stravaConnections;
 
   setUp(() {
     mockRemoteConfigState = MockRemoteConfigState();
@@ -42,6 +52,7 @@ void main() {
       mockAppFlagsRepository,
       mockAppInfoRepository,
       mockMunroMatchesRepository,
+      stravaConnections = _StravaConnections(),
       mockAuthState,
     );
 
@@ -507,6 +518,38 @@ void main() {
 
         // Assert
         verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+    });
+
+    group('maybeEnqueueStravaConnect', () {
+      setUp(() {
+        when(mockAuthState.currentUserId).thenReturn('user');
+        when(mockAppFlagsRepository.showStravaConnect).thenReturn(true);
+        when(mockAppFlagsRepository.setShowStravaConnect(any)).thenAnswer((_) async {});
+      });
+
+      test('offers Strava to a user who is not connected', () async {
+        await policies.maybeEnqueueStravaConnect();
+
+        verify(mockOverlayIntentState.enqueue(any)).called(1);
+      });
+
+      test('never offers it to a connected user', () async {
+        stravaConnections.connection = StravaConnection(connectedAt: DateTime(2026));
+
+        await policies.maybeEnqueueStravaConnect();
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+        verify(mockAppFlagsRepository.setShowStravaConnect(false)).called(1);
+      });
+
+      test('waits for a later launch when the connection cannot be read', () async {
+        stravaConnections.fails = true;
+
+        await policies.maybeEnqueueStravaConnect();
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+        verifyNever(mockAppFlagsRepository.setShowStravaConnect(any));
       });
     });
 

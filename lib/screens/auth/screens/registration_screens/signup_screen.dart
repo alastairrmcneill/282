@@ -2,7 +2,6 @@ import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/auth/auth_error_messages.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
@@ -75,7 +74,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
     final authResult = await context.read<AuthState>().registerWithEmail(
       registrationData: data,
-      source: AnalyticsSource.inAppOnboarding,
       gateSource: widget.gateSource,
     );
 

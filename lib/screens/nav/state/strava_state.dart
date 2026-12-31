@@ -62,8 +62,8 @@ class StravaState extends ChangeNotifier {
   Future<StravaConnectionStatus> connectWithStrava({required String userId, Future<bool>? accountReady}) async {
     _connectErrorMessage = null;
     final authUrl = Uri.https('www.strava.com', '/oauth/authorize', {
-      'client_id': '270263',
-      'redirect_uri': 'https://pqgaczyxzxopkgyjqudk.supabase.co/functions/v1/strava-connect',
+      'client_id': const String.fromEnvironment('STRAVA_CLIENT_ID'),
+      'redirect_uri': '${const String.fromEnvironment('SUPABASE_URL')}/functions/v1/strava-connect',
       'response_type': 'code',
       'approval_prompt': 'force',
       'scope': 'activity:read_all',

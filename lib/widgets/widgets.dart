@@ -12,7 +12,6 @@ export 'popup_widgets/blocking_loading_overlay.dart';
 export 'popup_widgets/review_sentiment_dialog.dart';
 export 'popup_widgets/app_bottom_sheet.dart';
 export 'popup_widgets/strava_connect_bottom_sheet.dart';
-export 'popup_widgets/strava_feature_tile.dart';
 export 'popup_widgets/year_in_review_dialog.dart';
 export 'popup_widgets/app_date_picker.dart';
 export 'popup_widgets/app_duration_picker.dart';

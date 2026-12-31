@@ -342,6 +342,7 @@ List<SingleChildWidget> buildGlobalStates(AppEnvironment environment) => [
           flags,
           appInfo,
           munroMatchesRepository,
+          ctx.read<StravaConnectionsRepository>(),
           ctx.read<AuthState>(),
         ),
   ),

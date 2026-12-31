@@ -9,6 +9,7 @@ class StartupOverlayPolicies {
   final AppFlagsRepository _appFlagsRepository;
   final AppInfoRepository _appInfoRepository;
   final MunroMatchesRepository _munroMatchesRepository;
+  final StravaConnectionsRepository _stravaConnectionsRepository;
   final AuthState _authState;
 
   const StartupOverlayPolicies(
@@ -17,6 +18,7 @@ class StartupOverlayPolicies {
     this._appFlagsRepository,
     this._appInfoRepository,
     this._munroMatchesRepository,
+    this._stravaConnectionsRepository,
     this._authState,
   );
 
@@ -137,17 +139,27 @@ class StartupOverlayPolicies {
     return false;
   }
 
-  void maybeEnqueueStravaConnect() {
+  Future<void> maybeEnqueueStravaConnect() async {
     final stravaConnectEnabled = _remoteConfig.config.stravaConnectEnabled;
     if (!stravaConnectEnabled) return;
     final userId = _authState.currentUserId;
     if (userId == null) return;
 
-    final showStravaConnect = _appFlagsRepository.showStravaConnect;
+    if (!_appFlagsRepository.showStravaConnect) return;
 
-    if (showStravaConnect) {
-      _overlayIntentState.enqueue(StravaConnectIntent());
+    try {
+      final connection = await _stravaConnectionsRepository.stravaConnectionForUser(userId: userId);
+      if (connection != null && connection.revokedAt == null) {
+        // Never offer it again, even if they disconnect later.
+        await _appFlagsRepository.setShowStravaConnect(false);
+        return;
+      }
+    } catch (_) {
+      // Can't tell if they're connected, so ask on a later launch.
+      return;
     }
+
+    _overlayIntentState.enqueue(StravaConnectIntent());
   }
 
   Future<void> maybeEnqueueStravaActivity() async {

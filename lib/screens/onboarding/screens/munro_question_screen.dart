@@ -19,7 +19,7 @@ class MunroQuestionScreen extends StatefulWidget {
   State<MunroQuestionScreen> createState() => _MunroQuestionScreenState();
 }
 
-class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTickerProviderStateMixin {
+class _MunroQuestionScreenState extends State<MunroQuestionScreen> {
   int get _stepNumber => _isInApp ? 1 : 2;
 
   void _trackAnswer(String response) {
@@ -301,7 +301,7 @@ class _MunroQuestionScreenState extends State<MunroQuestionScreen> with SingleTi
                   ),
                 ),
                 const SizedBox(height: 24),
-                !stravaConnectEnabled ? _buildStravaResponses() : _buildStandardResponses(),
+                stravaConnectEnabled ? _buildStravaResponses() : _buildStandardResponses(),
               ],
             ),
           ),

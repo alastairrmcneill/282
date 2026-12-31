@@ -164,7 +164,7 @@ class AuthState extends ChangeNotifier {
   Future<void> _syncAnalyticsProfile({
     required String method,
     required bool isNewUser,
-    String? source,
+    required String source,
     String? gateSource,
   }) async {
     try {
@@ -177,7 +177,7 @@ class AuthState extends ChangeNotifier {
           'signup_method': method,
           'signup_platform': _platform,
           'signup_onboarding_version': onboardingVersion,
-          'signup_source': ?source,
+          'signup_source': source,
           'signup_gate_source': ?gateSource,
         });
       }
@@ -218,13 +218,18 @@ class AuthState extends ChangeNotifier {
     );
   }
 
-  void _trackAuth(String event, String method, {String? source, String? gateSource}) {
+  // Onboarding sign-ins have no gate and happen before onboarding is marked complete.
+  String _authSource(String? gateSource) => gateSource == null && !_appFlagsRepository.onboardingCompleted
+      ? AnalyticsSource.firstRunOnboarding
+      : AnalyticsSource.inAppOnboarding;
+
+  void _trackAuth(String event, String method, {required String source, String? gateSource}) {
     _analytics.track(
       event,
       props: {
         AnalyticsProp.method: method,
         if (event == AnalyticsEvent.signUp) AnalyticsProp.platform: _platform,
-        AnalyticsProp.source: ?source,
+        AnalyticsProp.source: source,
         AnalyticsProp.gateSource: ?gateSource,
       },
     );
@@ -232,12 +237,12 @@ class AuthState extends ChangeNotifier {
 
   Future<AuthResult> registerWithEmail({
     required RegistrationData registrationData,
-    String? source,
     String? gateSource,
   }) async {
     _setLoading();
 
     try {
+      final source = _authSource(gateSource);
       final cred = await _authRepo.registerWithEmail(
         email: registrationData.email!,
         password: registrationData.password!,
@@ -291,12 +296,12 @@ class AuthState extends ChangeNotifier {
   Future<AuthResult> signInWithEmail({
     required String email,
     required String password,
-    String? source,
     String? gateSource,
   }) async {
     _setLoading();
 
     try {
+      final source = _authSource(gateSource);
       final stravaToken = await _guestStravaToken();
       await _authRepo.signInWithEmail(email: email, password: password);
       final stravaReleased = await _releaseGuestStrava(stravaToken);
@@ -306,7 +311,7 @@ class AuthState extends ChangeNotifier {
         await _analytics.identify(currentUserId!);
         await _userState.readUser(uid: currentUserId);
         await _userState.loadBlockedUsers();
-        await _syncAnalyticsProfile(method: 'email', isNewUser: false);
+        await _syncAnalyticsProfile(method: 'email', isNewUser: false, source: source);
       }
 
       _trackAuth(AnalyticsEvent.signIn, 'email', source: source, gateSource: gateSource);
@@ -330,10 +335,9 @@ class AuthState extends ChangeNotifier {
     }
   }
 
-  Future<AuthResult> signInWithApple({String? source, String? gateSource}) {
+  Future<AuthResult> signInWithApple({String? gateSource}) {
     return _signInWithProvider(
       method: 'apple',
-      source: source,
       gateSource: gateSource,
       getCredential: () async {
         final apple = await _authRepo.getAppleCredential();
@@ -347,10 +351,9 @@ class AuthState extends ChangeNotifier {
     );
   }
 
-  Future<AuthResult> signInWithGoogle({String? source, String? gateSource}) {
+  Future<AuthResult> signInWithGoogle({String? gateSource}) {
     return _signInWithProvider(
       method: 'google',
-      source: source,
       gateSource: gateSource,
       getCredential: () async {
         final google = await _authRepo.getGoogleCredential();
@@ -375,11 +378,11 @@ class AuthState extends ChangeNotifier {
   Future<AuthResult> _signInWithProvider({
     required String method,
     required Future<({OAuthCredential credential, _SocialProfile Function(User) profile})> Function() getCredential,
-    String? source,
     String? gateSource,
   }) async {
     _setLoading();
     try {
+      final source = _authSource(gateSource);
       final (:credential, :profile) = await getCredential();
       final (:cred, :upgradedGuest, :stravaReleased) = await _signInOrUpgrade(credential);
       final isNewUser = (cred.additionalUserInfo?.isNewUser ?? false) || upgradedGuest;

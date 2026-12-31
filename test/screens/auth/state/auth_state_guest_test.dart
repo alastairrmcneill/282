@@ -82,6 +82,9 @@ class _UserState extends Fake implements UserState {
 
 class _AppFlags extends Fake implements AppFlagsRepository {
   @override
+  bool onboardingCompleted = false;
+  @override
+  @override
   bool showInAppOnboarding(String userId) => false;
   @override
   Future<void> setShowInAppOnboarding(String userId, bool v) async {}
@@ -92,8 +95,9 @@ class _FcmTokens extends Fake implements FcmTokenRepository {}
 class _Analytics extends Fake implements Analytics {
   @override
   Future<void> identify(String userId) async {}
+  final sources = <Object?>[];
   @override
-  Future<void> track(String event, {Map<String, Object?>? props}) async {}
+  Future<void> track(String event, {Map<String, Object?>? props}) async => sources.add(props?[AnalyticsProp.source]);
   @override
   Future<void> setProfileProperties(Map<String, Object?> props) async {}
   @override
@@ -110,6 +114,8 @@ class _Logger extends Fake implements Logger {
 void main() {
   late _AuthRepository auth;
   late _Strava strava;
+  late _AppFlags flags;
+  late _Analytics analytics;
   late AuthState state;
 
   setUp(() {
@@ -122,7 +128,9 @@ void main() {
     );
     auth = _AuthRepository();
     strava = _Strava();
-    state = AuthState(auth, _UserState(), _AppFlags(), _FcmTokens(), strava, _Analytics(), _Logger());
+    flags = _AppFlags();
+    analytics = _Analytics();
+    state = AuthState(auth, _UserState(), flags, _FcmTokens(), strava, analytics, _Logger());
   });
 
   test('a guest with an existing account is signed into it and releases Strava as the guest', () async {
@@ -140,5 +148,20 @@ void main() {
 
     expect(result.success, isFalse);
     expect(strava.released, isEmpty);
+  });
+
+  test('sign-ins are tagged with the flow they came from', () async {
+    await state.signInWithGoogle();
+    auth.current = _User('guest', isAnonymous: true);
+    await state.signInWithGoogle(gateSource: 'follow_button');
+    auth.current = _User('guest', isAnonymous: true);
+    flags.onboardingCompleted = true;
+    await state.signInWithGoogle();
+
+    expect(analytics.sources, [
+      AnalyticsSource.firstRunOnboarding,
+      AnalyticsSource.inAppOnboarding,
+      AnalyticsSource.inAppOnboarding,
+    ]);
   });
 }

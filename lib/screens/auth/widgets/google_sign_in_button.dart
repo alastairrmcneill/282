@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/screens/auth/auth_error_messages.dart';
 import 'package:two_eight_two/extensions/extensions.dart';
@@ -26,10 +25,7 @@ class GoogleSignInButton extends StatelessWidget {
         label: 'Continue with Google',
       ),
       onPressed: () async {
-        final authResult = await context.read<AuthState>().signInWithGoogle(
-          source: gateSource != null ? AnalyticsSource.inAppOnboarding : null,
-          gateSource: gateSource,
-        );
+        final authResult = await context.read<AuthState>().signInWithGoogle(gateSource: gateSource);
 
         if (!context.mounted) return;
 
