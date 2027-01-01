@@ -7,8 +7,8 @@
 
 import 'dart:async' as _i5;
 import 'dart:io' as _i6;
-import 'dart:ui' as _i7;
 
+import 'package:listen/src/listen.dart' as _i7;
 import 'package:material_ui/material_ui.dart' as _i8;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i10;
@@ -484,6 +484,11 @@ class MockBulkMunroUpdateState extends _i1.Mock
   MockBulkMunroUpdateState() {
     _i1.throwOnMissingStub(this);
   }
+
+  @override
+  Set<int> get mapAddedIds =>
+      (super.noSuchMethod(Invocation.getter(#mapAddedIds), returnValue: <int>{})
+          as Set<int>);
 
   @override
   _i4.BulkMunroUpdateStatus get status =>

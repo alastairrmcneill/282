@@ -16,6 +16,7 @@ import 'auth_state_test.mocks.dart';
   MockSpec<UserState>(),
   MockSpec<AppFlagsRepository>(),
   MockSpec<FcmTokenRepository>(),
+  MockSpec<StravaConnectionsRepository>(),
   MockSpec<Analytics>(),
   MockSpec<Logger>(),
   MockSpec<UserCredential>(),
@@ -43,6 +44,7 @@ void main() {
       userState,
       MockAppFlagsRepository(),
       MockFcmTokenRepository(),
+      MockStravaConnectionsRepository(),
       analytics,
       MockLogger(),
     );
@@ -55,17 +57,6 @@ void main() {
       expect(result.success, true);
       verify(authRepository.deleteAuthUser()).called(1);
       verifyNever(authRepository.signOut());
-    });
-
-    test('signs out when the auth user cannot be deleted', () async {
-      when(authRepository.deleteAuthUser()).thenThrow(FirebaseAuthException(code: 'requires-recent-login'));
-
-      final result = await authState.deleteUser(AppUser(uid: 'uid'));
-
-      expect(result.success, true);
-      expect(authState.status, AuthStatus.initial);
-      verify(authRepository.signOut()).called(1);
-      verify(analytics.reset()).called(1);
     });
   });
 

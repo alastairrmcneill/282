@@ -24,6 +24,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final user = context.read<UserState>().currentUser;
+    final stravaConnectEnabled = context.read<RemoteConfigState>().config.stravaConnectEnabled;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -31,6 +32,22 @@ class SettingsScreen extends StatelessWidget {
       ),
       body: ListView(
         children: [
+          if (stravaConnectEnabled)
+            SettingsGroup(
+              title: 'Connect',
+              children: [
+                ListTile(
+                  onTap: () {
+                    context.read<AppHaptics>().selection();
+
+                    Navigator.of(context).pushNamed(ConnectionsSettingsScreen.route);
+                  },
+                  title: const Text("Connections"),
+                  leading: Icon(PhosphorIconsRegular.plugsConnected, color: context.colors.accent),
+                  trailing: Icon(Icons.chevron_right, color: context.colors.textMuted),
+                ),
+              ],
+            ),
           SettingsGroup(
             title: 'Account',
             children: [
@@ -211,19 +228,9 @@ class SettingsScreen extends StatelessWidget {
                 leading: Icon(PhosphorIconsRegular.signOut, color: context.colors.accent),
               ),
               ListTile(
-                onTap: () async {
+                onTap: () {
                   context.read<AppHaptics>().warning();
-                  showConfirmationDialog(
-                    context,
-                    message: "Are you sure you want to delete account and all associated data?",
-                    onConfirm: () async {
-                      await context.read<AuthState>().deleteUser(user!);
-                      if (!context.mounted) return;
-                      context.read<MunroCompletionState>().reset();
-                      context.read<SavedListState>().reset();
-                      Navigator.of(context).pushReplacementNamed(HomeScreen.route);
-                    },
-                  );
+                  DeleteAccountBottomSheet.show(context, user: user!);
                 },
                 title: const Text(
                   'Delete account',

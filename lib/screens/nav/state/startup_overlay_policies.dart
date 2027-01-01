@@ -8,12 +8,18 @@ class StartupOverlayPolicies {
   final OverlayIntentState _overlayIntentState;
   final AppFlagsRepository _appFlagsRepository;
   final AppInfoRepository _appInfoRepository;
+  final MunroMatchesRepository _munroMatchesRepository;
+  final StravaConnectionsRepository _stravaConnectionsRepository;
+  final AuthState _authState;
 
   const StartupOverlayPolicies(
     this._remoteConfig,
     this._overlayIntentState,
     this._appFlagsRepository,
     this._appInfoRepository,
+    this._munroMatchesRepository,
+    this._stravaConnectionsRepository,
+    this._authState,
   );
 
   void maybeEnqueueHardUpdate() {
@@ -42,11 +48,13 @@ class StartupOverlayPolicies {
 
     String whatsNew = _remoteConfig.config.whatsNew;
 
-    _overlayIntentState.enqueue(SoftUpdateDialogIntent(
-      currentVersion: appVersion,
-      latestVersion: latestAppVersion,
-      whatsNew: whatsNew,
-    ));
+    _overlayIntentState.enqueue(
+      SoftUpdateDialogIntent(
+        currentVersion: appVersion,
+        latestVersion: latestAppVersion,
+        whatsNew: whatsNew,
+      ),
+    );
   }
 
   void maybeEnqueueWhatsNew() {
@@ -129,5 +137,40 @@ class StartupOverlayPolicies {
       if (v1[i] > v2[i]) return false; // version1 is newer
     }
     return false;
+  }
+
+  Future<void> maybeEnqueueStravaConnect() async {
+    final stravaConnectEnabled = _remoteConfig.config.stravaConnectEnabled;
+    if (!stravaConnectEnabled) return;
+    final userId = _authState.currentUserId;
+    if (userId == null) return;
+
+    if (!_appFlagsRepository.showStravaConnect) return;
+
+    try {
+      final connection = await _stravaConnectionsRepository.stravaConnectionForUser(userId: userId);
+      if (connection != null && connection.revokedAt == null) {
+        // Never offer it again, even if they disconnect later.
+        await _appFlagsRepository.setShowStravaConnect(false);
+        return;
+      }
+    } catch (_) {
+      // Can't tell if they're connected, so ask on a later launch.
+      return;
+    }
+
+    _overlayIntentState.enqueue(StravaConnectIntent());
+  }
+
+  Future<void> maybeEnqueueStravaActivity() async {
+    if (!_remoteConfig.config.stravaConnectEnabled) return;
+    final userId = _authState.currentUserId;
+    if (userId == null) return;
+
+    final pendingMatches = await _munroMatchesRepository.getUsersPendingActivityReviews(userId: userId);
+
+    if (pendingMatches.isNotEmpty) {
+      _overlayIntentState.enqueue(StravaReviewActivityIntent(latestActivityId: pendingMatches.first.activity.id));
+    }
   }
 }
