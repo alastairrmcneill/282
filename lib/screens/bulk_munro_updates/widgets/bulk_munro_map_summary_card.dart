@@ -1,3 +1,4 @@
+import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -41,6 +42,16 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
     final bool isDefaultDate =
         summited && firstSummitedDate.hour == 0 && firstSummitedDate.minute == 0 && firstSummitedDate.second == 0;
 
+    void track(String event, [String? response]) => context.read<Analytics>().track(
+      event,
+      props: {
+        AnalyticsProp.viewMode: 'map',
+        AnalyticsProp.screen: ModalRoute.of(context)?.settings.name,
+        AnalyticsProp.munroId: munroId,
+        AnalyticsProp.response: ?response,
+      },
+    );
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15),
       child: Card(
@@ -53,10 +64,9 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
             children: [
               Text(
                 munro.name,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium!
-                    .copyWith(fontWeight: FontWeight.w800, height: 1.1, fontSize: 16),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium!.copyWith(fontWeight: FontWeight.w800, height: 1.1, fontSize: 16),
               ),
               if (munro.extra != null && munro.extra!.isNotEmpty)
                 Text(
@@ -104,11 +114,15 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                       onPressed: () {
                         context.read<AppHaptics>().success();
                         final DateTime now = DateTime.now();
-                        bulkMunroUpdateState.addMunroCompleted(MunroCompletion(
-                          userId: userState.currentUser?.uid ?? "",
-                          munroId: munroId,
-                          dateTimeCompleted: DateTime(now.year, now.month, now.day, 0, 0, 0),
-                        ));
+                        track(AnalyticsEvent.bulkMunroToggled, AnalyticsResponse.add);
+                        bulkMunroUpdateState.mapAddedIds.add(munroId);
+                        bulkMunroUpdateState.addMunroCompleted(
+                          MunroCompletion(
+                            userId: userState.currentUser?.uid ?? "",
+                            munroId: munroId,
+                            dateTimeCompleted: DateTime(now.year, now.month, now.day, 0, 0, 0),
+                          ),
+                        );
                       },
                       child: const Text('Mark as done'),
                     ),
@@ -124,6 +138,7 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                       ),
                       onPressed: () {
                         context.read<AppHaptics>().success();
+                        track(AnalyticsEvent.bulkMunroToggled, AnalyticsResponse.remove);
                         bulkMunroUpdateState.removeMunroCompletion(munroId);
                       },
                       child: Row(
@@ -151,11 +166,14 @@ class BulkMunroMapSummaryCard extends StatelessWidget {
                       );
                       if (picked != null) {
                         final DateTime date = picked.add(const Duration(hours: 12, seconds: 1));
-                        bulkMunroUpdateState.updateMunroCompleted(MunroCompletion(
-                          userId: userState.currentUser?.uid ?? "",
-                          munroId: munroId,
-                          dateTimeCompleted: date,
-                        ));
+                        track(AnalyticsEvent.bulkMunroDateSet);
+                        bulkMunroUpdateState.updateMunroCompleted(
+                          MunroCompletion(
+                            userId: userState.currentUser?.uid ?? "",
+                            munroId: munroId,
+                            dateTimeCompleted: date,
+                          ),
+                        );
                       }
                     },
                     child: Row(

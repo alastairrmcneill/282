@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:two_eight_two/screens/auth/auth_error_messages.dart';
 import 'package:two_eight_two/screens/auth/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/screens.dart';
@@ -30,13 +31,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     setState(() => _error = null);
 
     final result = await context.read<AuthState>().forgotPassword(
-          email: _emailController.text.trim(),
-        );
+      email: _emailController.text.trim(),
+    );
 
     if (result.success) {
       setState(() => _isSuccess = true);
     } else {
-      setState(() => _error = result.errorMessage ?? 'Failed to send reset email');
+      setState(() => _error = mapAuthErrorMessage(result.errorMessage));
     }
   }
 

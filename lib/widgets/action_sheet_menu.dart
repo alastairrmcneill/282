@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:two_eight_two/widgets/sheet_drag_handle.dart';
 import 'package:provider/provider.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 
@@ -67,19 +68,20 @@ void _showAndroidBottomSheet(BuildContext context, List<ActionMenuItems> items) 
     builder: (BuildContext context) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: items
-            .map(
-              (item) => ListTile(
-                leading: item.isDestructive ? const Icon(Icons.delete, color: Colors.red) : null,
-                title: Text(item.title),
-                onTap: () {
-                  _tapHaptic(context, item);
-                  Navigator.pop(context);
-                  item.onPressed();
-                },
-              ),
-            )
-            .toList(),
+        children: [
+          const SheetDragHandle(),
+          ...items.map(
+            (item) => ListTile(
+              leading: item.isDestructive ? const Icon(Icons.delete, color: Colors.red) : null,
+              title: Text(item.title),
+              onTap: () {
+                _tapHaptic(context, item);
+                Navigator.pop(context);
+                item.onPressed();
+              },
+            ),
+          ),
+        ],
       ),
     ),
   );

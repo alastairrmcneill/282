@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:two_eight_two/screens/auth/helpers/helpers.dart';
 import 'package:two_eight_two/screens/auth/screens/screens.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
@@ -12,7 +13,10 @@ class CreateFreeAccountButton extends StatelessWidget {
       onPressed: () {
         Navigator.of(context).pushNamed(
           SignUpScreen.route,
-          arguments: SignUpScreenArgs(gateSource: gateSource),
+          arguments: SignUpScreenArgs(
+            gateSource: gateSource,
+            onSuccess: (context, userId) => navigateAfterSignIn(context, userId, gateSource: gateSource),
+          ),
         );
       },
       child: const Text('Create a free account'),

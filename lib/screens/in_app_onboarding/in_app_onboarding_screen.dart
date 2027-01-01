@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:two_eight_two/analytics/analytics.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
 import 'package:two_eight_two/screens/onboarding/screens/munro_question_screen.dart';
-import 'package:two_eight_two/screens/screens.dart';
 import 'package:two_eight_two/widgets/widgets.dart';
 
 class InAppOnboardingScreenArgs {
@@ -32,20 +31,6 @@ class _InAppOnboardingState extends State<InAppOnboardingScreen> {
     });
   }
 
-  void _onMunroQuestionYes() {
-    Navigator.of(context).pushNamed(
-      OnboardingBulkLogScreen.route,
-      arguments: const OnboardingBulkLogScreenArgs(alreadyAuthenticated: true),
-    );
-  }
-
-  void _onMunroQuestionNo() {
-    Navigator.of(context).pushNamed(
-      OnboardingNotificationsScreen.route,
-      arguments: const OnboardingNotificationsScreenArgs(fromInAppOnboarding: true, branch: 'no'),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final inAppOnboardingState = context.watch<InAppOnboardingState>();
@@ -56,15 +41,11 @@ class _InAppOnboardingState extends State<InAppOnboardingScreen> {
       return const Scaffold(body: LoadingWidget());
     }
 
-    return PopScope(
+    return const PopScope(
       canPop: false,
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        body: MunroQuestionScreen(
-          onYes: _onMunroQuestionYes,
-          onNo: _onMunroQuestionNo,
-          source: AnalyticsSource.inAppOnboarding,
-        ),
+        body: MunroQuestionScreen(source: AnalyticsSource.inAppOnboarding),
       ),
     );
   }

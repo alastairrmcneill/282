@@ -7,8 +7,8 @@
 
 import 'dart:async' as _i5;
 import 'dart:io' as _i8;
-import 'dart:ui' as _i6;
 
+import 'package:listen/src/listen.dart' as _i6;
 import 'package:material_ui/material_ui.dart' as _i10;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i7;
@@ -231,6 +231,14 @@ class MockAppFlagsRepository extends _i1.Mock
           as String);
 
   @override
+  bool get showStravaConnect =>
+      (super.noSuchMethod(
+            Invocation.getter(#showStravaConnect),
+            returnValue: false,
+          )
+          as bool);
+
+  @override
   int get openCount =>
       (super.noSuchMethod(Invocation.getter(#openCount), returnValue: 0)
           as int);
@@ -344,6 +352,15 @@ class MockAppFlagsRepository extends _i1.Mock
   _i5.Future<void> setShowInAppOnboarding(String? userId, bool? v) =>
       (super.noSuchMethod(
             Invocation.method(#setShowInAppOnboarding, [userId, v]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> setShowStravaConnect(bool? v) =>
+      (super.noSuchMethod(
+            Invocation.method(#setShowStravaConnect, [v]),
             returnValue: _i5.Future<void>.value(),
             returnValueForMissingStub: _i5.Future<void>.value(),
           )
@@ -696,9 +713,31 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
           as _i3.AuthStatus);
 
   @override
+  bool get isAnonymous =>
+      (super.noSuchMethod(Invocation.getter(#isAnonymous), returnValue: false)
+          as bool);
+
+  @override
+  bool get needsPasswordToReauthenticate =>
+      (super.noSuchMethod(
+            Invocation.getter(#needsPasswordToReauthenticate),
+            returnValue: false,
+          )
+          as bool);
+
+  @override
   bool get hasListeners =>
       (super.noSuchMethod(Invocation.getter(#hasListeners), returnValue: false)
           as bool);
+
+  @override
+  _i5.Future<void> discardGuest() =>
+      (super.noSuchMethod(
+            Invocation.method(#discardGuest, []),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
 
   @override
   void dispose() => super.noSuchMethod(
@@ -709,13 +748,11 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
   @override
   _i5.Future<_i3.AuthResult> registerWithEmail({
     required _i2.RegistrationData? registrationData,
-    String? source,
     String? gateSource,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#registerWithEmail, [], {
               #registrationData: registrationData,
-              #source: source,
               #gateSource: gateSource,
             }),
             returnValue: _i5.Future<_i3.AuthResult>.value(
@@ -723,7 +760,6 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
                 this,
                 Invocation.method(#registerWithEmail, [], {
                   #registrationData: registrationData,
-                  #source: source,
                   #gateSource: gateSource,
                 }),
               ),
@@ -735,14 +771,12 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
   _i5.Future<_i3.AuthResult> signInWithEmail({
     required String? email,
     required String? password,
-    String? source,
     String? gateSource,
   }) =>
       (super.noSuchMethod(
             Invocation.method(#signInWithEmail, [], {
               #email: email,
               #password: password,
-              #source: source,
               #gateSource: gateSource,
             }),
             returnValue: _i5.Future<_i3.AuthResult>.value(
@@ -751,7 +785,6 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
                 Invocation.method(#signInWithEmail, [], {
                   #email: email,
                   #password: password,
-                  #source: source,
                   #gateSource: gateSource,
                 }),
               ),
@@ -760,20 +793,13 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
           as _i5.Future<_i3.AuthResult>);
 
   @override
-  _i5.Future<_i3.AuthResult> signInWithApple({
-    String? source,
-    String? gateSource,
-  }) =>
+  _i5.Future<_i3.AuthResult> signInWithApple({String? gateSource}) =>
       (super.noSuchMethod(
-            Invocation.method(#signInWithApple, [], {
-              #source: source,
-              #gateSource: gateSource,
-            }),
+            Invocation.method(#signInWithApple, [], {#gateSource: gateSource}),
             returnValue: _i5.Future<_i3.AuthResult>.value(
               _FakeAuthResult_2(
                 this,
                 Invocation.method(#signInWithApple, [], {
-                  #source: source,
                   #gateSource: gateSource,
                 }),
               ),
@@ -782,21 +808,33 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
           as _i5.Future<_i3.AuthResult>);
 
   @override
-  _i5.Future<_i3.AuthResult> signInWithGoogle({
-    String? source,
-    String? gateSource,
-  }) =>
+  _i5.Future<_i3.AuthResult> signInWithGoogle({String? gateSource}) =>
       (super.noSuchMethod(
-            Invocation.method(#signInWithGoogle, [], {
-              #source: source,
-              #gateSource: gateSource,
-            }),
+            Invocation.method(#signInWithGoogle, [], {#gateSource: gateSource}),
             returnValue: _i5.Future<_i3.AuthResult>.value(
               _FakeAuthResult_2(
                 this,
                 Invocation.method(#signInWithGoogle, [], {
-                  #source: source,
                   #gateSource: gateSource,
+                }),
+              ),
+            ),
+          )
+          as _i5.Future<_i3.AuthResult>);
+
+  @override
+  _i5.Future<_i3.AuthResult> signInAnonymously({
+    void Function(String)? onSignedIn,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(#signInAnonymously, [], {
+              #onSignedIn: onSignedIn,
+            }),
+            returnValue: _i5.Future<_i3.AuthResult>.value(
+              _FakeAuthResult_2(
+                this,
+                Invocation.method(#signInAnonymously, [], {
+                  #onSignedIn: onSignedIn,
                 }),
               ),
             ),
@@ -822,6 +860,19 @@ class MockAuthState extends _i1.Mock implements _i3.AuthState {
             Invocation.method(#signOut, []),
             returnValue: _i5.Future<_i3.AuthResult>.value(
               _FakeAuthResult_2(this, Invocation.method(#signOut, [])),
+            ),
+          )
+          as _i5.Future<_i3.AuthResult>);
+
+  @override
+  _i5.Future<_i3.AuthResult> reauthenticate({String? password}) =>
+      (super.noSuchMethod(
+            Invocation.method(#reauthenticate, [], {#password: password}),
+            returnValue: _i5.Future<_i3.AuthResult>.value(
+              _FakeAuthResult_2(
+                this,
+                Invocation.method(#reauthenticate, [], {#password: password}),
+              ),
             ),
           )
           as _i5.Future<_i3.AuthResult>);
@@ -1781,6 +1832,24 @@ class MockStartupOverlayPolicies extends _i1.Mock
     Invocation.method(#maybeEnqueueAppSurvey, []),
     returnValueForMissingStub: null,
   );
+
+  @override
+  _i5.Future<void> maybeEnqueueStravaConnect() =>
+      (super.noSuchMethod(
+            Invocation.method(#maybeEnqueueStravaConnect, []),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  _i5.Future<void> maybeEnqueueStravaActivity() =>
+      (super.noSuchMethod(
+            Invocation.method(#maybeEnqueueStravaActivity, []),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
 }
 
 /// A class which mocks [FlavorState].

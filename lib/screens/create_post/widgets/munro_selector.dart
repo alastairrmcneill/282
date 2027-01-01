@@ -4,6 +4,7 @@ import 'package:two_eight_two/extensions/extensions.dart';
 import 'package:two_eight_two/models/models.dart';
 import 'package:two_eight_two/screens/create_post/widgets/widgets.dart';
 import 'package:two_eight_two/screens/notifiers.dart';
+import 'package:two_eight_two/widgets/widgets.dart';
 import 'package:two_eight_two/support/app_haptics.dart';
 
 class MunroSelector extends StatefulWidget {
@@ -17,7 +18,6 @@ class _MunroSelectorState extends State<MunroSelector> {
   void _showModalSheet(MunroState munroState, CreatePostState createPostState, FormFieldState formState) {
     showModalBottomSheet(
       context: context,
-      showDragHandle: true,
       builder: (BuildContext context) {
         return StatefulBuilder(
           builder: (BuildContext context, StateSetter setModalState) {
@@ -25,6 +25,7 @@ class _MunroSelectorState extends State<MunroSelector> {
               builder: (context, munroState, child) {
                 return ListView(
                   children: [
+                    const SheetDragHandle(),
                     const CreatePostMunroSearchbar(),
                     ...munroState.createPostFilteredMunroList.map((Munro munro) {
                       return Column(
