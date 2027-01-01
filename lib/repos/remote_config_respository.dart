@@ -1,10 +1,13 @@
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:two_eight_two/models/models.dart';
+import 'package:two_eight_two/repos/repos.dart';
 
 class RemoteConfigRespository {
   final FirebaseRemoteConfig remoteConfig;
 
-  RemoteConfigRespository(this.remoteConfig);
+  final AuthRepository authRepository;
+
+  RemoteConfigRespository(this.remoteConfig, this.authRepository);
 
   Future<void> init() async {
     await remoteConfig.setConfigSettings(
@@ -25,6 +28,8 @@ class RemoteConfigRespository {
       RCFields.yearInReviewYear: defaultConfig.yearInReviewYear,
       RCFields.stravaConnectEnabled: defaultConfig.stravaConnectEnabled,
     });
+
+    await remoteConfig.setCustomSignals({'user_id': authRepository.currentUserId});
 
     await remoteConfig.fetchAndActivate();
   }

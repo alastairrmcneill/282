@@ -69,7 +69,7 @@ List<SingleChildWidget> buildRepositories(
     create: (ctx) => AppRouteObserver(ctx.read<Analytics>()),
   ),
   Provider(create: (ctx) => StorageRepository(firebaseStorage, ctx.read<Logger>())),
-  Provider(create: (_) => RemoteConfigRespository(remoteConfig)),
+  Provider(create: (ctx) => RemoteConfigRespository(remoteConfig, ctx.read<AuthRepository>())),
   Provider(create: (_) => DeepLinkRepository()),
   Provider<PushNotificationRepository>(
     create: (_) => PushNotificationRepository(FirebaseMessaging.instance),
