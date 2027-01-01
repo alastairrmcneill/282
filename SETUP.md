@@ -64,7 +64,8 @@ Update `config/dev.json` with your required credentials:
   "MIXPANEL_TOKEN": "your_mixpanel_token",
   "MAPBOX_TOKEN": "your_mapbox_token",
   "SENTRY_DSN": "your_sentry_dsn",
-  "IMAGE_PROXY_BASE_URL": ""
+  "IMAGE_PROXY_BASE_URL": "",
+  "STRAVA_CLIENT_ID": ""
 }
 ```
 

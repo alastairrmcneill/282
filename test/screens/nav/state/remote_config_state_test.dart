@@ -42,6 +42,7 @@ void main() {
         expect(remoteConfigState.config.whatsNew, defaultConfig.whatsNew);
         expect(remoteConfigState.config.groupFilterNewIcon, defaultConfig.groupFilterNewIcon);
         expect(remoteConfigState.config.yearInReviewYear, defaultConfig.yearInReviewYear);
+        expect(remoteConfigState.config.stravaConnectEnabled, defaultConfig.stravaConnectEnabled);
       });
     });
 
@@ -53,6 +54,7 @@ void main() {
         required String whatsNew,
         required bool groupFilterNewIcon,
         int yearInReviewYear = 2026,
+        bool stravaConnectEnabled = false,
       }) {
         when(mockRemoteConfigRespository.getInt(RCFields.feedbackSurveyNumber)).thenReturn(feedbackSurveyNumber);
         when(mockRemoteConfigRespository.getString(RCFields.latestAppVersion)).thenReturn(latestAppVersion);
@@ -60,6 +62,7 @@ void main() {
         when(mockRemoteConfigRespository.getString(RCFields.whatsNew)).thenReturn(whatsNew);
         when(mockRemoteConfigRespository.getBool(RCFields.groupFilterNewIcon)).thenReturn(groupFilterNewIcon);
         when(mockRemoteConfigRespository.getInt(RCFields.yearInReviewYear)).thenReturn(yearInReviewYear);
+        when(mockRemoteConfigRespository.getBool(RCFields.stravaConnectEnabled)).thenReturn(stravaConnectEnabled);
       }
 
       test('should set loading then loaded and read snapshot on success', () async {
@@ -71,6 +74,7 @@ void main() {
           hardUpdateBuildNumber: 42,
           whatsNew: 'New stuff',
           groupFilterNewIcon: true,
+          stravaConnectEnabled: true,
         );
 
         final statuses = <RemoteConfigStatus>[];
@@ -89,6 +93,7 @@ void main() {
         expect(remoteConfigState.config.hardUpdateBuildNumber, 42);
         expect(remoteConfigState.config.whatsNew, 'New stuff');
         expect(remoteConfigState.config.groupFilterNewIcon, true);
+        expect(remoteConfigState.config.stravaConnectEnabled, true);
 
         verifyInOrder([
           mockRemoteConfigRespository.init(),
@@ -98,6 +103,7 @@ void main() {
           mockRemoteConfigRespository.getString(RCFields.whatsNew),
           mockRemoteConfigRespository.getBool(RCFields.groupFilterNewIcon),
           mockRemoteConfigRespository.getInt(RCFields.yearInReviewYear),
+          mockRemoteConfigRespository.getBool(RCFields.stravaConnectEnabled),
         ]);
 
         verifyNever(mockLogger.error(any, error: anyNamed('error'), stackTrace: anyNamed('stackTrace')));
@@ -145,6 +151,7 @@ void main() {
         verify(mockRemoteConfigRespository.getString(RCFields.whatsNew)).called(1);
         verify(mockRemoteConfigRespository.getBool(RCFields.groupFilterNewIcon)).called(1);
         verify(mockRemoteConfigRespository.getInt(RCFields.yearInReviewYear)).called(1);
+        verify(mockRemoteConfigRespository.getBool(RCFields.stravaConnectEnabled)).called(1);
       });
 
       test('should notify listeners exactly twice (loading + final)', () async {

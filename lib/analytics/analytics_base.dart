@@ -82,8 +82,6 @@ class AnalyticsEvent {
   static const ageGateBirthdatePromptShown = 'age_gate_birthdate_prompt_shown';
 
   static const onboardingBackTapped = 'onboarding_back_tapped';
-  static const onboardingLegalLinkTapped = 'onboarding_legal_link_tapped';
-  static const onboardingAuthCtaTapped = 'onboarding_auth_cta_tapped';
   static const bulkLogViewToggled = 'bulk_log_view_toggled';
   static const bulkLogSearchCleared = 'bulk_log_search_cleared';
   static const postCreateFailed = 'post_create_failed';
@@ -96,6 +94,20 @@ class AnalyticsEvent {
   static const yearInReviewClosed = 'year_in_review_closed';
   static const yearInReviewLogMunrosTapped = 'year_in_review_log_munros_tapped';
   static const munroClimbedWithTileTapped = 'munro_climbed_with_tile_tapped';
+
+  static const signInSheetShown = 'sign_in_sheet_shown';
+  static const signInSheetClosed = 'sign_in_sheet_closed';
+  static const bulkMunroToggled = 'bulk_munro_toggled';
+  static const bulkMunroDateSet = 'bulk_munro_date_set';
+  static const stravaConnectTapped = 'strava_connect_tapped';
+  static const stravaConnectResult = 'strava_connect_result';
+  static const stravaScanPromptResponse = 'strava_scan_prompt_response';
+  static const stravaScanFinished = 'strava_scan_finished';
+  static const stravaScanSaveTapped = 'strava_scan_save_tapped';
+  static const stravaScanSaved = 'strava_scan_saved';
+  static const stravaScanExited = 'strava_scan_exited';
+  static const stravaReviewActivityTapped = 'strava_review_activity_tapped';
+  static const stravaReviewRejectedAll = 'strava_review_rejected_all';
 }
 
 class AnalyticsProp {
@@ -111,8 +123,6 @@ class AnalyticsProp {
   static const status = 'status';
   static const munroId = 'munro_id';
   static const munroName = 'munro_name';
-  static const q1 = 'q1';
-  static const q2 = 'q2';
   static const response = 'response';
   static const source = 'source';
   static const gateSource = 'gate_source';
@@ -152,7 +162,6 @@ class AnalyticsProp {
 
   static const linkType = "link_type";
   static const viewMode = "view_mode";
-  static const ctaType = "cta_type";
   static const channel = "channel";
   static const campaign = "campaign";
   static const feature = "feature";
@@ -165,14 +174,28 @@ class AnalyticsProp {
   static const surface = "surface";
 
   static const year = "year";
-  static const munrosClimbedThisYear = "munros_climbed_this_year";
   static const slideCount = "slide_count";
   static const durationMs = "duration_ms";
-  static const newMunrosThisYear = "new_munros_this_year";
-  static const uniqueMunrosTotal = "unique_munros_total";
 
   static const currentMunroId = 'current_munro_id';
   static const climbedWithMunroId = 'climbed_with_munro_id';
+
+  static const onboardingPath = 'onboarding_path';
+  static const stravaConnectEnabled = 'strava_connect_enabled';
+  static const mapCount = 'map_count';
+  static const listCount = 'list_count';
+  static const datedCount = 'dated_count';
+  static const activityCount = 'activity_count';
+  static const matchCount = 'match_count';
+  static const walkCount = 'walk_count';
+  static const sheetType = 'sheet_type';
+}
+
+/// How the user answered the munro question; also the `branch` on later steps.
+class AnalyticsBranch {
+  static const manual = 'manual';
+  static const strava = 'strava';
+  static const fromZero = 'from_zero';
 }
 
 class AnalyticsDialog {
@@ -182,9 +205,10 @@ class AnalyticsDialog {
   static const achievementUnlocked = 'achievement_unlocked';
   static const bulkMunroUpdate = 'bulk_munro_update';
   static const annualMunroChallenge = 'annual_munro_challenge';
-  static const createPostNoPhotos = 'create_post_no_photos';
   static const reviewPrompt = 'review_prompt';
   static const reviewSentimentPrompt = 'review_sentiment_prompt';
+  static const stravaReviewActivity = 'strava_review_activity';
+  static const stravaConnect = 'strava_connect';
   static const yearInReview = 'year_in_review';
 }
 
@@ -193,7 +217,6 @@ class AnalyticsSurface {
   static const userSearch = 'user_search';
   static const munroPage = 'munro_page';
   static const munroSummaryTile = 'munro_summary_tile';
-  static const munroAppBar = 'munro_app_bar';
 
   static const exploreMap = 'explore_map';
   static const munroOverviewMap = 'munro_overview_map';
@@ -207,6 +230,8 @@ class AnalyticsSource {
   static const dialog = 'dialog';
   static const profileCard = 'profile_card';
   static const shareLink = 'share_link';
+  static const settings = 'settings';
+  static const stravaReview = 'strava_review';
 }
 
 class AnalyticsNavigation {
@@ -223,18 +248,20 @@ class AnalyticsNavigation {
 }
 
 class AnalyticsShareStatus {
-  static const success = 'success';
-  static const dismissed = 'dismissed';
-  static const unavailable = 'unavailable';
   static const failed = 'failed';
 }
 
 class AnalyticsResponse {
-  static const yes = 'yes';
-  static const no = 'no';
   static const enable = 'enable';
   static const skip = 'skip';
   static const add = 'add';
+  static const remove = 'remove';
+  static const scan = 'scan';
+  static const addToMap = 'add_to_map';
+  static const addMissed = 'add_missed';
+  static const review = 'review';
+  static const signedIn = 'signed_in';
+  static const connect = 'connect';
   static const go = 'go';
   static const dismiss = 'dismiss';
   static const confirmed = 'confirmed';

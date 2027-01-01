@@ -7,6 +7,7 @@ import 'package:two_eight_two/repos/repos.dart';
 import 'package:two_eight_two/screens/nav/state/overlay_intent_state.dart';
 import 'package:two_eight_two/screens/nav/state/remote_config_state.dart';
 import 'package:two_eight_two/screens/nav/state/startup_overlay_policies.dart';
+import 'package:two_eight_two/screens/notifiers.dart';
 
 import 'startup_overlay_policies_test.mocks.dart';
 
@@ -15,25 +16,44 @@ import 'startup_overlay_policies_test.mocks.dart';
   OverlayIntentState,
   AppFlagsRepository,
   AppInfoRepository,
+  MunroMatchesRepository,
+  AuthState,
 ])
+class _StravaConnections extends Fake implements StravaConnectionsRepository {
+  StravaConnection? connection;
+  bool fails = false;
+
+  @override
+  Future<StravaConnection?> stravaConnectionForUser({required String userId}) async =>
+      fails ? throw Exception('offline') : connection;
+}
+
 void main() {
   late MockRemoteConfigState mockRemoteConfigState;
   late MockOverlayIntentState mockOverlayIntentState;
   late MockAppFlagsRepository mockAppFlagsRepository;
   late MockAppInfoRepository mockAppInfoRepository;
+  late MockMunroMatchesRepository mockMunroMatchesRepository;
+  late MockAuthState mockAuthState;
   late StartupOverlayPolicies policies;
+  late _StravaConnections stravaConnections;
 
   setUp(() {
     mockRemoteConfigState = MockRemoteConfigState();
     mockOverlayIntentState = MockOverlayIntentState();
     mockAppFlagsRepository = MockAppFlagsRepository();
     mockAppInfoRepository = MockAppInfoRepository();
+    mockMunroMatchesRepository = MockMunroMatchesRepository();
+    mockAuthState = MockAuthState();
 
     policies = StartupOverlayPolicies(
       mockRemoteConfigState,
       mockOverlayIntentState,
       mockAppFlagsRepository,
       mockAppInfoRepository,
+      mockMunroMatchesRepository,
+      stravaConnections = _StravaConnections(),
+      mockAuthState,
     );
 
     // Default remote config to something sensible for tests.
@@ -44,6 +64,7 @@ void main() {
       whatsNew: 'New features',
       groupFilterNewIcon: true,
       yearInReviewYear: 2026,
+      stravaConnectEnabled: true,
     ));
 
     // `maybeEnqueueWhatsNew()` calls this before checking `firstAppVersion`.
@@ -62,6 +83,7 @@ void main() {
           whatsNew: 'New features',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         // Act
@@ -85,6 +107,7 @@ void main() {
           whatsNew: 'New features',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         // Act
@@ -104,6 +127,7 @@ void main() {
           whatsNew: 'New features',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         // Act
@@ -125,6 +149,7 @@ void main() {
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         // Act
@@ -144,6 +169,7 @@ void main() {
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         final today = DateFormat('dd/MM/yyyy').format(DateTime.now());
@@ -166,6 +192,7 @@ void main() {
           whatsNew: 'Release notes',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         final oldEnough = DateFormat('dd/MM/yyyy').format(
@@ -199,6 +226,7 @@ void main() {
           whatsNew: 'Big update',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
 
         final oldEnough = DateFormat('dd/MM/yyyy').format(
@@ -291,6 +319,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(-1);
         when(mockAppFlagsRepository.feedbackSurveyOpenCountVersion).thenReturn(-1);
@@ -315,6 +344,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(5);
 
@@ -334,6 +364,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
         when(mockAppFlagsRepository.lastFeedbackSurveyNumber).thenReturn(5);
         // Simulate this being the 3rd app open while survey 6 is pending, so
@@ -365,6 +396,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2026,
+          stravaConnectEnabled: true,
         ));
         when(mockAppFlagsRepository.hasShownYearInReviewPrompt(any)).thenReturn(false);
 
@@ -395,6 +427,7 @@ void main() {
           whatsNew: 'x',
           groupFilterNewIcon: true,
           yearInReviewYear: 2025,
+          stravaConnectEnabled: true,
         ));
         final completions2025 = [
           MunroCompletion(userId: 'user', munroId: 1, dateTimeCompleted: DateTime(2025, 3, 1)),
@@ -485,6 +518,103 @@ void main() {
 
         // Assert
         verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+    });
+
+    group('maybeEnqueueStravaConnect', () {
+      setUp(() {
+        when(mockAuthState.currentUserId).thenReturn('user');
+        when(mockAppFlagsRepository.showStravaConnect).thenReturn(true);
+        when(mockAppFlagsRepository.setShowStravaConnect(any)).thenAnswer((_) async {});
+      });
+
+      test('offers Strava to a user who is not connected', () async {
+        await policies.maybeEnqueueStravaConnect();
+
+        verify(mockOverlayIntentState.enqueue(any)).called(1);
+      });
+
+      test('never offers it to a connected user', () async {
+        stravaConnections.connection = StravaConnection(connectedAt: DateTime(2026));
+
+        await policies.maybeEnqueueStravaConnect();
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+        verify(mockAppFlagsRepository.setShowStravaConnect(false)).called(1);
+      });
+
+      test('waits for a later launch when the connection cannot be read', () async {
+        stravaConnections.fails = true;
+
+        await policies.maybeEnqueueStravaConnect();
+
+        verifyNever(mockOverlayIntentState.enqueue(any));
+        verifyNever(mockAppFlagsRepository.setShowStravaConnect(any));
+      });
+    });
+
+    group('maybeEnqueueStravaActivity', () {
+      test('should do nothing when Strava is disabled', () async {
+        when(mockRemoteConfigState.config).thenReturn(RemoteConfig.defaultConfig);
+        when(mockAuthState.currentUserId).thenReturn('user-123');
+
+        await policies.maybeEnqueueStravaActivity();
+
+        verifyNever(mockMunroMatchesRepository.getUsersPendingActivityReviews(userId: anyNamed('userId')));
+      });
+
+      test('should not enqueue when there is no logged in user', () async {
+        // Arrange
+        when(mockAuthState.currentUserId).thenReturn(null);
+
+        // Act
+        await policies.maybeEnqueueStravaActivity();
+
+        // Assert
+        verifyNever(mockMunroMatchesRepository.getUsersPendingActivityReviews(userId: anyNamed('userId')));
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('should not enqueue when there are no pending matches', () async {
+        // Arrange
+        when(mockAuthState.currentUserId).thenReturn('user-123');
+        when(mockMunroMatchesRepository.getUsersPendingActivityReviews(userId: 'user-123')).thenAnswer((_) async => []);
+
+        // Act
+        await policies.maybeEnqueueStravaActivity();
+
+        // Assert
+        verifyNever(mockOverlayIntentState.enqueue(any));
+      });
+
+      test('should enqueue StravaReviewActivityIntent when there are pending matches', () async {
+        // Arrange
+        when(mockAuthState.currentUserId).thenReturn('user-123');
+        when(mockMunroMatchesRepository.getUsersPendingActivityReviews(userId: 'user-123')).thenAnswer(
+          (_) async => [
+            PendingActivityReview(
+              activity: StravaActivity(
+                id: 1,
+                activityType: 'Hike',
+                name: 'Morning hike',
+                startDate: DateTime(2026, 6, 1),
+              ),
+              matches: [
+                MunroMatch(id: '1', munroId: 1, stravaActivityId: 1),
+              ],
+            ),
+          ],
+        );
+
+        // Act
+        await policies.maybeEnqueueStravaActivity();
+
+        // Assert
+        verify(
+          mockOverlayIntentState.enqueue(
+            argThat(isA<StravaReviewActivityIntent>()),
+          ),
+        ).called(1);
       });
     });
   });

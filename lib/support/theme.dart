@@ -267,8 +267,12 @@ class MyTheme {
         displayColor: AppColors.light.textPrimary,
       ),
       listTileTheme: ListTileThemeData(
-        titleTextStyle:
-            TextStyle(color: AppColors.light.textPrimary, fontSize: 16, fontWeight: FontWeight.w400, height: 1.2),
+        titleTextStyle: TextStyle(
+          color: AppColors.light.textPrimary,
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          height: 1.2,
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> states) {
@@ -297,6 +301,13 @@ class MyTheme {
           }
           return Colors.white; // Off color
         }),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        showDragHandle: false,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        modalBackgroundColor: AppColors.light.surface,
       ),
     );
   }
@@ -540,8 +551,12 @@ class MyTheme {
         displayColor: AppColors.dark.textPrimary,
       ),
       listTileTheme: ListTileThemeData(
-        titleTextStyle:
-            TextStyle(color: AppColors.dark.textPrimary, fontSize: 16, fontWeight: FontWeight.w400, height: 1.2),
+        titleTextStyle: TextStyle(
+          color: AppColors.dark.textPrimary,
+          fontSize: 16,
+          fontWeight: FontWeight.w400,
+          height: 1.2,
+        ),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith<Color>((Set<WidgetState> states) {
@@ -570,6 +585,13 @@ class MyTheme {
           }
           return AppColors.dark.surface;
         }),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        showDragHandle: false,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        modalBackgroundColor: AppColors.dark.surface,
       ),
     );
   }
@@ -669,6 +691,13 @@ abstract class AppColors {
   Color get border;
   Color get divider;
   Color get starColor;
+  Color get stravaBackground;
+  Color get stravaOrange;
+  Color get warning;
+  Color get warningBackground;
+  Color get authButtonBackground;
+  Color get authButtonBorder;
+  Color get authButtonText;
   Color get placeholderBackground;
   Color get placeholderMountain;
 
@@ -709,6 +738,20 @@ class MyLightColors extends AppColors {
   @override
   Color get starColor => const Color(0xFFF59E0B); // amber-400
   @override
+  Color get stravaBackground => const Color.fromRGBO(255, 237, 232, 1);
+  @override
+  Color get stravaOrange => const Color(0xFFFC5200);
+  @override
+  Color get warning => const Color(0xFFF87171); // red-400
+  @override
+  Color get warningBackground => const Color(0xFFFFEBEB); // red-100
+  @override
+  Color get authButtonBackground => const Color(0xFFFFFFFF);
+  @override
+  Color get authButtonBorder => const Color(0xFF747775);
+  @override
+  Color get authButtonText => const Color(0xFF1F1F1F);
+  @override
   Color get placeholderBackground => const Color(0xFFE5E7EB); // gray-200
   @override
   Color get placeholderMountain => const Color(0xFFFFFFFF); // white
@@ -743,6 +786,20 @@ class MyDarkColors extends AppColors {
   Color get divider => const Color(0xFF364153); // gray-800
   @override
   Color get starColor => const Color(0xFFF59E0B); // amber-400
+  @override
+  Color get stravaBackground => const Color.fromARGB(61, 247, 73, 25);
+  @override
+  Color get stravaOrange => const Color(0xFFFC5200);
+  @override
+  Color get warning => const Color(0xFFF87171); // red-400
+  @override
+  Color get warningBackground => const Color.fromARGB(56, 232, 129, 33); // red-100
+  @override
+  Color get authButtonBackground => const Color(0xFF131314);
+  @override
+  Color get authButtonBorder => const Color(0xFF8E918F);
+  @override
+  Color get authButtonText => const Color(0xFFE3E3E3);
   @override
   Color get placeholderBackground => const Color(0xFF111827); // gray-900
   @override

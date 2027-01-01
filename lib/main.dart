@@ -45,10 +45,12 @@ Future<void> main() async {
     url: config.supabaseUrl,
     anonKey: config.supabaseAnonKey,
     accessToken: () async {
+      final firebaseUser = FirebaseAuth.instance.currentUser;
+      if (firebaseUser == null) {
+        return null;
+      }
       try {
-        return await withNetworkRetry(
-          () => FirebaseAuth.instance.currentUser?.getIdToken(false) ?? Future.value(null),
-        );
+        return await withNetworkRetry(() => firebaseUser.getIdToken(false));
       } catch (error, stackTrace) {
         // Falls back to the anon key for this request rather than crashing the
         // Postgrest/Realtime call that triggered the token refresh — Supabase

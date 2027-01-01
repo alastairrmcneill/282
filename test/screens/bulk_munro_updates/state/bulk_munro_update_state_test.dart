@@ -709,4 +709,15 @@ void main() {
       });
     });
   });
+
+  test('map-added ids are dropped on removal and on reset', () {
+    final state = BulkMunroUpdateState();
+    state.mapAddedIds.addAll([1, 2]);
+
+    state.removeMunroCompletion(1);
+    expect(state.mapAddedIds, {2});
+
+    state.setStartingBulkMunroUpdateList = [];
+    expect(state.mapAddedIds, isEmpty);
+  });
 }

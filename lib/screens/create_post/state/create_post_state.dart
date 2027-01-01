@@ -44,6 +44,7 @@ class CreatePostState extends ChangeNotifier {
   Set<int> _deletedMunroIds = {};
   String? _postPrivacy;
   Post? _editingPost;
+  bool _fromStravaReview = false;
 
   CreatePostStatus get status => _status;
   Error get error => _error;
@@ -155,15 +156,19 @@ class CreatePostState extends ChangeNotifier {
         AnalyticsEvent.createPost,
         props: {
           AnalyticsProp.postId: postId,
+          if (_fromStravaReview) AnalyticsProp.source: AnalyticsSource.stravaReview,
           AnalyticsProp.description: _description != null && _description!.isNotEmpty,
           AnalyticsProp.completionDate: _completionDate?.toIso8601String(),
-          AnalyticsProp.completionStartTime:
-              _completionStartTime != null ? "${_completionStartTime!.hour}:${_completionStartTime!.minute}" : null,
+          AnalyticsProp.completionStartTime: _completionStartTime != null
+              ? "${_completionStartTime!.hour}:${_completionStartTime!.minute}"
+              : null,
           AnalyticsProp.completionDuration: _completionDuration?.inSeconds,
           AnalyticsProp.privacy: post.privacy,
           AnalyticsProp.munroCompletionsAdded: selectedMunroIds.length,
-          AnalyticsProp.imagesAdded:
-              addedImageUrlsMap.values.fold<int>(0, (previousValue, element) => previousValue + element.length),
+          AnalyticsProp.imagesAdded: addedImageUrlsMap.values.fold<int>(
+            0,
+            (previousValue, element) => previousValue + element.length,
+          ),
         },
       );
 
@@ -331,13 +336,16 @@ class CreatePostState extends ChangeNotifier {
         props: {
           AnalyticsProp.postId: post.uid,
           AnalyticsProp.completionDate: _completionDate?.toIso8601String(),
-          AnalyticsProp.completionStartTime:
-              _completionStartTime != null ? "${_completionStartTime!.hour}:${_completionStartTime!.minute}" : null,
+          AnalyticsProp.completionStartTime: _completionStartTime != null
+              ? "${_completionStartTime!.hour}:${_completionStartTime!.minute}"
+              : null,
           AnalyticsProp.completionDuration: _completionDuration?.inSeconds,
           AnalyticsProp.privacy: post.privacy,
           AnalyticsProp.munroCompletionsAdded: selectedMunroIds.length,
-          AnalyticsProp.imagesAdded:
-              addedImageUrlsMap.values.fold<int>(0, (previousValue, element) => previousValue + element.length),
+          AnalyticsProp.imagesAdded: addedImageUrlsMap.values.fold<int>(
+            0,
+            (previousValue, element) => previousValue + element.length,
+          ),
         },
       );
       return newPostState;
@@ -367,14 +375,16 @@ class CreatePostState extends ChangeNotifier {
 
     imageURLsMap.forEach((munroId, imageURLs) async {
       for (String imageURL in imageURLs) {
-        munroPictures.add(MunroPicture(
-          uid: "",
-          munroId: munroId,
-          authorId: _userState.currentUser!.uid!,
-          imageUrl: imageURL,
-          postId: postId,
-          privacy: privacy,
-        ));
+        munroPictures.add(
+          MunroPicture(
+            uid: "",
+            munroId: munroId,
+            authorId: _userState.currentUser!.uid!,
+            imageUrl: imageURL,
+            postId: postId,
+            privacy: privacy,
+          ),
+        );
       }
     });
 
@@ -517,7 +527,10 @@ class CreatePostState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void markFromStravaReview() => _fromStravaReview = true;
+
   void reset() {
+    _fromStravaReview = false;
     _title = null;
     _description = null;
     _completionDate = null;
