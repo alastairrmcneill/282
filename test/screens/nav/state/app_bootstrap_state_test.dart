@@ -60,6 +60,8 @@ void main() {
     when(mockFlavorState.environment).thenReturn(AppEnvironment.dev);
     mockAnalytics = MockAnalytics();
     when(mockAnalytics.identify(any)).thenAnswer((_) async => Future.value());
+    when(mockAnalytics.registerSuperProperty(any, any)).thenAnswer((_) async {});
+    when(mockRemoteConfigState.config).thenReturn(RemoteConfig.defaultConfig);
     mockLogger = MockLogger();
     when(mockMunroCompletionState.munroCompletions).thenReturn([]);
     appBootstrapState = AppBootstrapState(
@@ -85,6 +87,20 @@ void main() {
         expect(appBootstrapState.status, AppBootstrapStatus.initial);
         expect(appBootstrapState.error, isNull);
         expect(appBootstrapState.isReady, false);
+      });
+    });
+
+    group('onResume', () {
+      test('checks for Strava activities only once ready', () async {
+        await appBootstrapState.onResume();
+        verifyNever(mockStartupOverlayPolicies.maybeEnqueueStravaActivity());
+
+        when(mockAuthState.currentUserId).thenReturn(null);
+        await appBootstrapState.init();
+        clearInteractions(mockStartupOverlayPolicies);
+
+        await appBootstrapState.onResume();
+        verify(mockStartupOverlayPolicies.maybeEnqueueStravaActivity()).called(1);
       });
     });
 

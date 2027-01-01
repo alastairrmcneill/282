@@ -31,9 +31,12 @@ class RemoteConfigState extends ChangeNotifier {
       _status = RemoteConfigStatus.loaded;
     } catch (error, stackTrace) {
       _error = Error(message: error.toString());
-      _logger.info('Failed to initialize remote config, falling back to defaults: $error', context: {
-        'stackTrace': stackTrace.toString(),
-      });
+      _logger.info(
+        'Failed to initialize remote config, falling back to defaults: $error',
+        context: {
+          'stackTrace': stackTrace.toString(),
+        },
+      );
       _config = _readConfigSnapshot();
       _status = RemoteConfigStatus.error;
     } finally {
@@ -49,6 +52,7 @@ class RemoteConfigState extends ChangeNotifier {
       whatsNew: _remoteConfigRepository.getString(RCFields.whatsNew),
       groupFilterNewIcon: _remoteConfigRepository.getBool(RCFields.groupFilterNewIcon),
       yearInReviewYear: _remoteConfigRepository.getInt(RCFields.yearInReviewYear),
+      stravaConnectEnabled: _remoteConfigRepository.getBool(RCFields.stravaConnectEnabled),
     );
   }
 }

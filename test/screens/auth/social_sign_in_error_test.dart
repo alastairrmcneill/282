@@ -16,10 +16,10 @@ class _FakeAuthState extends ChangeNotifier implements AuthState {
   AuthStatus get status => AuthStatus.initial;
 
   @override
-  Future<AuthResult> signInWithApple({String? source, String? gateSource}) async => result;
+  Future<AuthResult> signInWithApple({String? gateSource}) async => result;
 
   @override
-  Future<AuthResult> signInWithGoogle({String? source, String? gateSource}) async => result;
+  Future<AuthResult> signInWithGoogle({String? gateSource}) async => result;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -36,7 +36,7 @@ class _FakeAnalytics implements Analytics {
 }
 
 void main() {
-  const errorText = 'Sign in failed. Please try again.';
+  const errorText = "Couldn't sign in with Google. Please try again.";
 
   Future<void> tapSignIn(WidgetTester tester, Widget screen, String button, AuthResult result) async {
     // Height of a small phone; extra width allows for the wide test font
@@ -58,17 +58,17 @@ void main() {
 
   final screens = <String, Widget Function()>{
     'AuthHomeScreen': () => const AuthHomeScreen(),
-    'SignUpScreen': () => const SignUpScreen(),
+    'SignUpScreen': () => SignUpScreen(onSuccess: (_, _) async {}),
   };
 
   for (final MapEntry(key: name, value: build) in screens.entries) {
     testWidgets('$name shows an error when Google sign-in fails', (tester) async {
-      await tapSignIn(tester, build(), 'Sign in with Google', AuthResult(success: false));
+      await tapSignIn(tester, build(), 'Continue with Google', AuthResult(success: false));
       expect(find.text(errorText), findsOneWidget);
     });
 
     testWidgets('$name shows no error when Google sign-in is cancelled', (tester) async {
-      await tapSignIn(tester, build(), 'Sign in with Google', AuthResult(success: false, canceled: true));
+      await tapSignIn(tester, build(), 'Continue with Google', AuthResult(success: false, canceled: true));
       expect(find.text(errorText), findsNothing);
     });
   }
