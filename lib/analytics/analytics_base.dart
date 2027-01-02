@@ -108,6 +108,8 @@ class AnalyticsEvent {
   static const stravaScanExited = 'strava_scan_exited';
   static const stravaReviewActivityTapped = 'strava_review_activity_tapped';
   static const stravaReviewRejectedAll = 'strava_review_rejected_all';
+
+  static const munroCarouselSwiped = 'munro_carousel_swiped';
 }
 
 class AnalyticsProp {
