@@ -30,7 +30,7 @@ class MunroSummaryTile extends StatelessWidget {
     bool munroSummited = munroCompletionState.munroCompletions.any((mc) => mc.munroId == munro.id);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
       child: SizedBox(
         width: MediaQuery.of(context).size.width,
         height: 100,
