@@ -111,6 +111,11 @@ class _Logger extends Fake implements Logger {
   void error(String message, {Object? error, StackTrace? stackTrace, Map<String, Object?>? context}) {}
 }
 
+class _Storage extends Fake implements StorageRepository {
+  @override
+  String defaultProfilePictureURL(String fileName) => fileName;
+}
+
 void main() {
   late _AuthRepository auth;
   late _Strava strava;
@@ -130,7 +135,16 @@ void main() {
     strava = _Strava();
     flags = _AppFlags();
     analytics = _Analytics();
-    state = AuthState(auth, _UserState(), flags, _FcmTokens(), strava, analytics, _Logger());
+    state = AuthState(
+      auth,
+      _UserState(),
+      flags,
+      _FcmTokens(),
+      strava,
+      _Storage(),
+      analytics,
+      _Logger(),
+    );
   });
 
   test('a guest with an existing account is signed into it and releases Strava as the guest', () async {

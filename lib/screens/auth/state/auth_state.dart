@@ -22,6 +22,7 @@ class AuthState extends ChangeNotifier {
   final AppFlagsRepository _appFlagsRepository;
   final FcmTokenRepository _fcmTokenRepo;
   final StravaConnectionsRepository _stravaConnectionsRepository;
+  final StorageRepository _storageRepo;
   final Analytics _analytics;
   final Logger _logger;
 
@@ -31,6 +32,7 @@ class AuthState extends ChangeNotifier {
     this._appFlagsRepository,
     this._fcmTokenRepo,
     this._stravaConnectionsRepository,
+    this._storageRepo,
     this._analytics,
     this._logger,
   );
@@ -203,6 +205,10 @@ class AuthState extends ChangeNotifier {
     String? profilePictureURL,
   }) async {
     final packageInfo = await PackageInfo.fromPlatform();
+
+    if (profilePictureURL == null || profilePictureURL == '') {
+      profilePictureURL = _generateRandomProfilePictureURL();
+    }
     return AppUser(
       uid: uid,
       displayName: displayName,
@@ -584,6 +590,26 @@ class AuthState extends ChangeNotifier {
       _setError(e.toString());
       return AuthResult(success: false, errorMessage: e.toString());
     }
+  }
+
+  String _generateRandomProfilePictureURL() {
+    List<String> profilePictures = [
+      'celtic-double-spiral.png',
+      'celtic-eight-loop-braid.png',
+      'celtic-five-loop-braid.png',
+      'celtic-four-corners.png',
+      'celtic-infinity-and-ring.png',
+      'celtic-six-loop-braid.png',
+      'celtic-swirl.png',
+      'celtic-three-rings.png',
+      'celtic-trinity-and-ring.png',
+      'celtic-trinity-knot.png',
+      'celtic-triple-spiral.png',
+      'celtic-woven-rosette.png',
+    ];
+
+    int randomIndex = DateTime.now().millisecondsSinceEpoch % profilePictures.length;
+    return _storageRepo.defaultProfilePictureURL(profilePictures[randomIndex]);
   }
 }
 

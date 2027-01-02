@@ -112,6 +112,7 @@ List<SingleChildWidget> buildGlobalStates(AppEnvironment environment) => [
       ctx.read<AppFlagsRepository>(),
       ctx.read<FcmTokenRepository>(),
       ctx.read<StravaConnectionsRepository>(),
+      ctx.read<StorageRepository>(),
       ctx.read<Analytics>(),
       ctx.read<Logger>(),
     ),

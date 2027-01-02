@@ -25,11 +25,14 @@ class StorageRepository {
     Duration? retryDelay,
     int? compressQuality,
     int? maxUploadAttempts,
-  })  : _uuid = uuid ?? const Uuid(),
-        _uploadTimeout = uploadTimeout ?? const Duration(seconds: 10),
-        _retryDelay = retryDelay ?? const Duration(milliseconds: 500),
-        _compressQuality = compressQuality ?? 50,
-        _maxUploadAttempts = maxUploadAttempts ?? 2;
+  }) : _uuid = uuid ?? const Uuid(),
+       _uploadTimeout = uploadTimeout ?? const Duration(seconds: 10),
+       _retryDelay = retryDelay ?? const Duration(milliseconds: 500),
+       _compressQuality = compressQuality ?? 50,
+       _maxUploadAttempts = maxUploadAttempts ?? 2;
+
+  String defaultProfilePictureURL(String fileName) =>
+      'https://firebasestorage.googleapis.com/v0/b/${_storage.bucket}/o/images%2Fdefault_user_profile_images%2F$fileName?alt=media';
 
   Future<String> uploadImage({
     required File imageFile,
@@ -65,15 +68,18 @@ class StorageRepository {
     final stopwatch = Stopwatch()..start();
     for (var attempt = 1; ; attempt++) {
       try {
-        return await _uploadFile(storagePath, localPath).timeout(_uploadTimeout, onTimeout: () {
-          throw FirebaseException(
-            plugin: "Storage",
-            code: "timeout",
-            message: type == ImageUploadType.profile
-                ? "There was an issue with editing your profile picture, please try again later."
-                : "There was an issue with your upload, please try again later.",
-          );
-        });
+        return await _uploadFile(storagePath, localPath).timeout(
+          _uploadTimeout,
+          onTimeout: () {
+            throw FirebaseException(
+              plugin: "Storage",
+              code: "timeout",
+              message: type == ImageUploadType.profile
+                  ? "There was an issue with editing your profile picture, please try again later."
+                  : "There was an issue with your upload, please try again later.",
+            );
+          },
+        );
       } catch (e, stackTrace) {
         final context = {
           'storage_path': storagePath,

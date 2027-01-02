@@ -70,6 +70,8 @@ class _FcmTokens extends Fake implements FcmTokenRepository {}
 
 class _Strava extends Fake implements StravaConnectionsRepository {}
 
+class _Storage extends Fake implements StorageRepository {}
+
 void main() {
   late _AuthRepository repo;
   late AuthState state;
@@ -77,7 +79,7 @@ void main() {
 
   setUp(() {
     repo = _AuthRepository();
-    state = AuthState(repo, _UserState(), _Flags(), _FcmTokens(), _Strava(), _Analytics(), _Logger());
+    state = AuthState(repo, _UserState(), _Flags(), _FcmTokens(), _Strava(), _Storage(), _Analytics(), _Logger());
   });
 
   test('confirms identity with the provider the user signed in with', () async {
