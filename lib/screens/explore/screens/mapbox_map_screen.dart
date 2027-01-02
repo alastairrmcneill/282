@@ -89,14 +89,16 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     try {
       final mapStyle = context.read<SettingsState>().mapStyleSetting;
       _mapboxMap = mapboxMap;
-      mapboxMap.addInteraction(TapInteraction.onMap((mapContext) {
-        widget.searchFocusNode.unfocus();
-        handleMapTap(
-          mapContext.touchPosition,
-          munroState,
-          munroCompletionState,
-        );
-      }));
+      mapboxMap.addInteraction(
+        TapInteraction.onMap((mapContext) {
+          widget.searchFocusNode.unfocus();
+          handleMapTap(
+            mapContext.touchPosition,
+            munroState,
+            munroCompletionState,
+          );
+        }),
+      );
       await mapboxMap.compass.updateSettings(CompassSettings(enabled: false));
       await mapboxMap.scaleBar.updateSettings(ScaleBarSettings(enabled: false));
       await mapboxMap.gestures.updateSettings(
@@ -114,18 +116,19 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     } catch (error, stackTrace) {
       if (mounted) {
         context.read<Logger>().error(
-              'Failed to finish setting up the explore map',
-              error: error,
-              stackTrace: stackTrace,
-            );
+          'Failed to finish setting up the explore map',
+          error: error,
+          stackTrace: stackTrace,
+        );
       }
     }
   }
 
-  Future<void> _addMunroSymbols(
-      {required MunroState munroState,
-      required List<MunroCompletion> completedMunros,
-      required String mapStyle}) async {
+  Future<void> _addMunroSymbols({
+    required MunroState munroState,
+    required List<MunroCompletion> completedMunros,
+    required String mapStyle,
+  }) async {
     final List<Munro> munros = munroState.filteredMunroList;
     final icons = markerIcons;
 
@@ -143,8 +146,8 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
       final icon = selected
           ? icons.selectedFor(munro.area, mapStyle)
           : summited
-              ? icons.completedFor(munro.area, mapStyle)
-              : icons.uncompletedFor(mapStyle);
+          ? icons.completedFor(munro.area, mapStyle)
+          : icons.uncompletedFor(mapStyle);
 
       pointAnnotationOptions.add(
         PointAnnotationOptions(
@@ -164,7 +167,10 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
   }
 
   Future<void> _refreshAnnotations(
-      MunroState munroState, MunroCompletionState munroCompletionState, String mapStyle) async {
+    MunroState munroState,
+    MunroCompletionState munroCompletionState,
+    String mapStyle,
+  ) async {
     final icons = markerIcons;
     if (icons == null) return;
 
@@ -179,12 +185,14 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     List<PointAnnotationOptions> options = [];
     for (var munro in munros) {
       final summited = munroCompletionState.munroCompletions.any((e) => e.munroId == munro.id);
-      options.add(PointAnnotationOptions(
-        geometry: Point(coordinates: Position(munro.lng, munro.lat)),
-        image: summited ? icons.completedFor(munro.area, mapStyle) : icons.uncompletedFor(mapStyle),
-        iconSize: 0.8,
-        iconAnchor: IconAnchor.BOTTOM,
-      ));
+      options.add(
+        PointAnnotationOptions(
+          geometry: Point(coordinates: Position(munro.lng, munro.lat)),
+          image: summited ? icons.completedFor(munro.area, mapStyle) : icons.uncompletedFor(mapStyle),
+          iconSize: 0.8,
+          iconAnchor: IconAnchor.BOTTOM,
+        ),
+      );
     }
 
     var annotations = await _annotationManager.createMulti(options);
@@ -194,7 +202,10 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
   }
 
   void handleMapTap(
-      ScreenCoordinate tapScreenPoint, MunroState munroState, MunroCompletionState munroCompletionState) async {
+    ScreenCoordinate tapScreenPoint,
+    MunroState munroState,
+    MunroCompletionState munroCompletionState,
+  ) async {
     if (_isHandlingTap) return;
     _isHandlingTap = true;
     try {
@@ -232,6 +243,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
       await deselectAnnotation(munroState, munroCompletionState.munroCompletions, mapStyle);
       // Don't re-select if the user tapped the already-selected munro — just leave it deselected.
       if (closestAnnotation != null && closestMunroId != null && closestMunroId != previouslySelectedMunroId) {
+        munroState.setSelectedMunroId = closestMunroId;
         await selectAnnotation(closestMunroId, closestAnnotation);
       }
     } finally {
@@ -239,17 +251,57 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     }
   }
 
-  Future<void> deselectAnnotation(
-      MunroState munroState, List<MunroCompletion> munroCompletions, String mapStyle) async {
-    final annotationToDelete = selectedAnnotation;
-    final previousMunroId = munroState.selectedMunroId;
+  void _onMunroSwiped(int munroId) async {
+    final munroState = context.read<MunroState>();
+    final munroCompletionState = context.read<MunroCompletionState>();
+    final settingsState = context.read<SettingsState>();
+    munroState.setSelectedMunroId = munroId;
+    context.read<Analytics>().track(
+      AnalyticsEvent.munroCarouselSwiped,
+      props: {
+        AnalyticsProp.munroId: munroId,
+      },
+    );
 
-    if (annotationToDelete == null || previousMunroId == null) return;
+    // The loop already running picks up the latest selection
+    if (_isHandlingTap || !_mapInitialized) return;
+    _isHandlingTap = true;
+    try {
+      int? shownMunroId;
+      while (mounted && munroState.selectedMunroId != null && munroState.selectedMunroId != shownMunroId) {
+        final targetId = shownMunroId = munroState.selectedMunroId!;
+        await deselectAnnotation(
+          munroState,
+          munroCompletionState.munroCompletions,
+          settingsState.mapStyleSetting,
+          clearSelection: false,
+        );
+        final annotation = allAnnotations[targetId];
+        if (annotation != null && mounted) await selectAnnotation(targetId, annotation);
+      }
+    } finally {
+      _isHandlingTap = false;
+    }
+  }
+
+  Future<void> deselectAnnotation(
+    MunroState munroState,
+    List<MunroCompletion> munroCompletions,
+    String mapStyle, {
+    bool clearSelection = true,
+  }) async {
+    final annotationToDelete = selectedAnnotation;
+    final previousMunroId = allAnnotations.entries.where((e) => e.value?.id == annotationToDelete?.id).firstOrNull?.key;
+
+    if (annotationToDelete == null || previousMunroId == null) {
+      if (clearSelection) munroState.setSelectedMunroId = null;
+      return;
+    }
 
     // Clear state eagerly before any awaits so concurrent operations (e.g. _refreshAnnotations)
     // see clean state and can't leave selectedAnnotation/selectedMunroId inconsistent.
     selectedAnnotation = null;
-    munroState.setSelectedMunroId = null;
+    if (clearSelection) munroState.setSelectedMunroId = null;
 
     final icons = markerIcons;
     if (icons == null) return;
@@ -317,7 +369,6 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     var newAnnotation = await _annotationManager.create(newAnnotationOptions);
     allAnnotations[munroId] = newAnnotation;
     selectedAnnotation = newAnnotation;
-    munroState.setSelectedMunroId = munroId;
 
     await _mapboxMap.flyTo(
       CameraOptions(center: tappedAnnotation.geometry),
@@ -356,7 +407,8 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
                   children: [
                     HideWhenCovered(
                       child: MapWidget(
-                        onMapLoadErrorListener: (data) => trackMapLoadFailure(context, AnalyticsSurface.exploreMap, data),
+                        onMapLoadErrorListener: (data) =>
+                            trackMapLoadFailure(context, AnalyticsSurface.exploreMap, data),
                         key: const ValueKey("mapWidget"),
                         onMapCreated: (MapboxMap mapboxMap) => _onMapCreated(
                           mapboxMap,
@@ -369,7 +421,10 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
                     ),
                     Align(
                       alignment: Alignment.bottomCenter,
-                      child: AnimatedMunroSummaryTile(munroId: munroState.selectedMunroId),
+                      child: AnimatedMunroSummaryTile(
+                        munroId: munroState.selectedMunroId,
+                        onMunroChanged: _onMunroSwiped,
+                      ),
                     ),
                   ],
                 );
