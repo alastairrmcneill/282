@@ -164,6 +164,7 @@ class _MapboxMapScreenState extends State<MapboxMapScreen> {
     for (var i = 0; i < annotations.length; i++) {
       allAnnotations[munros[i].id] = annotations[i];
     }
+    selectedAnnotation = allAnnotations[munroState.selectedMunroId];
   }
 
   Future<void> _refreshAnnotations(
